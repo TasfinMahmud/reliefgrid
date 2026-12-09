@@ -47,6 +47,8 @@
                 </div>
             </div>
 
+            {{-- Feature 4 – look-alike households and review flags (only when the feature is installed) --}}
+            @includeIf('review.partials.household-panel', ['household' => $household])
         </div>
 
         <div class="col-lg-7">
