@@ -23,6 +23,12 @@
             @can('reopen', $grievance)
                 <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#reopenModal">Reopen</button>
             @endcan
+            {{-- Feature 9 – send the complainant to a partner service (only when that feature is installed) --}}
+            @if(\Illuminate\Support\Facades\Route::has('referrals.create') && ! $grievance->isClosed())
+                @can('create', \App\Models\Referral::class)
+                    <a href="{{ route('referrals.create', ['grievance' => $grievance->id]) }}" class="btn btn-outline-primary btn-sm">Refer to partner</a>
+                @endcan
+            @endif
             <a href="{{ route('grievances.index') }}" class="btn btn-outline-secondary btn-sm">All grievances</a>
         </div>
     </x-slot>
