@@ -37,7 +37,7 @@ class Feature18ReforestationSeeder extends Seeder
                 [[240, 'Vetiver grass', 900, 'Camp nursery', 24], [225, 'Acacia auriculiformis', 350, 'Camp nursery', 18]],
                 [[150, 200, 170, 45, [], 'Good take after the rains.'], [40, 200, 164, 110, [], 'Vetiver rows holding the cut slope.']]],
             ['B-06', 'Ridge top clay slope', 'slope_stabilisation', 2.40, 2600, 'Block committee B-06',
-                [[200, 'Vetiver grass', 1500, 'Camp nursery', 30], [190, 'Bamboo', 400, 'Forest department', 12]],
+                [[200, 'Vetiver grass', 1500, 'Camp nursery', 30], [190, 'Bamboo', 400, 'Forest department', 12], [8, 'Vetiver grass', 300, 'Camp nursery', 15]],
                 [[120, 150, 105, 30, ['drought'], 'Dry weeks after planting.'], [20, 150, 78, 38, ['grazing', 'drought'], 'Goats got through the fence on the east side.']]],
             ['B-02', 'Woodlot behind the school', 'woodlot', 0.80, 900, 'Youth group',
                 [[300, 'Acacia auriculiformis', 800, 'Forest department', 20]],
