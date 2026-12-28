@@ -13,7 +13,20 @@
                 {{ $repair->code }}
                 <span class="badge {{ $repair->status->badgeClass() }} ms-2">{{ $repair->status->label() }}</span>
             </h1>
-            <a href="{{ route('repairs.index') }}" class="btn btn-outline-secondary btn-sm">Back to list</a>
+            <div class="d-flex gap-2 flex-wrap">
+                {{-- Feature 13 – grade the damage from photos (only when that feature is installed) --}}
+                @if(\Illuminate\Support\Facades\Route::has('damage.create'))
+                    @foreach(\App\Models\DamageAssessment::where('shelter_repair_request_id', $repair->id)->latest('assessed_at')->get() as $da)
+                        <a href="{{ route('damage.show', $da) }}" class="btn btn-outline-secondary btn-sm">{{ $da->code }}: <x-badge :status="$da->grade" />{{ $da->isFinal() ? '' : ' (draft)' }}</a>
+                    @endforeach
+                    @if(! $repair->status->isTerminal())
+                        @can('create', \App\Models\DamageAssessment::class)
+                            <a href="{{ route('damage.create', ['repair' => $repair->id]) }}" class="btn btn-outline-primary btn-sm">Grade damage from photos</a>
+                        @endcan
+                    @endif
+                @endif
+                <a href="{{ route('repairs.index') }}" class="btn btn-outline-secondary btn-sm">Back to list</a>
+            </div>
         </div>
     </x-slot>
 
