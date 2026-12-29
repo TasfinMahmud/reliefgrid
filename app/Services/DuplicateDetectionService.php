@@ -7,6 +7,7 @@ use App\Enums\ReviewFlagType;
 use App\Models\Household;
 use App\Models\ReviewFlag;
 use App\Models\User;
+use App\Support\MlService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -212,31 +213,34 @@ class DuplicateDetectionService
      * Score many pairs at once: through the ML service when one is configured, else locally.
      *
      * @param  array<int, array{0: array, 1: array}>  $pairs
-     * @return array<int, array{score: float, signals: array}>
+     * @return array<int, array{score: float, signals: array, method: string}> method: ml-service | rules
      */
     public function scorePairs(array $pairs): array
     {
-        $url = config('ml.url');
+        $url = MlService::url();
         if ($url && $pairs !== []) {
             try {
                 $response = Http::timeout((int) config('ml.timeout', 5))
                     ->post(rtrim($url, '/').'/duplicates', ['pairs' => array_map(fn ($p) => ['a' => $this->publicProfile($p[0]), 'b' => $this->publicProfile($p[1])], $pairs)])
                     ->throw()->json('results');
                 if (is_array($response) && count($response) === count($pairs)) {
-                    return array_map(fn ($r) => ['score' => min(100, round((float) ($r['score'] ?? 0), 1)), 'signals' => $r['signals'] ?? []], $response);
+                    return array_map(fn ($r) => ['score' => min(100, round((float) ($r['score'] ?? 0), 1)), 'signals' => $r['signals'] ?? [], 'method' => 'ml-service'], $response);
                 }
             } catch (\Throwable $e) {
+                MlService::failed($e);
                 Log::warning('Duplicate detection: ML service unavailable, using local rules.', ['error' => $e->getMessage()]);
             }
         }
 
-        return array_map(fn ($p) => $this->comparePair($p[0], $p[1]), $pairs);
+        return array_map(fn ($p) => $this->comparePair($p[0], $p[1]) + ['method' => 'rules'], $pairs);
     }
 
     private function publicProfile(array $p): array
     {
         return ['id' => $p['id'], 'code' => $p['code'], 'head_name' => $p['head_name'], 'phone' => $p['phone'], 'block_id' => $p['block_id'],
-            'shelter' => $p['shelter'], 'age' => $p['age'], 'size' => $p['size']];
+            'shelter' => $p['shelter'], 'age' => $p['age'], 'size' => $p['size'],
+            // only used to word the evidence the way the local rules do
+            'shelter_label' => $p['shelter_label'] ?? null, 'block_code' => $p['block_code'] ?? null];
     }
 
     // ------------------------------------------------------------------
@@ -308,7 +312,7 @@ class DuplicateDetectionService
         $matches = collect();
         foreach ($ids as $i => $id) {
             if ($results[$i]['score'] >= $threshold) {
-                $matches->push(['household' => $households->firstWhere('id', $id), 'score' => $results[$i]['score'], 'signals' => $results[$i]['signals']]);
+                $matches->push(['household' => $households->firstWhere('id', $id), 'score' => $results[$i]['score'], 'signals' => $results[$i]['signals'], 'method' => $results[$i]['method']]);
             }
         }
 
@@ -355,7 +359,8 @@ class DuplicateDetectionService
                 $stats['duplicates']++;
                 $stats['new'] += $this->upsert($fingerprint, [
                     'type' => ReviewFlagType::Duplicate, 'household_id' => min($a['id'], $b['id']), 'related_household_id' => max($a['id'], $b['id']),
-                    'rule' => null, 'score' => $results[$i]['score'], 'signals' => $results[$i]['signals'],
+                    // for a duplicate, `rule` records what produced the score: the ML service's model or (null) the local point rules
+                    'rule' => $results[$i]['method'] === 'ml-service' ? 'ml-service' : null, 'score' => $results[$i]['score'], 'signals' => $results[$i]['signals'],
                 ], $now);
             }
 
@@ -386,7 +391,7 @@ class DuplicateDetectionService
 
             return 1;
         }
-        $flag->fill(['score' => $attributes['score'], 'signals' => $attributes['signals'], 'last_seen_at' => $now]);
+        $flag->fill(['score' => $attributes['score'], 'signals' => $attributes['signals'], 'rule' => $attributes['rule'], 'last_seen_at' => $now]);
         if ($flag->status === ReviewFlagStatus::Cleared) {
             $flag->status = ReviewFlagStatus::Pending; // it is back
             $flag->resolution = null;

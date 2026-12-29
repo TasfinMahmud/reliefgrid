@@ -103,4 +103,29 @@ return [
 
     // Categories whose complaints are restricted to management, the receiver and the assigned officer (as in Feature 11).
     'sensitive' => ['staff_conduct', 'safety'],
+
+    /*
+    | Telling Bangla typed in Latin letters ("amader ghore pani nai") from English. A text in Latin
+    | letters counts as romanised Bangla when it has more of the Bangla words below (or words with
+    | a Bangla verb ending) than English function words. Used for the language label only.
+    */
+    'language_words' => [
+        'bn-latn' => [
+            'amar', 'amader', 'ami', 'amra', 'amake', 'apni', 'apnara', 'tumi', 'tara', 'tader', 'oder', 'nai', 'nei', 'na', 'ar', 'ki', 'e', 'er', 'ta', 'te', 'ke', 'ei', 'oi',
+            'kore', 'korche', 'korse', 'koreche', 'korte', 'korle', 'kora', 'korena', 'hoy', 'hoye', 'hoyeche', 'hoise', 'hocche', 'hochhe', 'hobe', 'hoyni', 'hoyna', 'hole', 'hoile',
+            'theke', 'geche', 'gese', 'gechen', 'giyeche', 'diyeche', 'dise', 'dey', 'dilo', 'dicche', 'dichhe', 'dite', 'diye', 'dile', 'niye', 'niyeche', 'thake', 'chilo', 'chhilo',
+            'keu', 'khub', 'ekhono', 'akhono', 'ekhon', 'kintu', 'jonno', 'jonne', 'kono', 'kichu', 'kisu', 'ekta', 'ekjon', 'shob', 'shobai', 'sobai', 'onek', 'beshi', 'bhalo', 'kharap',
+            'pani', 'ghor', 'ghorer', 'gotokal', 'ajke', 'paini', 'pabo', 'pacchi', 'pachhi', 'peyechi', 'pele', 'pare', 'parbe', 'parchi', 'parina', 'dorkar', 'lagbe', 'bhoy',
+            'meye', 'meyera', 'chele', 'bachcha', 'baccha', 'manush', 'jete', 'jabo', 'ashe', 'asheni', 'bolche', 'bollo', 'bolle', 'keno', 'kothay', 'kobe',
+            'mashe', 'bochor', 'shudhu', 'sudhu', 'sathe', 'kache', 'moddhe', 'bhitore', 'baire', 'notun', 'purono', 'eta', 'ota', 'jodi', 'tobe', 'karon',
+            'ebong', 'othoba', 'dhore', 'chara', 'alada', 'bondho', 'shesh', 'taka', 'poribar',
+        ],
+        'en' => [
+            'the', 'a', 'an', 'is', 'are', 'was', 'were', 'am', 'be', 'been', 'being', 'to', 'of', 'in', 'on', 'at', 'for', 'from', 'with', 'by', 'and', 'or', 'but', 'not', 'no', 'yes',
+            'we', 'our', 'us', 'my', 'me', 'i', 'you', 'your', 'they', 'them', 'their', 'he', 'his', 'she', 'her', 'it', 'its', 'this', 'that', 'these', 'those', 'there', 'here',
+            'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should', 'must', 'may', 'when', 'where', 'who', 'what', 'why', 'how', 'which', 'if', 'because',
+            'since', 'so', 'very', 'too', 'also', 'only', 'still', 'again', 'please', 'thank', 'thanks', 'sorry', 'hello',
+        ],
+    ],
+    'language_suffixes' => ['eche', 'echen', 'echi', 'cche', 'cchi', 'chhe', 'chhi'],     // Bangla verb endings in Latin letters
 ];

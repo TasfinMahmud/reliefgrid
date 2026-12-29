@@ -1,70 +1,132 @@
 # ReliefGrid ML service (optional)
 
-A small Python FastAPI service that the Laravel application can call for its four AI-assisted
-features. It is **optional**: every feature has the same explainable rules implemented in PHP and uses
-them when the service is not configured or does not answer, so no screen or test depends on it.
+A small Python FastAPI service that the Laravel application calls for its four AI-assisted features.
+It is **optional**: every feature has explainable rules in PHP and uses them when the service is not
+configured or does not answer, so no screen and no PHP test depends on it.
 
-| Endpoint | Used by | Trained model (scikit-learn / statsmodels) | Fallback inside the service |
-|----------|---------|---------------------------------------------|-----------------------------|
-| `POST /duplicates` | Feature 4 – Duplicate and anomaly detection | logistic regression on the comparison features of two household profiles (phone, Jaro–Winkler name similarity with spelling variants collapsed, shelter, block, age, size); its score is explained by sharing it over the matching signals | the PHP point table |
-| `POST /forecast` | Feature 6 – Demand forecasting | statsmodels Holt (linear trend) with the smoothing parameters fitted to each weekly series; returns level, trend and the forecast for the horizon | Holt with the fixed alpha / beta of `config/forecast.php` (series shorter than 4 weeks) |
-| `POST /triage` | Feature 10 – Complaint triage | TF-IDF of character and word n-grams (works across Bangla, English and romanised Bangla) + logistic regression for the category and for the urgency; keyword hits are returned as the evidence | the keyword rules |
-| `POST /damage` | Feature 13 – Damage severity grading | gradient-boosted regressor from picture statistics (open sky, mud, debris texture, brightness, contrast) to the damage visible in the photos, compared with the assessor's checklist score; adjustment bounded to ±15 points | threshold rules on the same statistics |
+| Endpoint | Used by | What answers | Fallback inside the service |
+|----------|---------|--------------|-----------------------------|
+| `POST /duplicates` | Feature 4 – Duplicate and anomaly detection | logistic regression on the comparison of two household profiles; the score is calibrated to the application's threshold of 55 and explained signal by signal | the PHP point table |
+| `POST /forecast` | Feature 6 – Demand forecasting | six forecasting methods (statsmodels and simple averages) are tested on each series' own recent weeks and the two best are averaged | Holt with the fixed alpha / beta of `config/forecast.php` |
+| `POST /triage` | Feature 10 – Complaint triage | TF-IDF + logistic regression for category and urgency across Bangla, English and Bangla typed in Latin letters; restricts likely protection cases | the keyword rules |
+| `POST /damage` | Feature 13 – Damage severity grading | gradient-boosted regressor from picture statistics to the damage visible in the photos, compared with the checklist score (never more than ±15 points) | threshold rules on the same statistics |
 
-Every response names the model that produced it (`"model": "sklearn-logreg"`, `"statsmodels-holt"`,
-`"sklearn-gradient-boosting"` or `"rules"`); the Laravel pages show "ML service" or the local rules as
-the method. `GET /` reports which models are loaded.
+Every response names what produced it (`"model": "sklearn-logreg"`, `"statsmodels-backtest"`,
+`"sklearn-gradient-boosting"` or `"rules"`). The Laravel pages show it: "scored by the ML service" on a
+duplicate flag, a "Forecast model" line in the forecast drivers, "ML service" with the probability per
+category on a complaint, "checklist + photo model" on a damage grade.
+
+**How good are the models?** [`MODEL_CARD.md`](MODEL_CARD.md) has the measured results and the limits.
+In short, on data the models were not trained on:
+
+| Task | Model | Rules it replaces |
+|------|-------|-------------------|
+| Complaint category (115 test complaints, scored after the model was frozen) | 78% correct | 44% |
+| Protection cases marked restricted (same test set) | 83% found | 23% |
+| Duplicate households found (8 simulated registers, names unseen in training) | 96%, at 94% precision | 74%, at 95% precision |
+| Forecast error (240 generated series, last two weeks hidden) | 11.3% of actual demand | 16.6% |
+
+There is no labelled data from a real settlement. The complaints were written by the team, the registers,
+series and photos are generated, and the photo model in particular is a stand-in. Read the numbers as
+"better than the fixed rules on this kind of data", not as accuracy in the field.
 
 ## Run it
+
+**Windows:** double-click `START-ML-SERVICE.cmd`. The first run needs Python 3.10 or newer and an internet
+connection; it creates `ml-service\.venv`, installs the packages and starts the service on port 8100.
+Every run also
+
+* retrains a model whose file does not fit the installed scikit-learn (about 15 seconds for all three), and
+* writes `ML_SERVICE_URL=http://127.0.0.1:8100` into the Laravel `.env` if that line is empty.
+
+Leave the window open while you use ReliefGrid. When it is closed, the application goes back to its own
+rules by itself (after a failed connection it leaves the service alone for a minute), so the line in `.env`
+can stay. The PHP tests never call the service, whatever `.env` says.
+
+**macOS / Linux:** `./start-ml-service.sh` does the same.
+
+By hand:
 
 ```powershell
 cd ml-service
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+python train.py --if-needed
 uvicorn main:app --port 8100
 ```
 
-Then in the Laravel `.env`:
+and in the Laravel `.env`: `ML_SERVICE_URL=http://127.0.0.1:8100`.
 
-```
-ML_SERVICE_URL=http://127.0.0.1:8100
-```
+<http://127.0.0.1:8100/> reports which models are loaded (and why one is not);
+<http://127.0.0.1:8100/docs> is the interactive API documentation.
 
-Open <http://127.0.0.1:8100/docs> for the interactive API documentation.
+To see it in the application, seed with the service running (`php artisan migrate:fresh --seed`): the two
+duplicate flags, the forecast, the ten complaints and the five damage grades of the demo are then produced by
+the service. Without it the same pages show the results of the PHP rules.
 
-## Training
+## Files
 
-The trained models are committed in `models/` so the service works out of the box. To retrain
-(deterministic, about half a minute):
+| File | What it is |
+|------|------------|
+| `main.py` | the four endpoints; loads `models/*.joblib`, falls back to the rules per model |
+| `features.py` | feature engineering shared by training and serving: text cleaning, Bangla to Latin transliteration, keyword counts, comparison of two profiles, picture statistics, language label |
+| `forecasting.py` | the forecasting methods, the rolling backtest and the choice of the two best |
+| `train.py` | trains the three stored models (deterministic) |
+| `evaluate.py` | measures all four on held-out data and writes `MODEL_CARD.md` and `models/metrics.json` |
+| `corpus.py` | aligned English / Bangla / romanised vocabulary that generates training sentences |
+| `data/complaints.csv` | 362 labelled complaints for training (written by the team, plus the seeded demo complaints) |
+| `data/complaints_dev.csv` | 115 complaints used while developing the model |
+| `data/complaints_test.csv` | 115 complaints written after the model was frozen; do not tune on it |
+| `rules.json` | the application's point tables and keyword lists, exported from `config/*.php` |
+| `link_laravel.py` | sets `ML_SERVICE_URL` in `../.env` when it is empty |
+| `test_service.py` | 16 tests of the endpoints and helpers |
 
-```powershell
-python train.py --eval
-```
+## Training and evaluation
 
-What they are trained on, and how well they do (`train.py --eval` prints the numbers):
-
-* **Triage** – 2,400 sentences generated from the keyword lexicon of `config/triage.php` (exported to
-  `rules.json`) in Bangla, English and romanised Bangla, plus the labelled complaints in
-  `data/complaints.csv` (the seeded complaints and grievances with the reviewers' final category).
-  Trained on the generated sentences alone, the model classifies 17 of the 18 real complaints like the
-  reviewers did; the shipped model is then fitted on everything. **To improve it, append the reviewers'
-  corrections** (text, category, urgency) to `data/complaints.csv` and retrain — the triage inbox keeps
-  the corrected category of every reviewed complaint.
-* **Duplicates** – 8,000 synthetic pairs: the same person registered twice with the differences seen at
-  registration desks (spelling variants and aliases, token order, a missing or reformatted phone, a
-  different shelter, age ±3, size ±1) against pairs of different people, 60 % of them hard negatives
-  (same block, shared family name or phone, same size). Training accuracy 97 %.
-* **Damage** – 900 procedurally generated shelter photos (open sky, mud, debris, lighting) whose true
-  visible damage is known; R² 0.99 on them. This is a stand-in until field photos are labelled: point
-  `train_damage()` at a folder of real photos with their grades and retrain, nothing else changes.
-
-`rules.json` is an export of the Laravel `config/duplicates.php`, `config/forecast.php`, `config/triage.php`
-and `config/damage.php` files, so both sides agree. Regenerate it after changing a config file:
+The trained models are committed in `models/`, stamped with the scikit-learn release that wrote them. A
+model file is only used with that release (a pickle read by another release can fail in the middle of a
+request), otherwise the endpoint answers with the rules and `GET /` says why. `python train.py --if-needed`
+retrains exactly those; the launcher runs it on every start.
 
 ```powershell
-php artisan tinker --execute="file_put_contents(base_path('ml-service/rules.json'), json_encode(['duplicates' => ['points' => config('duplicates.points'), 'name_floor' => config('duplicates.name_floor'), 'age_tolerance' => config('duplicates.age_tolerance'), 'threshold' => config('duplicates.threshold'), 'name_aliases' => config('duplicates.name_aliases')], 'forecast' => ['alpha' => config('forecast.alpha'), 'beta' => config('forecast.beta')], 'triage' => ['categories' => collect(config('triage.categories'))->map(fn ($c) => ['default_urgency' => $c['default_urgency'], 'keywords' => array_values(array_unique($c['keywords']))])->all(), 'urgency_keywords' => collect(config('triage.urgency_keywords'))->map(fn ($k) => array_values(array_unique($k)))->all(), 'sensitive' => config('triage.sensitive')], 'damage' => ['points' => config('damage.points'), 'exposure' => config('damage.exposure'), 'grades' => config('damage.grades')]], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));"
+python train.py          # all three models, about 15 seconds
+python evaluate.py       # about two minutes; rewrites MODEL_CARD.md and models/metrics.json
 ```
+
+What each model is trained on:
+
+* **Triage** – the 362 labelled complaints, light variations of them and 500 sentences per category generated
+  from the aligned vocabulary in `corpus.py`. Bangla script is transliterated, so a complaint in Bangla
+  script and the same words typed in Latin letters share features. **To improve it, append reviewers'
+  corrections** (text, category, urgency) to `data/complaints.csv` and retrain; the triage inbox keeps the
+  corrected category of every reviewed complaint.
+* **Duplicates** – simulated registers of 250 households in which 12% are registered a second time with the
+  differences seen at registration desks (spelling, name order, a missing or reformatted phone, another
+  shelter, age and size slightly off), with relatives sharing a phone and families sharing a shelter as
+  look-alikes. The cutoff is tuned on separate registers and mapped to the score 55 the application uses.
+* **Damage** – 900 drawn shelter photos (open sky, mud, debris, lighting, saved at different sizes and JPEG
+  qualities) whose visible damage is known. A stand-in until graded field photos exist: replace
+  `train.damage_dataset()` by a loader of real photos and retrain, nothing else changes.
+* **Forecast** – nothing is stored; the methods are fitted to each series at request time.
+
+How the evaluation avoids flattering itself: the English, Bangla and romanised versions of a complaint are
+always held out together in cross-validation; the test set was written after the model was frozen; duplicate
+registers for testing use names that never occur in training; forecast series are generated with a seed the
+method choice never saw; photos are drawn with a different seed.
+
+## Keeping the rules in step with the application
+
+`rules.json` is an export of `config/duplicates.php`, `config/forecast.php`, `config/triage.php` and
+`config/damage.php`. After changing one of them:
+
+```powershell
+php artisan ml:export-rules      # writes ml-service/rules.json
+python train.py                  # the keyword lists are model features
+```
+
+`php artisan ml:export-rules --check` only reports whether the file is up to date, and the Laravel test
+suite fails when it is not (`MlRulesExportTest`).
 
 ## Tests
 
@@ -73,15 +135,9 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Eight tests call the four endpoints through FastAPI's test client: duplicate pairs above and below
-the threshold with evidence that adds up to the score, forecasts that follow the trend and handle empty
-or short series, Bangla / English / romanised complaints, urgency words, photos that move the score
-within bounds and unusable photos, the checklist score mirroring the PHP rules, and the rule fallback
-when no model file is present.
-
-## Replacing a model
-
-Each endpoint is a plain function (`score_pair`, `holt_fitted`, `triage`, `photo_adjustment_model`)
-with a stable request/response shape and a rule fallback. A better model (a transformer for the
-complaints, a convolutional network for the photos) replaces the function body or the `train.py`
-step; the Laravel side does not change.
+Sixteen tests call the endpoints through FastAPI's test client: duplicate pairs above and below the
+threshold with evidence that adds up to the score, relatives sharing a phone, forecasts that follow a trend,
+recognise a two-week cycle and handle empty series, complaints in the three ways of writing, protection cases
+worded without keywords, the language label, urgency words, photos that move the score within bounds and
+read alike at any size, the checklist score mirroring the PHP rules, the rule fallback without model files,
+the scikit-learn release check on model files and the `.env` helper of the launcher.

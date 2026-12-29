@@ -40,8 +40,13 @@ to another feature's table "soft" (a plain `unsignedBigInteger` column), let a s
 seeder when it needs its data (`$this->call(Feature11GrievanceSeeder::class)` guarded by `class_exists`), and skip
 tests that need the other feature when it is absent (`$this->markTestSkipped(...)`).
 
-AI features (4, 6, 10) keep their model in PHP as an explainable rule set and *may* delegate to the optional
-`ml-service/` through `config('ml.url')`; the PHP rules must stay the fallback so tests never need the service.
+AI features (4, 6, 10, 13) keep their model in PHP as an explainable rule set and *may* delegate to the optional
+`ml-service/` through `App\Support\MlService::url()` (call `MlService::failed($e)` in the catch); the PHP rules
+must stay the fallback so tests never need the service.
+The service reads the same point tables and keyword lists from `ml-service/rules.json`: after changing
+`config/duplicates.php`, `forecast.php`, `triage.php` or `damage.php` run `php artisan ml:export-rules` and
+retrain (`python train.py`), otherwise `MlRulesExportTest` fails. Measure a changed model with
+`python evaluate.py` on the development set; `ml-service/data/complaints_test.csv` is for the final check only.
 
 ## Git workflow
 

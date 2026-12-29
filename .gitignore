@@ -26,3 +26,4 @@ yarn-error.log
 # Python ML service
 ml-service/.venv/
 ml-service/__pycache__/
+ml-service/.pytest_cache/

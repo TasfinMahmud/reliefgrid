@@ -49,7 +49,7 @@
                 <div class="card-body">
                     <dl class="row mb-0 small">
                         <dt class="col-4">Category</dt>
-                        <dd class="col-8">{{ $intake->suggested_category ? (config('triage.categories.'.$intake->suggested_category.'.label')) : 'No keyword matched – choose one' }}
+                        <dd class="col-8">{{ $intake->suggested_category ? (config('triage.categories.'.$intake->suggested_category.'.label')) : (($analysis['method'] ?? 'keywords') === 'ml-service' ? 'Not recognised as a complaint – choose one' : 'No keyword matched – choose one') }}
                             @if($intake->suggested_category)<span class="badge {{ $intake->isConfident() ? 'bg-success' : 'bg-warning text-dark' }}">{{ $intake->confidence }}% confident</span>@endif</dd>
                         <dt class="col-4">Urgency</dt><dd class="col-8"><span class="badge {{ $urgencyClass($intake->suggested_urgency) }}">{{ ucfirst($intake->suggested_urgency ?? '—') }}</span>@if(! empty($analysis['urgency_hits'])) <span class="text-muted">raised by: {{ implode(', ', $analysis['urgency_hits']) }}</span>@endif</dd>
                         <dt class="col-4">Language</dt><dd class="col-8">{{ $intake->languageLabel() }}</dd>
@@ -58,12 +58,12 @@
                     </dl>
                     @if($scores->isNotEmpty())
                         <hr>
-                        <div class="small text-muted mb-1">Keyword evidence</div>
+                        <div class="small text-muted mb-1">{{ ($analysis['method'] ?? 'keywords') === 'ml-service' ? 'Model probability per category (keywords found beside it)' : 'Keyword evidence' }}</div>
                         @foreach($scores as $category => $score)
                             <div class="d-flex align-items-center gap-2 small mb-1">
                                 <span style="width: 42%">{{ config("triage.categories.{$category}.label") }}</span>
                                 <div class="progress flex-grow-1" style="height: 8px"><div class="progress-bar {{ $loop->first ? 'bg-success' : 'bg-secondary' }}" style="width: {{ round($score / max(1, $scores->max()) * 100) }}%"></div></div>
-                                <span class="text-muted text-nowrap">{{ implode(', ', $analysis['keywords'][$category] ?? []) }}</span>
+                                <span class="text-muted text-nowrap">@if(($analysis['method'] ?? 'keywords') === 'ml-service'){{ (int) $score }}% @endif {{ implode(', ', $analysis['keywords'][$category] ?? []) }}</span>
                             </div>
                         @endforeach
                     @endif

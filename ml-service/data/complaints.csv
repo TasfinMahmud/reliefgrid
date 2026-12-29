@@ -1,19 +1,363 @@
-text,category,urgency,source
-"গত সপ্তাহে চাল পাইনি, আমার নাম তালিকায় নেই। B-03 Riverside।",exclusion,high,intake
-"Volunteer at the Market Road counter asked 200 taka to give the card.",staff_conduct,high,intake
-"Rat e B-01 e alo nai, meyera latrine e jete bhoy pay. Gotokal ekjon ke mardhor kora hoyeche.",safety,critical,intake
-"আবার বলছি, আমার নাম তালিকায় নেই, চাল পাইনি। কেউ উত্তর দেয়নি।",exclusion,high,intake
-"বয়স্কদের জন্য আলাদা লাইন হলে ভালো হয়, ধন্যবাদ।",feedback,low,intake
-"Our shelter roof is leaking since the storm, tarpaulin torn, two children sleeping in the rain. Hillside South.",shelter,normal,intake
-"ক্লিনিকে এক সপ্তাহ ধরে ডাক্তার নেই, আমার বাচ্চা অসুস্থ।",services,high,intake
-"The rice bag we received this week was 10 kg short and part of it was rotten.",assistance,normal,intake
-"পানির কল তিন দিন ধরে নষ্ট, Lower Valley ব্লকে কেউ ঠিক করতে আসেনি।",services,high,intake
-"hello test message please ignore",,normal,intake
-"Rice ration short by 6 kg. Family of 3 received 30 kg of rice instead of 36 kg at DP-1.",assistance,high,grievance
-"Newly arrived family not on the distribution list. Family registered last week was told at the counter that they are not entitled.",exclusion,normal,grievance
-"Latrine block without lights – women afraid at night. Women in Riverside report that the latrine block has had no working lights for a week.",safety,critical,grievance
-"Roof still leaking after repair. The tarpaulin fixed last week is leaking again at the joint.",shelter,high,grievance
-"Water point in Upper Ridge opens late. Residents say the tap stand opens at 9 am, after people leave for work.",services,normal,grievance
-"Volunteer asked for money to skip the queue. Note in the complaint box: a volunteer at DP-1 asked for 100 taka to serve a family first.",staff_conduct,high,grievance
-"Suggestion: separate queue for elderly people. Could DP-1 have a separate line for elderly and disabled people?",feedback,low,grievance
-"The rice bag we received this week was 10 kg short and part of it was rotten.. The rice bag we received this week was 10 kg short and part of it was rotten.",assistance,normal,grievance
+text,category,urgency,source,group
+"গত সপ্তাহে চাল পাইনি, আমার নাম তালিকায় নেই। B-03 Riverside।",exclusion,high,seeded,seeded-01
+Volunteer at the Market Road counter asked 200 taka to give the card.,staff_conduct,high,seeded,seeded-02
+"Rat e B-01 e alo nai, meyera latrine e jete bhoy pay. Gotokal ekjon ke mardhor kora hoyeche.",safety,critical,seeded,seeded-03
+"আবার বলছি, আমার নাম তালিকায় নেই, চাল পাইনি। কেউ উত্তর দেয়নি।",exclusion,high,seeded,seeded-04
+"বয়স্কদের জন্য আলাদা লাইন হলে ভালো হয়, ধন্যবাদ।",feedback,low,seeded,seeded-05
+"Our shelter roof is leaking since the storm, tarpaulin torn, two children sleeping in the rain. Hillside South.",shelter,normal,seeded,seeded-06
+"ক্লিনিকে এক সপ্তাহ ধরে ডাক্তার নেই, আমার বাচ্চা অসুস্থ।",services,high,seeded,seeded-07
+The rice bag we received this week was 10 kg short and part of it was rotten.,assistance,normal,seeded,seeded-08
+"পানির কল তিন দিন ধরে নষ্ট, Lower Valley ব্লকে কেউ ঠিক করতে আসেনি।",services,high,seeded,seeded-09
+hello test message please ignore,,normal,seeded,seeded-10
+Rice ration short by 6 kg. Family of 3 received 30 kg of rice instead of 36 kg at DP-1.,assistance,high,seeded,seeded-11
+Newly arrived family not on the distribution list. Family registered last week was told at the counter that they are not entitled.,exclusion,normal,seeded,seeded-12
+Latrine block without lights – women afraid at night. Women in Riverside report that the latrine block has had no working lights for a week.,safety,critical,seeded,seeded-13
+Roof still leaking after repair. The tarpaulin fixed last week is leaking again at the joint.,shelter,high,seeded,seeded-14
+"Water point in Upper Ridge opens late. Residents say the tap stand opens at 9 am, after people leave for work.",services,normal,seeded,seeded-15
+Volunteer asked for money to skip the queue. Note in the complaint box: a volunteer at DP-1 asked for 100 taka to serve a family first.,staff_conduct,high,seeded,seeded-16
+Suggestion: separate queue for elderly people. Could DP-1 have a separate line for elderly and disabled people?,feedback,low,seeded,seeded-17
+The rice bag we received this week was 10 kg short and part of it was rotten.. The rice bag we received this week was 10 kg short and part of it was rotten.,assistance,normal,seeded,seeded-18
+The rice we received this month has small stones and dust in it.,assistance,normal,written,assistance-00
+Lentils were distributed in open bags and half of mine spilled on the way.,assistance,normal,written,assistance-01
+Cooking oil was only one litre instead of the two litres written on my card.,assistance,normal,written,assistance-02
+The soap in the hygiene kit was already used and broken.,assistance,normal,written,assistance-03
+"My mosquito net has big holes, it was like that when I got it.",assistance,normal,written,assistance-04
+The sleeping mats are too small for adults.,assistance,normal,written,assistance-05
+We got sugar that was wet and stuck together like a stone.,assistance,normal,written,assistance-06
+"The LPG cylinder they gave me finished in ten days, it was not full.",assistance,normal,written,assistance-07
+Baby food packets were open and some were missing from the box.,assistance,normal,written,assistance-08
+The salt packet weighed much less than it should.,assistance,normal,written,assistance-09
+They gave us winter clothes in child sizes although we have no small children.,assistance,normal,written,assistance-10
+The quantity of rice is not enough for nine people for a whole month.,assistance,normal,written,assistance-11
+Fortified biscuits tasted sour and my children got stomach pain.,assistance,high,written,assistance-12
+The kitchen set was missing the pot and the knife.,assistance,normal,written,assistance-13
+Vegetables from the voucher shop were rotten when I opened the bag.,assistance,normal,written,assistance-14
+চালের বস্তায় পাথর আর ধুলা মেশানো ছিল।,assistance,normal,written,assistance-00
+"এবারের ডাল খুব পুরনো, সেদ্ধ হয় না।",assistance,normal,written,assistance-01
+"তেল দুই লিটার পাওয়ার কথা, দিয়েছে এক লিটার।",assistance,normal,written,assistance-02
+"কম্বল খুব পাতলা, শীতে কাজ হয় না।",assistance,normal,written,assistance-03
+মশারি ছেঁড়া অবস্থায় দেওয়া হয়েছে।,assistance,normal,written,assistance-04
+চিনি ভিজে জমাট বেঁধে গিয়েছিল।,assistance,normal,written,assistance-05
+"গ্যাস সিলিন্ডার অর্ধেক খালি ছিল, দশ দিনেই শেষ।",assistance,normal,written,assistance-06
+শিশুর খাবারের প্যাকেট খোলা ছিল।,assistance,normal,written,assistance-07
+নয়জনের পরিবারে এই পরিমাণ চালে মাস চলে না।,assistance,normal,written,assistance-08
+বিস্কুট খেয়ে বাচ্চাদের পেট খারাপ হয়েছে।,assistance,high,written,assistance-09
+রান্নার সেটে হাঁড়ি ছিল না।,assistance,normal,written,assistance-10
+লবণ ওজনে অনেক কম দিয়েছে।,assistance,normal,written,assistance-11
+মাদুর এত ছোট যে বড়রা শুতে পারে না।,assistance,normal,written,assistance-12
+আটার বস্তায় পোকা কিলবিল করছে।,assistance,normal,written,assistance-13
+সাবান ও তেলের মেয়াদ অনেক আগেই শেষ।,assistance,normal,written,assistance-14
+Chal e pathor ar dhula mishano chilo.,assistance,normal,written,assistance-00
+"Ebar er dal khub purono, shiddho hoy na.",assistance,normal,written,assistance-01
+"Tel dui liter paoar kotha, diyeche ek liter.",assistance,normal,written,assistance-02
+"Kombol khub patla, shite kaj hoy na.",assistance,normal,written,assistance-03
+Moshari chhera obosthay diyeche.,assistance,normal,written,assistance-04
+Chini bhije jomat bedhe geche.,assistance,normal,written,assistance-05
+"Gas cylinder ordhek khali chilo, dosh dinei shesh.",assistance,normal,written,assistance-06
+Bachchar khabar er packet khola chilo.,assistance,normal,written,assistance-07
+Noy jon er poribare ei chale mash chole na.,assistance,normal,written,assistance-08
+Biscuit kheye bachchader pet kharap hoyeche.,assistance,high,written,assistance-09
+Rannar set e hari chilo na.,assistance,normal,written,assistance-10
+Lobon ojone onek kom diyeche.,assistance,normal,written,assistance-11
+Madur eto choto je borora shute pare na.,assistance,normal,written,assistance-12
+Attar bostay poka dhore geche.,assistance,normal,written,assistance-13
+Shaban ar tel er meyad onek agei shesh.,assistance,normal,written,assistance-14
+My name was removed from the food list without any reason.,exclusion,high,written,exclusion-00
+I arrived in the camp last month and still have no registration card.,exclusion,high,written,exclusion-01
+The scanner says my card is not valid and they sent me home empty handed.,exclusion,high,written,exclusion-02
+Our family was split into two households but only one gets assistance now.,exclusion,high,written,exclusion-03
+They said my fingerprint does not match so I cannot collect my ration.,exclusion,high,written,exclusion-04
+I lost my ration card in the fire and nobody is giving me a new one.,exclusion,high,written,exclusion-05
+Everyone in my row got vouchers except us.,exclusion,high,written,exclusion-06
+My newborn baby has not been added to our family card for three months.,exclusion,high,written,exclusion-07
+I was in hospital on distribution day and now they say I missed my turn.,exclusion,high,written,exclusion-08
+The list at the distribution point has my neighbour's name twice and mine is missing.,exclusion,high,written,exclusion-09
+We have been told to come back tomorrow five times and still received nothing.,exclusion,high,written,exclusion-10
+Our household was moved to another block and the new block has no record of us.,exclusion,high,written,exclusion-11
+I am a widow living alone and I was never included in any distribution.,exclusion,high,written,exclusion-12
+The officer said our registration is pending and we cannot get the hygiene kit.,exclusion,high,written,exclusion-13
+My son turned 18 and made his own family but he cannot get a separate card.,exclusion,high,written,exclusion-14
+কোনো কারণ ছাড়াই আমার নাম খাদ্য তালিকা থেকে কেটে দিয়েছে।,exclusion,high,written,exclusion-00
+"গত মাসে ক্যাম্পে এসেছি, এখনো কার্ড পাইনি।",exclusion,high,written,exclusion-01
+"মেশিনে কার্ড ধরলে বলে অবৈধ, খালি হাতে ফিরতে হয়েছে।",exclusion,high,written,exclusion-02
+আঙুলের ছাপ মেলে না বলে রেশন দেয়নি।,exclusion,high,written,exclusion-03
+"আগুনে আমার রেশন কার্ড পুড়ে গেছে, নতুন কার্ড দিচ্ছে না।",exclusion,high,written,exclusion-04
+"আমাদের সারির সবাই ভাউচার পেয়েছে, শুধু আমরা পাইনি।",exclusion,high,written,exclusion-05
+তিন মাস হলো নবজাতকের নাম পরিবার কার্ডে ওঠেনি।,exclusion,high,written,exclusion-06
+"বিতরণের দিন হাসপাতালে ছিলাম, এখন বলছে সময় পার হয়ে গেছে।",exclusion,high,written,exclusion-07
+"পাঁচবার ঘুরিয়েছে, আজও কিছু পাইনি।",exclusion,high,written,exclusion-08
+নতুন ব্লকে আমাদের কোনো রেকর্ড নেই বলে সাহায্য বন্ধ।,exclusion,high,written,exclusion-09
+"আমি একা বিধবা মানুষ, কোনো বিতরণে আমার নাম ওঠে না।",exclusion,high,written,exclusion-10
+"বলছে নিবন্ধন ঝুলে আছে, তাই হাইজিন কিট পাব না।",exclusion,high,written,exclusion-11
+ছেলে আলাদা সংসার করেছে কিন্তু তাকে আলাদা কার্ড দিচ্ছে না।,exclusion,high,written,exclusion-12
+"তালিকায় আমার নামের বানান ভুল, তাই রেশন আটকে দিয়েছে।",exclusion,high,written,exclusion-13
+আমাদের পরিবারকে ভুল করে নিষ্ক্রিয় দেখাচ্ছে।,exclusion,high,written,exclusion-14
+Kono karon chara amar nam khaddo talika theke kete diyeche.,exclusion,high,written,exclusion-00
+"Goto mashe camp e eshechi, ekhono card pai nai.",exclusion,high,written,exclusion-01
+"Machine e card dhorle bole obaidho, khali hate firte hoyeche.",exclusion,high,written,exclusion-02
+Anguler chhap mile na bole ration dey nai.,exclusion,high,written,exclusion-03
+"Agune amar ration card pure geche, notun card dicche na.",exclusion,high,written,exclusion-04
+"Amader sharir shobai voucher peyeche, shudhu amra pai nai.",exclusion,high,written,exclusion-05
+Tin mash holo nobojatok er nam poribar card e othe nai.,exclusion,high,written,exclusion-06
+"Bitoroner din hospital e chilam, ekhon bolche shomoy par hoye geche.",exclusion,high,written,exclusion-07
+"Pach bar ghuriyeche, ajo kichu pai nai.",exclusion,high,written,exclusion-08
+Notun block e amader kono record nai bole shahajjo bondho.,exclusion,high,written,exclusion-09
+"Ami eka bidhoba manush, kono bitorone amar nam othe na.",exclusion,high,written,exclusion-10
+"Bolche nibondhon jhule ache, tai hygiene kit pabo na.",exclusion,high,written,exclusion-11
+Chele alada shongshar koreche kintu take alada card dicche na.,exclusion,high,written,exclusion-12
+"Talikay amar namer banan bhul, tai ration atke diyeche.",exclusion,high,written,exclusion-13
+Amader poribar ke bhul kore inactive dekhacche.,exclusion,high,written,exclusion-14
+Rain water drips onto our beds every night.,shelter,normal,written,shelter-00
+The wind tore the plastic sheet off our shelter.,shelter,normal,written,shelter-01
+Two bamboo poles holding the roof have snapped.,shelter,normal,written,shelter-02
+The mud wall behind our shelter slid down in the rain.,shelter,high,written,shelter-03
+Our door frame is broken and the door cannot be locked.,shelter,normal,written,shelter-04
+The ground under the shelter has sunk and the floor is tilted.,shelter,normal,written,shelter-05
+We asked for repair materials a month ago and nothing has arrived.,shelter,normal,written,shelter-06
+Termites have eaten the bamboo and the frame is weak.,shelter,normal,written,shelter-07
+"The shelter is too small for eleven people, we sleep in turns.",shelter,normal,written,shelter-08
+Water enters the shelter from the hillside whenever it rains.,shelter,normal,written,shelter-09
+Half of the roof collapsed during the storm last night.,shelter,critical,written,shelter-10
+"The tarpaulin is old and brittle, it cracks when we touch it.",shelter,normal,written,shelter-11
+The partition inside our shelter fell and we have no privacy.,shelter,normal,written,shelter-12
+A tree branch fell on our roof and made a hole.,shelter,normal,written,shelter-13
+The shelter next to the drain floods up to the knee.,shelter,high,written,shelter-14
+বৃষ্টি হলে চাল দিয়ে পানি পড়ে বিছানা ভিজে যায়।,shelter,normal,written,shelter-00
+বাতাসে ঘরের পলিথিন উড়ে গেছে।,shelter,normal,written,shelter-01
+ঘরের চালের দুটো বাঁশ ভেঙে গেছে।,shelter,normal,written,shelter-02
+ঘরের পেছনের মাটির দেয়াল বৃষ্টিতে ধসে পড়েছে।,shelter,high,written,shelter-03
+"দরজার চৌকাঠ ভাঙা, দরজা লাগানো যায় না।",shelter,normal,written,shelter-04
+ঘরের নিচের মাটি দেবে গিয়ে মেঝে হেলে গেছে।,shelter,normal,written,shelter-05
+"এক মাস আগে মেরামতের জিনিস চেয়েছি, এখনো আসেনি।",shelter,normal,written,shelter-06
+"উইপোকা বাঁশ খেয়ে ফেলেছে, কাঠামো নড়বড়ে।",shelter,normal,written,shelter-07
+"এগারো জনের জন্য ঘর খুব ছোট, পালা করে ঘুমাই।",shelter,normal,written,shelter-08
+পাহাড়ের দিক থেকে ঘরে পানি ঢোকে।,shelter,normal,written,shelter-09
+গত রাতের ঝড়ে ঘরের চালের অর্ধেক ভেঙে পড়েছে।,shelter,critical,written,shelter-10
+ত্রিপল পুরনো হয়ে ফেটে যাচ্ছে।,shelter,normal,written,shelter-11
+গাছের ডাল পড়ে ঘরের চালে গর্ত হয়েছে।,shelter,normal,written,shelter-12
+নালার পাশের ঘরে হাঁটু পর্যন্ত পানি ওঠে।,shelter,high,written,shelter-13
+"ঘরের বেড়া ভেঙে গেছে, ঠান্ডা বাতাস ঢোকে।",shelter,normal,written,shelter-14
+Brishti hole ghorer chal diye pani pore bichana bhije jay.,shelter,normal,written,shelter-00
+Batashe ghorer polithin ure geche.,shelter,normal,written,shelter-01
+Ghorer chaler duto bash bhenge geche.,shelter,normal,written,shelter-02
+Ghorer pichoner matir deyal brishtite dhoshe poreche.,shelter,high,written,shelter-03
+"Dorjar choukath bhanga, dorja lagano jay na.",shelter,normal,written,shelter-04
+Ghorer nicher mati debe giye mejhe hele geche.,shelter,normal,written,shelter-05
+"Ek mash age meramoter jinish cheyechi, ekhono ashe nai.",shelter,normal,written,shelter-06
+"Uipoka bash kheye feleche, kathamo norbore.",shelter,normal,written,shelter-07
+"Egaro joner jonno ghor khub choto, pala kore ghumai.",shelter,normal,written,shelter-08
+Paharer dik theke ghore pani dhoke.,shelter,normal,written,shelter-09
+Goto rater jhore ghorer chaler ordhek bhenge poreche.,shelter,critical,written,shelter-10
+Tripol purono hoye fete jacche.,shelter,normal,written,shelter-11
+Gacher dal pore ghorer chale gorto hoyeche.,shelter,normal,written,shelter-12
+Nalar pasher ghore hatu porjonto pani othe.,shelter,high,written,shelter-13
+"Ghorer bera bhenge geche, thanda batash dhoke.",shelter,normal,written,shelter-14
+The hand pump has been broken for a week and there is no other water nearby.,services,high,written,services-00
+The latrine pit is full and nobody has come to empty it.,services,normal,written,services-01
+There is no doctor at the health post on Fridays.,services,normal,written,services-02
+The clinic ran out of medicine for my father's blood pressure.,services,normal,written,services-03
+The drain in front of our row is blocked with plastic.,services,normal,written,services-04
+Rubbish is piling up behind the learning centre.,services,normal,written,services-05
+The street lamp near the bathing area has not worked for a month.,services,normal,written,services-06
+Our children's learning centre has been closed since the teacher left.,services,normal,written,services-07
+We wait three hours in line to fill one jerrycan.,services,normal,written,services-08
+The bathing cubicle has no door and women cannot use it.,services,normal,written,services-09
+My wife is pregnant and the midwife has not visited our block.,services,high,written,services-10
+The water tastes salty and gives the children diarrhoea.,services,high,written,services-11
+The vaccination team skipped our block.,services,normal,written,services-12
+There are no bins and people throw waste into the stream.,services,normal,written,services-13
+The ambulance did not come when my neighbour was in labour.,services,high,written,services-14
+"এক সপ্তাহ ধরে চাপকল নষ্ট, কাছে আর পানির ব্যবস্থা নেই।",services,high,written,services-00
+"ল্যাট্রিনের গর্ত ভরে গেছে, কেউ পরিষ্কার করতে আসেনি।",services,normal,written,services-01
+শুক্রবার স্বাস্থ্যকেন্দ্রে কোনো ডাক্তার থাকে না।,services,normal,written,services-02
+ক্লিনিকে বাবার প্রেশারের ওষুধ শেষ।,services,normal,written,services-03
+আমাদের সারির সামনের নালা প্লাস্টিকে বন্ধ।,services,normal,written,services-04
+শিক্ষাকেন্দ্রের পেছনে ময়লার স্তূপ জমেছে।,services,normal,written,services-05
+গোসলখানার পাশের বাতি এক মাস ধরে জ্বলে না।,services,normal,written,services-06
+শিক্ষক চলে যাওয়ার পর থেকে শিক্ষাকেন্দ্র বন্ধ।,services,normal,written,services-07
+এক কলসি পানির জন্য তিন ঘণ্টা লাইনে দাঁড়াতে হয়।,services,normal,written,services-08
+"গোসলখানায় দরজা নেই, মহিলারা ব্যবহার করতে পারে না।",services,normal,written,services-09
+"আমার স্ত্রী গর্ভবতী, ধাত্রী আমাদের ব্লকে আসেননি।",services,high,written,services-10
+"পানি লবণাক্ত, খেয়ে বাচ্চাদের ডায়রিয়া হচ্ছে।",services,high,written,services-11
+টিকার দল আমাদের ব্লক বাদ দিয়ে গেছে।,services,normal,written,services-12
+"ডাস্টবিন নেই, সবাই ছড়ায় ময়লা ফেলে।",services,normal,written,services-13
+প্রসব ব্যথার সময় অ্যাম্বুলেন্স আসেনি।,services,high,written,services-14
+"Ek shoptaho dhore chapkol noshto, kache ar panir bebostha nai.",services,high,written,services-00
+"Latrine er gorto bhore geche, keu porishkar korte ashe nai.",services,normal,written,services-01
+Shukrobar shasthokendre kono daktar thake na.,services,normal,written,services-02
+Clinic e babar pressure er oshudh shesh.,services,normal,written,services-03
+Amader sharir shamner nala plastic e bondho.,services,normal,written,services-04
+Shikkhakendrer pichone moylar stup jomeche.,services,normal,written,services-05
+Gosolkhanar pasher bati ek mash dhore jole na.,services,normal,written,services-06
+Shikkhok chole jaoar por theke shikkhakendro bondho.,services,normal,written,services-07
+Ek kolshi panir jonno tin ghonta line e darate hoy.,services,normal,written,services-08
+"Gosolkhanay dorja nai, mohilara bebohar korte pare na.",services,normal,written,services-09
+"Amar stri gorbhoboti, dhatri amader block e ashe nai.",services,high,written,services-10
+"Pani lobonakto, kheye bachchader diarrhoea hocche.",services,high,written,services-11
+Tikar dol amader block bad diye geche.,services,normal,written,services-12
+"Dustbin nai, shobai chhoray moyla fele.",services,normal,written,services-13
+Proshob bethar shomoy ambulance ashe nai.,services,high,written,services-14
+The man at the counter said I must give him 500 taka to get my card back.,staff_conduct,high,written,staff_conduct-00
+A volunteer slapped a boy who was standing in the queue.,staff_conduct,high,written,staff_conduct-01
+The distribution staff give extra bags to their own relatives.,staff_conduct,high,written,staff_conduct-02
+The majhi collects money from every family before the list is made.,staff_conduct,high,written,staff_conduct-03
+The security guard called us dirty and told us to go away.,staff_conduct,high,written,staff_conduct-04
+The warehouse worker sells our oil in the market.,staff_conduct,high,written,staff_conduct-05
+A staff member promised me a better shelter if I visit him alone at night.,staff_conduct,critical,written,staff_conduct-06
+The registration clerk refused to serve me because of my accent.,staff_conduct,high,written,staff_conduct-07
+The officer tore my complaint paper and laughed.,staff_conduct,high,written,staff_conduct-08
+Volunteers let their friends skip the line while old people wait in the sun.,staff_conduct,high,written,staff_conduct-09
+The nurse spoke very badly to my mother and refused to check her.,staff_conduct,high,written,staff_conduct-10
+They demanded a payment for the free tarpaulin.,staff_conduct,high,written,staff_conduct-11
+The site supervisor threatened to remove my name if I complain.,staff_conduct,high,written,staff_conduct-12
+A worker took photos of girls without asking.,staff_conduct,high,written,staff_conduct-13
+The teacher beats the children with a stick in the learning centre.,staff_conduct,high,written,staff_conduct-14
+কাউন্টারের লোক বলেছে কার্ড ফেরত পেতে ৫০০ টাকা দিতে হবে।,staff_conduct,high,written,staff_conduct-00
+লাইনে দাঁড়ানো এক ছেলেকে ভলান্টিয়ার চড় মেরেছে।,staff_conduct,high,written,staff_conduct-01
+বিতরণ কর্মীরা নিজেদের আত্মীয়দের বাড়তি বস্তা দেয়।,staff_conduct,high,written,staff_conduct-02
+তালিকা করার আগে মাঝি প্রতিটি পরিবার থেকে টাকা তোলে।,staff_conduct,high,written,staff_conduct-03
+গার্ড আমাদের নোংরা বলে তাড়িয়ে দিয়েছে।,staff_conduct,high,written,staff_conduct-04
+গুদামের কর্মী আমাদের তেল বাজারে বিক্রি করে।,staff_conduct,high,written,staff_conduct-05
+এক কর্মী বলেছে রাতে একা দেখা করলে ভালো ঘর দেবে।,staff_conduct,critical,written,staff_conduct-06
+অফিসার আমার অভিযোগের কাগজ ছিঁড়ে হেসেছে।,staff_conduct,high,written,staff_conduct-07
+"স্বেচ্ছাসেবকেরা বন্ধুদের লাইন ছাড়া ঢুকিয়ে দেয়, বুড়োরা রোদে দাঁড়িয়ে থাকে।",staff_conduct,high,written,staff_conduct-08
+"নার্স আমার মায়ের সাথে খুব খারাপ ব্যবহার করেছে, দেখেনি।",staff_conduct,high,written,staff_conduct-09
+বিনামূল্যের ত্রিপলের জন্য টাকা দাবি করেছে।,staff_conduct,high,written,staff_conduct-10
+সুপারভাইজার বলেছে অভিযোগ করলে নাম কেটে দেবে।,staff_conduct,high,written,staff_conduct-11
+এক কর্মী অনুমতি ছাড়া মেয়েদের ছবি তুলেছে।,staff_conduct,high,written,staff_conduct-12
+শিক্ষক শিক্ষাকেন্দ্রে বাচ্চাদের লাঠি দিয়ে মারে।,staff_conduct,high,written,staff_conduct-13
+নিবন্ধনের লোক ঘুষ ছাড়া কাজ করে না।,staff_conduct,high,written,staff_conduct-14
+Counter er lok boleche card ferot pete 500 taka dite hobe.,staff_conduct,high,written,staff_conduct-00
+Line e darano ek cheleke volunteer chor mereche.,staff_conduct,high,written,staff_conduct-01
+Bitoron kormira nijeder attioder barti bosta dey.,staff_conduct,high,written,staff_conduct-02
+Talika korar age majhi proti poribar theke taka tole.,staff_conduct,high,written,staff_conduct-03
+Guard amader nongra bole tariye diyeche.,staff_conduct,high,written,staff_conduct-04
+Gudamer kormi amader tel bajare bikri kore.,staff_conduct,high,written,staff_conduct-05
+Ek kormi boleche rate eka dekha korle bhalo ghor debe.,staff_conduct,critical,written,staff_conduct-06
+Officer amar obhijoger kagoj chhire hesheche.,staff_conduct,high,written,staff_conduct-07
+Shechchhashebokera bondhuder line chara dhukiye dey.,staff_conduct,high,written,staff_conduct-08
+Nurse amar mayer shathe khub kharap bebohar koreche.,staff_conduct,high,written,staff_conduct-09
+Binamuller tripoler jonno taka dabi koreche.,staff_conduct,high,written,staff_conduct-10
+Supervisor boleche obhijog korle nam kete debe.,staff_conduct,high,written,staff_conduct-11
+Ek kormi onumoti chara meyeder chhobi tuleche.,staff_conduct,high,written,staff_conduct-12
+Shikkhok bachchader lathi diye mare.,staff_conduct,high,written,staff_conduct-13
+Nibondhoner lok ghush chara kaj kore na.,staff_conduct,high,written,staff_conduct-14
+A group of young men attacked my brother with sticks.,safety,critical,written,safety-00
+My daughter has been missing since yesterday afternoon.,safety,critical,written,safety-01
+Thieves cut through our tarpaulin and took our gas cylinder.,safety,critical,written,safety-02
+My husband hits me and the children when he is angry.,safety,critical,written,safety-03
+Some men are forcing families to pay protection money every week.,safety,critical,written,safety-04
+A stranger tried to pull a child into a car near the main road.,safety,critical,written,safety-05
+Boys throw stones at women going to the latrine at night.,safety,critical,written,safety-06
+My neighbour is planning to marry off his 13 year old daughter.,safety,critical,written,safety-07
+There was a knife fight near the tea stall and two people were injured.,safety,critical,written,safety-08
+A man exposed himself to girls at the water point.,safety,critical,written,safety-09
+Our shelter caught fire from the cooking stove and we lost everything.,safety,critical,written,safety-10
+I received threats on my phone after I spoke to the police.,safety,critical,written,safety-11
+Armed men come to our block at night and take young boys.,safety,critical,written,safety-12
+A woman in our row was raped and is afraid to tell anyone.,safety,critical,written,safety-13
+It is completely dark on the way to the latrines and women have been grabbed there.,safety,critical,written,safety-14
+কয়েকজন যুবক লাঠি দিয়ে আমার ভাইকে আক্রমণ করেছে।,safety,critical,written,safety-00
+গতকাল বিকেল থেকে আমার মেয়েকে খুঁজে পাওয়া যাচ্ছে না।,safety,critical,written,safety-01
+চোর ত্রিপল কেটে গ্যাস সিলিন্ডার নিয়ে গেছে।,safety,critical,written,safety-02
+রাগ হলে স্বামী আমাকে আর বাচ্চাদের পেটায়।,safety,critical,written,safety-03
+কিছু লোক প্রতি সপ্তাহে জোর করে চাঁদা নেয়।,safety,critical,written,safety-04
+বড় রাস্তার কাছে এক অচেনা লোক একটি শিশুকে গাড়িতে টানার চেষ্টা করেছে।,safety,critical,written,safety-05
+রাতে ল্যাট্রিনে যাওয়া মহিলাদের দিকে ছেলেরা ঢিল ছোড়ে।,safety,critical,written,safety-06
+প্রতিবেশী তার ১৩ বছরের মেয়ের বিয়ে দিতে চাইছে।,safety,critical,written,safety-07
+"চায়ের দোকানের কাছে ছুরি নিয়ে মারামারি হয়েছে, দুজন আহত।",safety,critical,written,safety-08
+রান্নার চুলা থেকে ঘরে আগুন লেগে সব পুড়ে গেছে।,safety,critical,written,safety-09
+পুলিশের সাথে কথা বলার পর ফোনে হুমকি পাচ্ছি।,safety,critical,written,safety-10
+রাতে অস্ত্র নিয়ে লোক এসে ছেলেদের তুলে নিয়ে যায়।,safety,critical,written,safety-11
+"আমাদের সারির এক মহিলাকে ধর্ষণ করা হয়েছে, সে ভয়ে কাউকে বলছে না।",safety,critical,written,safety-12
+"ল্যাট্রিনের পথ একদম অন্ধকার, সেখানে মহিলাদের ধরে টানাটানি করা হয়েছে।",safety,critical,written,safety-13
+একজন লোক পানির কলের কাছে মেয়েদের উত্ত্যক্ত করে।,safety,critical,written,safety-14
+Koyekjon jubok lathi diye amar bhaike akromon koreche.,safety,critical,written,safety-00
+Gotokal bikel theke amar meyeke khuje paoa jacche na.,safety,critical,written,safety-01
+Chor tripol kete gas cylinder niye geche.,safety,critical,written,safety-02
+Rag hole shami amake ar bachchader petay.,safety,critical,written,safety-03
+Kichu lok proti shoptahe jor kore chada ney.,safety,critical,written,safety-04
+Boro rastar kache ek ochena lok ekti shishuke garite tanar cheshta koreche.,safety,critical,written,safety-05
+Rate latrine e jaoa mohilader dike chelera dhil chhore.,safety,critical,written,safety-06
+Protibeshi tar 13 bochorer meyer biye dite chaiche.,safety,critical,written,safety-07
+"Chayer dokaner kache chhuri niye maramari hoyeche, dujon ahoto.",safety,critical,written,safety-08
+Rannar chula theke ghore agun lege shob pure geche.,safety,critical,written,safety-09
+Police er shathe kotha bolar por phone e humki pacchi.,safety,critical,written,safety-10
+Rate ostro niye lok eshe cheleder tule niye jay.,safety,critical,written,safety-11
+"Amader sharir ek mohilake dhorshon kora hoyeche, she bhoye kauke bolche na.",safety,critical,written,safety-12
+"Latrine er poth ekdom ondhokar, shekhane mohilader dhore tanatani kora hoyeche.",safety,critical,written,safety-13
+Ekjon lok panir koler kache meyeder uttokto kore.,safety,critical,written,safety-14
+Thank you for fixing the water pump in our block.,feedback,low,written,feedback-00
+It would be good to have benches at the distribution point.,feedback,low,written,feedback-01
+Can you announce the distribution dates on the loudspeaker one day before?,feedback,low,written,feedback-02
+I suggest a separate counter for pregnant women.,feedback,low,written,feedback-03
+"The new footbridge is very useful, thanks.",feedback,low,written,feedback-04
+Please open a second gate so the crowd is smaller.,feedback,low,written,feedback-05
+We appreciate the volunteers who carried rations for the elderly.,feedback,low,written,feedback-06
+Could the clinic stay open one evening a week?,feedback,low,written,feedback-07
+A notice board in each block would help us know the schedule.,feedback,low,written,feedback-08
+Thanks for the quick repair of our neighbour's roof.,feedback,low,written,feedback-09
+It would be nice to have a playground for small children.,feedback,low,written,feedback-10
+My idea is to give numbered tokens so people do not need to stand for hours.,feedback,low,written,feedback-11
+The staff at the help desk were kind and explained everything.,feedback,low,written,feedback-12
+Please arrange home delivery for people who cannot walk.,feedback,low,written,feedback-13
+We would welcome sewing classes for women in the community centre.,feedback,low,written,feedback-14
+আমাদের ব্লকের কল ঠিক করে দেওয়ার জন্য ধন্যবাদ।,feedback,low,written,feedback-00
+বিতরণ কেন্দ্রে বেঞ্চ থাকলে ভালো হতো।,feedback,low,written,feedback-01
+বিতরণের আগের দিন মাইকে তারিখ জানিয়ে দিলে ভালো হয়।,feedback,low,written,feedback-02
+গর্ভবতী মহিলাদের জন্য আলাদা কাউন্টার করার পরামর্শ দিচ্ছি।,feedback,low,written,feedback-03
+"নতুন সাঁকোটা খুব কাজে লাগছে, ধন্যবাদ।",feedback,low,written,feedback-04
+ভিড় কমাতে আরেকটা গেট খুলে দিন।,feedback,low,written,feedback-05
+যে ভলান্টিয়াররা বয়স্কদের রেশন বয়ে দিয়েছে তাদের ধন্যবাদ।,feedback,low,written,feedback-06
+সপ্তাহে এক সন্ধ্যা ক্লিনিক খোলা রাখা যায় কি?,feedback,low,written,feedback-07
+প্রতি ব্লকে একটা নোটিশ বোর্ড থাকলে সময়সূচি জানা যেত।,feedback,low,written,feedback-08
+ছোট বাচ্চাদের জন্য খেলার মাঠ হলে ভালো লাগত।,feedback,low,written,feedback-09
+"আমার প্রস্তাব, নম্বর দেওয়া টোকেন দিলে ঘণ্টার পর ঘণ্টা দাঁড়াতে হবে না।",feedback,low,written,feedback-10
+"হেল্প ডেস্কের কর্মীরা খুব ভালো ব্যবহার করেছেন, সব বুঝিয়ে বলেছেন।",feedback,low,written,feedback-11
+যারা হাঁটতে পারে না তাদের বাড়িতে পৌঁছে দেওয়ার ব্যবস্থা করুন।,feedback,low,written,feedback-12
+কমিউনিটি সেন্টারে মহিলাদের সেলাই শেখানোর ব্যবস্থা চাই।,feedback,low,written,feedback-13
+পাশের ঘরের চাল দ্রুত মেরামতের জন্য কৃতজ্ঞ।,feedback,low,written,feedback-14
+Amader block er kol thik kore deoar jonno dhonnobad.,feedback,low,written,feedback-00
+Bitoron kendre bench thakle bhalo hoto.,feedback,low,written,feedback-01
+Bitoroner ager din mike e tarikh janiye dile bhalo hoy.,feedback,low,written,feedback-02
+Gorbhoboti mohilader jonno alada counter korar poramorsho dicchi.,feedback,low,written,feedback-03
+"Notun shakota khub kaje lagche, dhonnobad.",feedback,low,written,feedback-04
+Bhir komate arekta gate khule din.,feedback,low,written,feedback-05
+Je volunteer ra boyoshkoder ration boye diyeche tader dhonnobad.,feedback,low,written,feedback-06
+Shoptahe ek shondha clinic khola rakha jay ki?,feedback,low,written,feedback-07
+Proti block e ekta notice board thakle shomoyshuchi jana jeto.,feedback,low,written,feedback-08
+Choto bachchader jonno khelar math hole bhalo lagto.,feedback,low,written,feedback-09
+"Amar prostab, number deoa token dile ghontar por ghonta darate hobe na.",feedback,low,written,feedback-10
+Help desk er kormira khub bhalo bebohar korechen.,feedback,low,written,feedback-11
+Jara hatte pare na tader barite pouche deoar bebostha korun.,feedback,low,written,feedback-12
+Community center e mohilader shelai shekhanor bebostha chai.,feedback,low,written,feedback-13
+Pasher ghorer chal druto meramoter jonno kritoggo.,feedback,low,written,feedback-14
+hi,,normal,written,none-00
+good morning,,normal,written,none-01
+testing,,normal,written,none-02
+who is this?,,normal,written,none-03
+call me back please,,normal,written,none-04
+"sorry, sent by mistake",,normal,written,none-05
+123456,,normal,written,none-06
+ok,,normal,written,none-07
+When is the next holiday?,,normal,written,none-08
+Is anyone there?,,normal,written,none-09
+please ignore this message,,normal,written,none-10
+my battery is low,,normal,written,none-11
+hello sir how are you,,normal,written,none-12
+হ্যালো,,normal,written,none-13
+শুভ সকাল,,normal,written,none-14
+কেমন আছেন?,,normal,written,none-15
+ভুল নম্বরে চলে গেছে,,normal,written,none-16
+পরে কথা হবে,,normal,written,none-17
+আপনি কে?,,normal,written,none-18
+ঠিক আছে,,normal,written,none-19
+আজ কী বার?,,normal,written,none-20
+kemon achen?,,normal,written,none-21
+bhul number e chole geche,,normal,written,none-22
+pore kotha hobe,,normal,written,none-23
+apni ke?,,normal,written,none-24
+thik ache,,normal,written,none-25
+aj ki bar?,,normal,written,none-26
+shuvo shokal,,normal,written,none-27
+accha,,normal,written,none-28

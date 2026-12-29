@@ -93,6 +93,12 @@ class ReviewFlag extends Model
         return 'dup:'.min($a, $b).':'.max($a, $b);
     }
 
+    /** Who produced a duplicate's score: the ML service's model, or the local point rules. */
+    public function scoredBy(): string
+    {
+        return $this->rule === 'ml-service' ? 'ML service' : 'point rules';
+    }
+
     public static function anomalyFingerprint(int $household, string $rule): string
     {
         return 'anomaly:'.$household.':'.$rule;

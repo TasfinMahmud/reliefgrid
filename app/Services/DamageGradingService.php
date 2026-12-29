@@ -10,6 +10,7 @@ use App\Models\Household;
 use App\Models\ShelterRepairEvent;
 use App\Models\ShelterRepairRequest;
 use App\Models\User;
+use App\Support\MlService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,7 @@ class DamageGradingService
      * @param  array<string,mixed>  $c  roof_damage_pct, wall_damage_pct, floor, structure, water, exposure
      * @return array{score: float, grade: DamageGrade, drivers: array<int, array{factor: string, value: string, points: float}>}
      */
-    public function grade(array $c, float $photoAdjustment = 0): array
+    public function grade(array $c, float $photoAdjustment = 0, ?string $photoNote = null): array
     {
         $p = config('damage.points');
         $drivers = [];
@@ -52,8 +53,8 @@ class DamageGradingService
         $drivers[] = ['factor' => 'Structure', 'value' => DamageAssessment::STRUCTURE[$c['structure'] ?? 'stable'] ?? 'Stable', 'points' => (float) ($p['structure'][$c['structure'] ?? 'stable'] ?? 0)];
         $drivers[] = ['factor' => 'Water', 'value' => DamageAssessment::WATER[$c['water'] ?? 'dry'] ?? 'Dry', 'points' => (float) ($p['water'][$c['water'] ?? 'dry'] ?? 0)];
         $drivers[] = ['factor' => 'Hazard exposure', 'value' => DamageAssessment::EXPOSURE[$c['exposure'] ?? 'none'] ?? 'None', 'points' => (float) (config('damage.exposure')[$c['exposure'] ?? 'none'] ?? 0)];
-        if ($photoAdjustment != 0) {
-            $drivers[] = ['factor' => 'Photo model', 'value' => ($photoAdjustment > 0 ? 'more damage visible than the checklist says' : 'less damage visible than the checklist says'), 'points' => round($photoAdjustment, 1)];
+        if ($photoAdjustment != 0 || $photoNote !== null) {
+            $drivers[] = ['factor' => 'Photo model', 'value' => $photoNote ?? ($photoAdjustment > 0 ? 'more damage visible than the checklist says' : 'less damage visible than the checklist says'), 'points' => round($photoAdjustment, 1)];
         }
         $score = round(min(100, max(0, array_sum(array_column($drivers, 'points')))), 1);
 
@@ -107,11 +108,11 @@ class DamageGradingService
      * or null when no service is configured or it does not answer.
      *
      * @param  string[]  $paths
-     * @return array{adjustment: float, features: array<int, array>}|null
+     * @return array{adjustment: float, features: array<int, array>, note: ?string}|null
      */
     public function photoModel(array $paths, array $checklist): ?array
     {
-        $url = config('ml.url');
+        $url = MlService::url();
         if (! $url || $paths === []) {
             return null;
         }
@@ -127,8 +128,12 @@ class DamageGradingService
                 return null;
             }
 
-            return ['adjustment' => max(-15, min(15, round((float) $response['adjustment'], 1))), 'features' => $response['photos'] ?? []];
+            $note = $response['reasons'][0]['note'] ?? null;   // what the model saw, in words
+
+            return ['adjustment' => max(-15, min(15, round((float) $response['adjustment'], 1))), 'features' => $response['photos'] ?? [],
+                'note' => is_string($note) ? mb_substr($note, 0, 200) : null];
         } catch (\Throwable $e) {
+            MlService::failed($e);
             Log::warning('Damage grading: ML service unavailable, grading from the checklist only.', ['error' => $e->getMessage()]);
 
             return null;
@@ -292,7 +297,7 @@ class DamageGradingService
     {
         $paths = $assessment->photos()->get()->map(fn (DamagePhoto $p) => Storage::disk('public')->path($p->path))->all();
         $model = $this->photoModel($paths, $assessment->checklist);
-        $result = $this->grade($assessment->checklist, $model['adjustment'] ?? 0);
+        $result = $this->grade($assessment->checklist, $model['adjustment'] ?? 0, $model['note'] ?? null);
         $assessment->fill([
             'score' => $result['score'], 'grade' => $result['grade'], 'drivers' => $result['drivers'],
             'photo_adjustment' => $model['adjustment'] ?? 0, 'method' => $model ? 'ml-service' : 'checklist',

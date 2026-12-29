@@ -23,9 +23,15 @@ generated automatically every Monday (`forecast:generate`).
 
 Every line keeps its weekly history, the smoothed level and trend, and a list of drivers written in plain words
 ("96 kg/week on average over the last 4 weeks, trend +2/week → 192 kg for 14 days"). When an ML service is
-configured (`config/ml.php`), the smoothing step is delegated to its `/forecast` endpoint, which fits
-statsmodels' Holt model with the smoothing parameters estimated from each series (fixed alpha/beta for
-series shorter than four weeks); the local method is the fallback and the run records which one was used.
+configured (`config/ml.php`), the history-based step is delegated to its `/forecast` endpoint. For each
+series it tries six methods (average of the last four weeks, exponential smoothing, Holt's linear trend and
+Holt with damped trend from statsmodels, a two-week cycle average, and the fixed rule), tests each on the
+series' own recent weeks and averages the forecasts of the two that did best; series shorter than six weeks
+use fitted Holt, shorter than four the fixed rule. The line gets a "Forecast model" driver that names the
+two methods and their test error next to the fixed rule's. On 240 generated series the service's error is
+11.3% of actual demand against 16.6% for the fixed rule, mostly because it recognises points that distribute
+every second week (`ml-service/MODEL_CARD.md`). The local method is the fallback and the run records which
+one was used.
 
 **Workflow.**
 1. Choose a horizon (7, 14 or 30 days) and press *Generate forecast* (or wait for Monday's run).
@@ -50,6 +56,7 @@ bucketing per point/item; catchment and planned quantity; alert uplift and expir
 plan, expired stock, shortfall, confidence, drivers, summary); uplift applied; ML service call and local
 fallback; permissions and validation; pages and dashboard; the artisan command.
 
-**Known limitations.** A point that distributes every second week shows a sawtooth history, which the model
-reads as a falling trend; the planned-entitlement floor keeps the recommendation safe in that case. History
+**Known limitations.** A point that distributes every second week shows a sawtooth history, which the PHP
+rule reads as a falling trend; the planned-entitlement floor keeps the recommendation safe in that case, and
+the ML service handles the cycle. History
 imported for the demo (October cycle) has no stock movements behind it.

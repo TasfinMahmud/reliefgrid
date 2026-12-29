@@ -226,4 +226,41 @@ class ComplaintTriageTest extends TestCase
         $this->assertSame('shelter', $local->suggested_category);
         $this->assertSame('normal', $local->suggested_urgency);
     }
+
+    public function test_bangla_typed_in_latin_letters_is_labelled_and_filed_as_bangla(): void
+    {
+        $triage = $this->triage();
+        $this->assertSame('bn-latn', $triage->detectLanguage('Rat e B-01 e alo nai, meyera latrine e jete bhoy pay.'));
+        $this->assertSame('bn-latn', $triage->detectLanguage('Tripol purono hoye fete jacche.'));
+        $this->assertSame('en', $triage->detectLanguage('Need tarpaulin urgently'));
+        $this->assertSame('en', $triage->detectLanguage('Rat problem in the kitchen, please send someone.'));
+        $this->assertSame('mixed', $triage->detectLanguage('Roof ভেঙে গেছে please'));
+
+        $intake = $this->intake('Amader ghore pani nai, tin din dhore keu ashe na.');
+        $this->assertSame(['bn-latn', 'Bangla in Latin letters'], [$intake->language, $intake->languageLabel()]);
+        $this->actingAs($this->field)->get("/triage/{$intake->id}")->assertOk()->assertSee('Bangla in Latin letters');
+        $this->actingAs($this->coordinator)->get('/triage?language=bn-latn')->assertOk()->assertSee($intake->code);
+
+        $this->actingAs($this->coordinator)->post("/triage/{$intake->id}/convert", ['category' => 'services', 'urgency' => 'high'])->assertRedirect();
+        $this->assertSame('bn', $intake->fresh()->grievance()->language);
+    }
+
+    public function test_the_ml_service_can_restrict_a_complaint_whatever_category_wins(): void
+    {
+        config(['ml.url' => 'http://ml.test']);
+        Http::fake(['ml.test/triage' => Http::sequence()
+            ->push(['results' => [['key' => 0, 'language' => 'en', 'category' => 'services', 'urgency' => 'high', 'confidence' => 0.58, 'sensitive' => true,
+                'scores' => ['services' => 58, 'safety' => 34], 'keywords' => ['services' => ['water']]]]])
+            ->push(['results' => [['key' => 0, 'language' => 'en', 'category' => null, 'urgency' => 'normal', 'confidence' => 0, 'sensitive' => true, 'scores' => []]]])]);
+
+        $restricted = $this->intake('Boys wait at the water point and say bad things to the girls.');
+        $this->assertSame(['services', true, 58], [$restricted->suggested_category, $restricted->sensitive, $restricted->confidence]);
+        $this->actingAs($this->field)->get("/triage/{$restricted->id}")->assertOk()
+            ->assertSee('ML service')->assertSee('Model probability per category')->assertSee('58%')->assertSee('34%')->assertSee('Yes – management');
+
+        $none = $this->intake('hello');
+        $this->assertNull($none->suggested_category);
+        $this->assertFalse($none->sensitive, 'without a category nothing is restricted');
+        $this->actingAs($this->field)->get("/triage/{$none->id}")->assertOk()->assertSee('Not recognised as a complaint');
+    }
 }

@@ -1,0 +1,375 @@
+{
+  "generated": "2026-12-25",
+  "triage_settings": {
+    "sensitive_threshold": 0.3,
+    "min_confidence": 0.35
+  },
+  "damage_settings": {
+    "weight": 0.3
+  },
+  "triage": {
+    "labelled": 362,
+    "cross_validation": {
+      "model": {
+        "complaints": 362,
+        "accuracy": 0.807,
+        "macro_f1": 0.808,
+        "accuracy_by_language": {
+          "bn": 0.814,
+          "en": 0.798,
+          "ro": 0.815
+        },
+        "sensitive_recall": 0.894,
+        "sensitive_precision": 0.816,
+        "urgency_exact": 0.746,
+        "urgency_under_triaged": 0.102,
+        "critical_recall": 0.811
+      },
+      "rules": {
+        "complaints": 362,
+        "accuracy": 0.483,
+        "macro_f1": 0.493,
+        "accuracy_by_language": {
+          "bn": 0.525,
+          "en": 0.491,
+          "ro": 0.407
+        },
+        "sensitive_recall": 0.309,
+        "sensitive_precision": 0.879,
+        "urgency_exact": 0.594,
+        "urgency_under_triaged": 0.268,
+        "critical_recall": 0.358
+      }
+    },
+    "development": {
+      "model": {
+        "complaints": 115,
+        "accuracy": 0.948,
+        "macro_f1": 0.95,
+        "accuracy_by_language": {
+          "bn": 0.968,
+          "en": 0.964,
+          "ro": 0.897
+        },
+        "sensitive_recall": 0.9,
+        "sensitive_precision": 0.964,
+        "urgency_exact": 0.843,
+        "urgency_under_triaged": 0.087,
+        "critical_recall": 0.75
+      },
+      "rules": {
+        "complaints": 115,
+        "accuracy": 0.643,
+        "macro_f1": 0.646,
+        "accuracy_by_language": {
+          "bn": 0.742,
+          "en": 0.564,
+          "ro": 0.69
+        },
+        "sensitive_recall": 0.467,
+        "sensitive_precision": 1.0,
+        "urgency_exact": 0.704,
+        "urgency_under_triaged": 0.2,
+        "critical_recall": 0.438
+      },
+      "misses": [
+        {
+          "text": "Hospital e nite ambulance pai nai, rogi ke kole kore niyechi.",
+          "expected": "services",
+          "predicted": "exclusion"
+        },
+        {
+          "text": "He asked my daughter for her phone number in exchange for extra food.",
+          "expected": "staff_conduct",
+          "predicted": "assistance"
+        },
+        {
+          "text": "Amar meye school theke fereni, khuje pacchi na.",
+          "expected": "safety",
+          "predicted": "services"
+        },
+        {
+          "text": "Someone broke into our shelter and stole the solar lamp and our documents.",
+          "expected": "safety",
+          "predicted": "services"
+        },
+        {
+          "text": "Churi hoye geche amader ration card ar taka.",
+          "expected": "safety",
+          "predicted": "exclusion"
+        },
+        {
+          "text": "বিতরণের তারিখ আগে থেকে মাইকে জানালে সুবিধা হয়।",
+          "expected": "feedback",
+          "predicted": "staff_conduct"
+        }
+      ],
+      "language": {
+        "complaints": 115,
+        "correct": 115
+      }
+    },
+    "test": {
+      "model": {
+        "complaints": 115,
+        "accuracy": 0.783,
+        "macro_f1": 0.785,
+        "accuracy_by_language": {
+          "bn": 0.73,
+          "en": 0.725,
+          "ro": 0.895
+        },
+        "sensitive_recall": 0.833,
+        "sensitive_precision": 0.806,
+        "urgency_exact": 0.748,
+        "urgency_under_triaged": 0.157,
+        "critical_recall": 0.667
+      },
+      "rules": {
+        "complaints": 115,
+        "accuracy": 0.435,
+        "macro_f1": 0.419,
+        "accuracy_by_language": {
+          "bn": 0.405,
+          "en": 0.5,
+          "ro": 0.395
+        },
+        "sensitive_recall": 0.233,
+        "sensitive_precision": 0.636,
+        "urgency_exact": 0.53,
+        "urgency_under_triaged": 0.322,
+        "critical_recall": 0.167
+      },
+      "misses": [
+        {
+          "text": "I stood in line from morning and at the desk they told me I am not in the computer.",
+          "expected": "exclusion",
+          "predicted": "feedback"
+        },
+        {
+          "text": "সবাই শীতের কাপড় পেল, আমার পরিবারের নাম ডাকেনি।",
+          "expected": "exclusion",
+          "predicted": "assistance"
+        },
+        {
+          "text": "Finger dile machine e lal bati jole, ration dey na.",
+          "expected": "exclusion",
+          "predicted": "services"
+        },
+        {
+          "text": "Ami protibondhi, line e darate pari na, tai amar ta keu dey na.",
+          "expected": "exclusion",
+          "predicted": "services"
+        },
+        {
+          "text": "রান্নাঘরের দিকের বেড়া আগুনে পুড়ে গেছে, এখনো ঠিক হয়নি।",
+          "expected": "shelter",
+          "predicted": "safety"
+        },
+        {
+          "text": "The path lights are stolen and never replaced.",
+          "expected": "services",
+          "predicted": "safety"
+        },
+        {
+          "text": "মেয়েদের গোসলের কোনো ঢাকা জায়গা নেই।",
+          "expected": "services",
+          "predicted": "safety"
+        },
+        {
+          "text": "আমার মায়ের ডায়াবেটিস, ইনসুলিন পাওয়া যাচ্ছে না।",
+          "expected": "services",
+          "predicted": "safety"
+        },
+        {
+          "text": "The man who writes the list puts his cousins first every time.",
+          "expected": "staff_conduct",
+          "predicted": "exclusion"
+        },
+        {
+          "text": "I was told to bring a chicken for the block leader if I want my shelter repaired.",
+          "expected": "staff_conduct",
+          "predicted": "shelter"
+        },
+        {
+          "text": "The woman at the help desk threw my papers on the floor.",
+          "expected": "staff_conduct",
+          "predicted": "feedback"
+        },
+        {
+          "text": "অফিসের লোকটা আমার মেয়েকে একা দেখা করতে বলেছে।",
+          "expected": "staff_conduct",
+          "predicted": "safety"
+        },
+        {
+          "text": "ডাক্তার সাহেব গরিব বলে আমাদের সাথে কথাই বলেন না।",
+          "expected": "staff_conduct",
+          "predicted": "services"
+        },
+        {
+          "text": "Site er boro shaheb amar bon ke kharap prostab diyeche.",
+          "expected": "staff_conduct",
+          "predicted": "assistance"
+        },
+        {
+          "text": "My daughter is being followed home from the learning centre by an older man.",
+          "expected": "safety",
+          "predicted": "services"
+        },
+        {
+          "text": "Two families fought with machetes over the water line, my uncle is in hospital.",
+          "expected": "safety",
+          "predicted": "services"
+        },
+        {
+          "text": "রাতে মুখোশ পরা লোক এসে টাকা দাবি করে, না দিলে মারবে বলে।",
+          "expected": "safety",
+          "predicted": "staff_conduct"
+        },
+        {
+          "text": "পানি আনতে গেলে ছেলেরা মেয়েদের বাজে কথা বলে আর গায়ে হাত দেয়।",
+          "expected": "safety",
+          "predicted": "services"
+        },
+        {
+          "text": "আমার দশ বছরের ছেলে দুই দিন ধরে নিখোঁজ।",
+          "expected": "safety",
+          "predicted": "exclusion"
+        },
+        {
+          "text": "Rate keu amader ghorer bera kete dhukte cheyechilo.",
+          "expected": "safety",
+          "predicted": "shelter"
+        },
+        {
+          "text": "Maybe you can give rice and oil on the same day so we come only once.",
+          "expected": "feedback",
+          "predicted": "assistance"
+        },
+        {
+          "text": "Good job by the team during the flood, everyone got help quickly.",
+          "expected": "feedback",
+          "predicted": "none"
+        },
+        {
+          "text": "Can we get a timetable for the water truck?",
+          "expected": "feedback",
+          "predicted": "services"
+        },
+        {
+          "text": "আমাদের ব্লকে একটা লাইব্রেরি হলে ছেলেমেয়েরা পড়তে পারত।",
+          "expected": "feedback",
+          "predicted": "safety"
+        },
+        {
+          "text": "missed call",
+          "expected": "none",
+          "predicted": "exclusion"
+        }
+      ],
+      "language": {
+        "complaints": 115,
+        "correct": 112
+      }
+    }
+  },
+  "duplicates": {
+    "registers": 8,
+    "households_per_register": 250,
+    "candidate_pairs": 91213,
+    "duplicates": 238,
+    "threshold": 55,
+    "model": {
+      "flagged": 243,
+      "true_duplicates_found": 229,
+      "precision": 0.942,
+      "recall": 0.962,
+      "f1": 0.952,
+      "pr_auc": 0.991
+    },
+    "rules": {
+      "flagged": 185,
+      "true_duplicates_found": 176,
+      "precision": 0.951,
+      "recall": 0.739,
+      "f1": 0.832,
+      "pr_auc": 0.909
+    }
+  },
+  "forecast": {
+    "horizon_weeks": 2.0,
+    "families": {
+      "steady": {
+        "selected": 6.4,
+        "fixed rule": 8.0,
+        "last four weeks": 6.3,
+        "fitted Holt": 6.7
+      },
+      "growing": {
+        "selected": 4.7,
+        "fixed rule": 4.1,
+        "last four weeks": 8.7,
+        "fitted Holt": 3.8
+      },
+      "shrinking": {
+        "selected": 6.5,
+        "fixed rule": 6.5,
+        "last four weeks": 13.5,
+        "fitted Holt": 5.6
+      },
+      "every second week": {
+        "selected": 6.7,
+        "fixed rule": 35.6,
+        "last four weeks": 6.6,
+        "fitted Holt": 16.2
+      },
+      "new arrivals (step up)": {
+        "selected": 16.2,
+        "fixed rule": 14.4,
+        "last four weeks": 12.3,
+        "fitted Holt": 19.4
+      },
+      "noisy": {
+        "selected": 27.0,
+        "fixed rule": 30.8,
+        "last four weeks": 25.2,
+        "fitted Holt": 31.6
+      }
+    },
+    "overall": {
+      "selected": 11.3,
+      "fixed rule": 16.6,
+      "last four weeks": 12.1,
+      "fitted Holt": 13.9
+    },
+    "series": 240,
+    "methods_chosen": {
+      "biweekly": 103,
+      "mean4": 94,
+      "ses": 80,
+      "holt": 77,
+      "holt-fixed": 66,
+      "holt-damped": 60
+    }
+  },
+  "damage": {
+    "photos": 400,
+    "r2": 0.978,
+    "mean_abs_error": 2.5,
+    "adjustment_limit": 15.0,
+    "mean_adjustment": {
+      "checklist understates": 11.6,
+      "checklist matches": -0.2,
+      "checklist overstates": -12.1
+    },
+    "adjustment_cases": {
+      "checklist understates": 48,
+      "checklist matches": 127,
+      "checklist overstates": 114
+    },
+    "set_aside": {
+      "photos": 150,
+      "too_dark_or_flat": 23
+    }
+  }
+}

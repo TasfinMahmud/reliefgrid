@@ -220,7 +220,8 @@ class DemandForecastTest extends TestCase
     {
         config(['ml.url' => 'http://ml.test']);
         Http::fake(['ml.test/forecast' => Http::sequence()
-            ->push(['results' => [['key' => $this->point->id.':'.$this->rice->id, 'level' => 80, 'trend' => 5, 'forecast' => 170]]])
+            ->push(['results' => [['key' => $this->point->id.':'.$this->rice->id, 'level' => 80, 'trend' => 5, 'forecast' => 170, 'model' => 'statsmodels-backtest',
+                'note' => 'Holt linear trend and exponential smoothing: the two methods that forecast this point\'s recent weeks best (error 4 against 9 for the fixed rule)']]])
             ->push('down', 503)]);
         $a = $this->household($this->block);
         $this->batch($this->rice, 100);
@@ -230,10 +231,13 @@ class DemandForecastTest extends TestCase
         $this->assertSame('ml-service', $first->method);
         $this->assertEquals(170, $first->lines()->first()->forecast_qty);
         $this->assertEquals(70, $first->lines()->first()->shortfall);
+        $explained = collect($first->lines()->first()->drivers)->firstWhere('driver', 'Forecast model');
+        $this->assertStringStartsWith('ML service – Holt linear trend and exponential smoothing', $explained['detail']);
         Http::assertSent(fn ($r) => $r->url() === 'http://ml.test/forecast' && $r['horizon_weeks'] == 2 && $r['series'][0]['values'][7] == 48);
 
         $second = $this->service()->generate(14, $this->coordinator);
         $this->assertSame('holt', $second->method);
+        $this->assertNull(collect($second->lines()->first()->drivers)->firstWhere('driver', 'Forecast model'), 'the local rule adds no model line');
         $this->assertEquals(96, $second->lines()->first()->forecast_qty);
     }
 

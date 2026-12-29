@@ -16,7 +16,7 @@ without training data and every suggestion can be explained to the reviewer:
 
 | Step | Rule |
 |------|------|
-| Language | share of Bengali vs Latin letters: ≥ 60 % Bengali → Bangla, ≥ 60 % Latin → English, otherwise mixed |
+| Language | share of Bengali vs Latin letters: ≥ 60 % Bengali → Bangla, ≥ 60 % Latin → English or Bangla in Latin letters (more Bangla words than English function words, `language_words`), otherwise mixed |
 | Category | each keyword found adds one point to its category (English, Bangla script and romanised Bangla lists); the best category wins; confidence = its share of all points. English words match whole words, Bangla words match at the start of a word so inflections (তালিকা**য়**) still count |
 | Urgency | the category's default (safety critical, exclusion/staff conduct high, feedback low, otherwise normal) raised by urgency words such as *attack*, মারধর, *fire*, আগুন (critical) or *no food*, তিন দিন, অসুস্থ (high) |
 | Restricted | category is staff conduct or safety |
@@ -24,11 +24,16 @@ without training data and every suggestion can be explained to the reviewer:
 | Repeat | an earlier complaint of the last 14 days from the same sender on the same category, or with ≥ 50 % of the same words |
 
 When an ML service is configured (`config/ml.php`) the analysis is sent to its `/triage` endpoint: a
-scikit-learn classifier (TF-IDF character and word n-grams + logistic regression, so Bangla, English and
-romanised Bangla share one model) trained on sentences generated from this lexicon plus the labelled seeded
-complaints, with the keyword hits returned as evidence and urgency words always respected. The keyword
-model is the fallback; each complaint records which method produced its suggestion. Reviewers'
-corrections can be added to `ml-service/data/complaints.csv` to retrain it (`python train.py`).
+scikit-learn classifier (TF-IDF of character and word n-grams and keyword counts into logistic regression).
+Bangla script is transliterated, so Bangla, English and Bangla typed in Latin letters share one model. It is
+trained on 362 complaints the team wrote in the three ways of writing and on sentences generated from an
+aligned vocabulary. The complaint page shows the model's probability per category with the keywords found
+beside it; urgency words are always respected, and a complaint is restricted when staff conduct or safety is
+likely even if another category wins. On 115 test complaints written after the model was frozen it puts 78%
+in the right category (keyword rules: 44%) and restricts 83% of the protection cases (23%); the limits are in
+`ml-service/MODEL_CARD.md`. The keyword model is the fallback; each complaint records which method produced
+its suggestion. Reviewers' corrections can be added to `ml-service/data/complaints.csv` to retrain it
+(`python train.py`).
 
 **Workflow.**
 1. *Log complaint(s)*: one complaint with its channel, sender and time, or a batch pasted one per line

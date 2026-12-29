@@ -68,7 +68,7 @@
 
         <div class="col-lg-{{ $flag->isDuplicate() ? 4 : 6 }}">
             <div class="card shadow-sm mb-4">
-                <div class="card-header fw-semibold">Why it was flagged</div>
+                <div class="card-header d-flex justify-content-between align-items-center"><span class="fw-semibold">Why it was flagged</span>@if($flag->isDuplicate())<span class="small text-muted">scored by the {{ $flag->scoredBy() }}</span>@endif</div>
                 <ul class="list-group list-group-flush">
                     @foreach($flag->signals as $signal)
                         <li class="list-group-item d-flex justify-content-between gap-2">

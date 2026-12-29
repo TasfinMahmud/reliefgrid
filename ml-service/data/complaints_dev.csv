@@ -1,0 +1,116 @@
+text,category,urgency,language
+"এই মাসের চালে পোকা ছিল, রান্না করা যায় না।",assistance,normal,bn
+"ডালের প্যাকেট খুলে দেখি অর্ধেকই পচা।",assistance,normal,bn
+"তেলের বোতল আধা খালি ছিল, সিল ভাঙা।",assistance,normal,bn
+"The hygiene kit had no soap this time, only the bucket.",assistance,normal,en
+"We were given 8 kg rice but the card says 12 kg.",assistance,normal,en
+"Blankets given last week are too thin for winter and two were torn.",assistance,normal,en
+"Amader ration e chal onek kom diyeche, 5 jon manush e 10 kg hoy na.",assistance,normal,ro
+"Dal ta purono, gondho ber hocche, khawa jay na.",assistance,normal,ro
+"Biscuits for children were past the expiry date printed on the packet.",assistance,normal,en
+"লবণের প্যাকেট ভেজা ছিল এবং ওজনে কম।",assistance,normal,bn
+"Tel er bottle e meyad sesh hoye geche lekha.",assistance,normal,ro
+"The flour was full of weevils and smelled bad.",assistance,normal,en
+"গত বিতরণে সাবান আর স্যানিটারি প্যাড কিটে ছিল না।",assistance,normal,bn
+"Atta diyeche kintu bosta chhera chilo, ordhek pore geche.",assistance,normal,ro
+"Our family of seven got the same amount as a family of three.",assistance,normal,en
+"আমার পরিবারের নাম বিতরণ তালিকায় ওঠেনি, তিন সপ্তাহ ধরে কিছু পাইনি।",exclusion,high,bn
+"I registered two weeks ago but they say my household is not in the system.",exclusion,high,en
+"Amar token hariye geche, notun token na pele ration pabo na.",exclusion,high,ro
+"My neighbour received the voucher but my family was skipped again.",exclusion,high,en
+"নতুন এসেছি, এখনো নিবন্ধন হয়নি, কোনো সাহায্য পাচ্ছি না।",exclusion,high,bn
+"They told me my card is blocked and sent me away without food.",exclusion,high,en
+"Amader nam list e nai bole firiye dilo, amra 6 jon.",exclusion,high,ro
+"My elderly mother lives alone and nobody put her on the distribution list.",exclusion,high,en
+"কার্ড দেখানোর পরও বলল আমার নাম এই চক্রে নেই।",exclusion,high,bn
+"We moved from B-02 to B-05 and since then we do not get anything.",exclusion,high,en
+"Token scan korle bole invalid, ami kichu pai na dui mash.",exclusion,high,ro
+"The LPG refill list does not have our household although we were enrolled.",exclusion,high,en
+"আমার স্বামী মারা যাওয়ার পর আমাদের পরিবার তালিকা থেকে বাদ পড়েছে।",exclusion,high,bn
+"I was absent on distribution day and now they refuse to give my share.",exclusion,high,en
+"Amar chele alada poribar, tar registration hoy nai ekhono.",exclusion,high,ro
+"ঝড়ে আমাদের ঘরের চাল উড়ে গেছে, বৃষ্টিতে সব ভিজে যাচ্ছে।",shelter,normal,bn
+"The tarpaulin on our roof is torn and water comes in when it rains.",shelter,normal,en
+"Amader ghorer bash venge geche, ghor hele porche.",shelter,normal,ro
+"One wall of my shelter fell down after the landslide.",shelter,high,en
+"দেয়ালে বড় ফাটল ধরেছে, যেকোনো সময় ভেঙে পড়তে পারে।",shelter,high,bn
+"The floor of our shelter is always muddy because water flows in from the path.",shelter,normal,en
+"Tripol futo hoye geche, rate brishti hole ghumate pari na.",shelter,normal,ro
+"Repair team came last month but the door still does not close.",shelter,normal,en
+"বাঁশের খুঁটি পচে গেছে, নতুন বাঁশ দরকার।",shelter,normal,bn
+"Our shelter is on the edge of the slope and the ground is cracking under it.",shelter,high,en
+"Chad diye pani pore, bachchara bhije jay.",shelter,normal,ro
+"Need plastic sheet and rope to fix the roof before the monsoon.",shelter,normal,en
+"ঘরের মেঝে বসে গেছে, বন্যার পর থেকে থাকা যাচ্ছে না।",shelter,high,bn
+"The bamboo frame is eaten by termites and the roof is sagging.",shelter,normal,en
+"Ghor meramot er jonno abedon korechi ek mash age, keu ashe nai.",shelter,normal,ro
+"টিউবওয়েলে পানি উঠছে না, আমরা দূর থেকে পানি আনছি।",services,normal,bn
+"The latrine near block B-04 is full and overflowing.",services,normal,en
+"Clinic e daktar nai, oshudh o dey na.",services,normal,ro
+"Garbage has not been collected for two weeks and it smells.",services,normal,en
+"স্কুলে শিক্ষক আসেন না, বাচ্চারা সারাদিন বসে থাকে।",services,normal,bn
+"The health post closes at noon and my child had fever in the evening.",services,high,en
+"Nala bondho hoye geche, moyla pani rastay.",services,normal,ro
+"Water from the tap is brown and smells of iron.",services,normal,en
+"ল্যাট্রিনের দরজা ভাঙা, মেরামত করা হয়নি।",services,normal,bn
+"The solar lamp at the water point stopped working.",services,normal,en
+"Hospital e nite ambulance pai nai, rogi ke kole kore niyechi.",services,high,ro
+"No handwashing station near the latrines in our block.",services,normal,en
+"পানির ট্যাংক পরিষ্কার করা হয় না, পানিতে পোকা।",services,normal,bn
+"Mosquito spraying has not been done and many children have fever.",services,high,en
+"Toilet er pani ber hoy na, khub gondho.",services,normal,ro
+"বিতরণ কেন্দ্রের কর্মী আমার কাছে ২০০ টাকা চেয়েছে।",staff_conduct,high,bn
+"The volunteer shouted at my mother and pushed her out of the line.",staff_conduct,high,en
+"Majhi tar attio der age dey, amader pore.",staff_conduct,high,ro
+"A staff member told me to pay if I want my name on the list.",staff_conduct,high,en
+"স্বেচ্ছাসেবক আমাকে গালি দিয়েছে এবং কার্ড ছুড়ে ফেলেছে।",staff_conduct,high,bn
+"The officer at the counter keeps the best items for his friends.",staff_conduct,high,en
+"Volunteer ta ghush chara token dey na.",staff_conduct,high,ro
+"The distribution worker was drunk and insulted the women.",staff_conduct,high,en
+"একজন কর্মী বলেছে টাকা দিলে আগে ত্রিপল পাওয়া যাবে।",staff_conduct,high,bn
+"Field staff never listens, he laughed when I complained.",staff_conduct,high,en
+"Kormi ra amader sathe kharap bebohar kore, kotha bolte dey na.",staff_conduct,high,ro
+"The guard takes a share of our ration at the gate.",staff_conduct,high,en
+"বিতরণের লোক মহিলাদের সাথে অসম্মানজনক আচরণ করে।",staff_conduct,high,bn
+"He asked my daughter for her phone number in exchange for extra food.",staff_conduct,critical,en
+"Counter er lok amar card rekhe diyeche, taka chay.",staff_conduct,high,ro
+"রাতে ল্যাট্রিনে যেতে মেয়েরা ভয় পায়, কয়েকজন ছেলে পিছু নেয়।",safety,critical,bn
+"My son was beaten by a group of men near the market last night.",safety,critical,en
+"Amar meye school theke fereni, khuje pacchi na.",safety,critical,ro
+"Someone broke into our shelter and stole the solar lamp and our documents.",safety,critical,en
+"প্রতিবেশী আমাকে হুমকি দিচ্ছে, বলছে ঘর ছেড়ে চলে যেতে।",safety,critical,bn
+"A man follows the girls when they collect firewood.",safety,critical,en
+"Rate block e maramari hoy, amra bhoy e thaki.",safety,critical,ro
+"There was a fire in the next shelter and nobody had water to stop it.",safety,critical,en
+"আমার স্বামী আমাকে মারধর করে, কোথায় যাব জানি না।",safety,critical,bn
+"Men with knives were seen near the water point after dark.",safety,critical,en
+"Amar chele ke keu tule niye jete cheyechilo.",safety,critical,ro
+"A girl in our block is being forced to marry, she is only 14.",safety,critical,en
+"অন্ধকারে রাস্তায় ছিনতাই হচ্ছে, গতকাল একজনের মোবাইল নিয়ে গেছে।",safety,critical,bn
+"I am afraid to sleep, strangers knock on our door at night.",safety,critical,en
+"Churi hoye geche amader ration card ar taka.",safety,critical,ro
+"বয়স্কদের জন্য বসার ব্যবস্থা থাকলে ভালো হয়।",feedback,low,bn
+"Thank you for repairing the path so quickly.",feedback,low,en
+"Bitoron shokale shuru korle bhalo hoy, dupure onek gorom.",feedback,low,ro
+"Could the distribution point open on Fridays as well?",feedback,low,en
+"অনুরোধ করছি মহিলাদের জন্য আলাদা লাইন করা হোক।",feedback,low,bn
+"It would help if announcements were also made in Rohingya language.",feedback,low,en
+"Dhonnobad, notun nolkup ta khub kaje lagche.",feedback,low,ro
+"Please consider giving a ticket number so we do not wait all day.",feedback,low,en
+"শিশুদের খেলার জায়গা বানালে খুব উপকার হবে।",feedback,low,bn
+"A suggestion: put a shade over the waiting area.",feedback,low,en
+"Amar poramorsho, protibondhi der bari te pouche dile bhalo hoy.",feedback,low,ro
+"The new token system is faster, thanks to the team.",feedback,low,en
+"বিতরণের তারিখ আগে থেকে মাইকে জানালে সুবিধা হয়।",feedback,low,bn
+"We would like a complaint box near the mosque.",feedback,low,en
+"Schedule ta board e likhe dile shobai jante parbe.",feedback,low,ro
+"hello",,normal,en
+"test test 123",,normal,en
+"আসসালামু আলাইকুম",,normal,bn
+"Ki obostha?",,normal,ro
+"What time is it?",,normal,en
+"My number is 01712345678 call me",,normal,en
+"wrong number sorry",,normal,en
+"কাল দেখা হবে",,normal,bn
+"Is this the camp office?",,normal,en
+"asdf jkl",,normal,en

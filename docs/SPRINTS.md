@@ -141,8 +141,8 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
    figures only.
 6. Tests and demo data for every feature; README (20 of 20), feature pages, MVC mapping and this record
    updated; a navigation that fits twenty features.
-7. Review of all twenty features: trained models in the ML service for the four AI features (Features 4, 6,
-   10, 13) as the SRS planned, and a cleaner interface.
+7. Review of all twenty features: trained and measured models in the ML service for the four AI features
+   (Features 4, 6, 10, 13) as the SRS planned, and a cleaner interface.
 
 ### Attainment
 
@@ -153,12 +153,14 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
 | Feature 18 (Lamisa) | Done | `ReforestationTest` (9 tests), `config/reforestation.php` |
 | Feature 19 (Tasfin) | Done | `DataAccessReviewTest` (9 tests), `config/access.php`, `access:review --prune` on the scheduler |
 | Feature 20 (Lamisa) | Done | `ReportingTest` (9 tests), `config/reporting.php`, public donor links |
-| Tests, docs, menu | Done | `php artisan test`: 234 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
-| Trained models, interface | Done | `ml-service/train.py` and `models/` (scikit-learn, statsmodels), `python -m pytest`: 8 passed; left sidebar with grouped sections, ocean-blue theme driven by variables, Bootstrap pagination |
+| Tests, docs, menu | Done | `php artisan test`: 243 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
+| Trained models | Done | `ml-service/train.py`, `evaluate.py` and `MODEL_CARD.md` (scikit-learn, statsmodels): triage 78% on a held-back test set against 44% for the keyword rules, duplicates 96% recall against 74%, forecast error 11.3% against 16.6%; `python -m pytest`: 16 passed; one-click `START-ML-SERVICE.cmd`; `php artisan ml:export-rules` |
+| Interface | Done | left sidebar with grouped sections, ocean-blue theme driven by variables, Bootstrap pagination |
 
-Not completed / limitations: the ML models are trained on generated data plus the seeded complaints because
-no labelled camp data exists – a working, testable pipeline rather than a validated field model; the damage
-model learns from drawn photos and only adjusts the checklist score within ±15 points. Access logging covers the pages listed in `config/access.php`; list pages and search results
+Not completed / limitations: no labelled data from a real settlement exists, so the ML models are trained
+and tested on complaints the team wrote, simulated registers, generated series and drawn photos – a working,
+measured pipeline rather than a validated field model; the damage model is a stand-in that learns from drawn
+photos and only adjusts the checklist score within ±15 points. Access logging covers the pages listed in `config/access.php`; list pages and search results
 are not logged. Donor links are read-only and aggregated, but anyone holding a live link can open it, so
 links should be short-lived and revoked when a report is superseded.
 

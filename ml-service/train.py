@@ -1,36 +1,37 @@
 """
 Train the models used by the ReliefGrid ML service and write them to models/*.joblib.
 
-    python train.py            # trains everything (about a minute on a laptop)
-    python train.py --eval     # also prints how the triage model does on data/complaints.csv
-                               # when trained on the synthetic corpus alone
+    python train.py              # trains everything (under a minute on a laptop), deterministic
+    python train.py --if-needed  # only the models that are missing or were written by another scikit-learn release
+    python evaluate.py           # measures the models on data they were not trained on
 
 What is trained and on what
 ---------------------------
-* triage.joblib      – TF-IDF (character and word n-grams, so Bangla, English and romanised Bangla all
-                       work) + multinomial logistic regression for the complaint category, and a second
-                       classifier for the urgency. Trained on sentences generated from the keyword lexicon
-                       in rules.json (the same lexicon the PHP rules use) plus the labelled complaints in
-                       data/complaints.csv (seeded complaints and grievances, with the reviewers' final
-                       category). Add the reviewers' corrections to that CSV and retrain to improve it.
-* duplicates.joblib  – logistic regression on the comparison features of a pair of household profiles
-                       (phone match, name similarity, shelter, block, age, size), trained on synthetic
-                       re-registrations: the same person entered twice with the spelling, phone and
-                       shelter differences seen at registration desks, against pairs of different people
-                       including hard negatives (same block, same size, shared family name or phone).
-* damage.joblib      – gradient-boosted regressor from photo statistics (sky, mud, debris texture,
-                       brightness, contrast) to the damage visible in the picture (0–100), trained on
-                       procedurally generated shelter photos whose true damage is known. It is a
-                       stand-in until field photos are labelled: replace data generation with a folder
-                       of real photos and their grades and retrain.
+* triage.joblib      – complaint category and urgency (Feature 10). TF-IDF of character n-grams of the text
+                       and of its romanised form (so Bangla script and Bangla typed in Latin letters share
+                       features), word n-grams and keyword counts from the reviewers' lexicon, into a
+                       multinomial logistic regression. Trained on data/complaints.csv (complaints written by
+                       the team in Bangla, English and romanised Bangla, the seeded demo complaints, and any
+                       reviewer corrections appended later), on sentences generated from an aligned
+                       three-language vocabulary (corpus.py) and on light variations of the written ones.
+* duplicates.joblib  – logistic regression on the comparison features of two household profiles
+                       (Feature 4), trained on simulated registers: households registered a second time with
+                       the differences seen at registration desks (spelling, name order, a missing or
+                       reformatted phone, another shelter, age and size slightly off) among the candidate
+                       pairs the application's blocking produces, where real duplicates are about 1 in 300.
+                       The decision threshold is tuned on separate registers and mapped to the score 55 the
+                       application uses.
+* damage.joblib      – gradient-boosted regressor from picture statistics to the damage visible in a
+                       shelter photo (Feature 13), trained on procedurally drawn photos whose visible
+                       damage is known. A stand-in until graded field photos exist.
 
-The forecast endpoint fits statsmodels' Holt model per series at request time, so nothing is trained here.
-Everything is deterministic (fixed random seeds) so retraining reproduces the shipped files.
+The forecast endpoint (Feature 6) fits its models per series at request time (forecasting.py), so nothing
+is stored for it.
 """
 from __future__ import annotations
 
-import argparse
 import csv
+import inspect
 import io
 import json
 import random
@@ -50,118 +51,110 @@ MODELS = HERE / "models"
 RULES = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
 
 sys.path.insert(0, str(HERE))
+import corpus  # noqa: E402
 from features import (  # noqa: E402  (shared with main.py)
-    BENGALI,
+    LexiconCounts,
     clean_text,
     contains,
-    jaro_winkler,
+    library_versions,
     normalise_name,
     normalise_phone,
     normalise_text,
     pair_features,
+    pair_vector,
     photo_features,
+    read_model,
+    roman_text,
 )
+
+URGENCY_RANK = {"low": 0, "normal": 1, "high": 2, "critical": 3}
+
+
+def logistic(c: float, **options) -> LogisticRegression:
+    """
+    Logistic regression with inverse regularisation strength `c`. scikit-learn 1.10 renamed the
+    parameter C to alpha = 1 / C (C goes away in 1.14), so the one the installed release knows is used.
+    """
+    if "alpha" in inspect.signature(LogisticRegression).parameters:
+        return LogisticRegression(alpha=1 / c, **options)
+    return LogisticRegression(C=c, **options)
 
 # ---------------------------------------------------------------------------
 # Feature 10 – complaint triage
 # ---------------------------------------------------------------------------
 
-TEMPLATES = {
-    "bn": ["আমাদের ব্লকে {k}।", "{k}, দয়া করে সাহায্য করুন।", "{k} গত সপ্তাহ থেকে।", "{k} এবং {k2}।", "{b} ব্লকে {k}, কেউ আসেনি।", "আবার বলছি, {k}।"],
-    "en": ["{k} in our block.", "Please help, {k}.", "{k} since last week in {b}.", "{k} and {k2}.", "Complaint from {b}: {k}.", "Nobody came, {k}."],
-    "ro": ["amader block e {k}.", "{k}, please help.", "{k} gato shoptaho theke.", "{k} ar {k2}.", "{b} e {k}, keu ashe nai.", "abar bolchi {k}."],
-}
-FILLERS = {
-    "bn": ["আজ সকালে", "আমার পরিবার", "তিন দিন ধরে", "শিশুদের নিয়ে", "আমরা", "অনেক কষ্ট"],
-    "en": ["this morning", "my family", "for three days", "with the children", "we", "it is hard"],
-    "ro": ["aj shokale", "amar poribar", "tin din dhore", "bachchader niye", "amra", "onek koshto"],
-}
-BLOCKS = ["B-01", "B-02", "B-03", "B-04", "B-05", "B-06", "Hillside North", "Riverside", "Market Road", "Upper Ridge", "Lower Valley", "Camp 4"]
-NEUTRAL = {
-    "bn": ["হ্যালো, পরীক্ষা।", "আমি কাল আসব।", "ধন্যবাদ সবাইকে।", "{b} ব্লক থেকে বলছি।", "আমার নাম রহিম।"],
-    "en": ["hello test message please ignore", "I will come tomorrow.", "Thank you all.", "Calling from {b}.", "My name is Rahim.", "ok", "What time does the office open?"],
-    "ro": ["hello, test.", "ami kal ashbo.", "dhonnobad sobaike.", "{b} theke bolchi.", "amar nam Rahim."],
-}
-URGENCY_RANK = {"low": 0, "normal": 1, "high": 2, "critical": 3}
-
-
-def script_of(keyword: str) -> str:
-    if BENGALI.search(keyword):
-        return "bn"
-    return "ro" if any(w in keyword for w in ("nai", "nei", "bhoy", "taka", "bhalo", "amar", "pani", "khabar")) else "en"
+GENERATED_PER_CATEGORY = 500
+GENERATED_WEIGHT = 0.6        # a generated sentence counts less than a written one
+AUGMENTED_WEIGHT = 0.5
+SENSITIVE_THRESHOLD = 0.30    # restricted when P(staff conduct) + P(safety) reaches this, even if another category wins
 
 
 def rule_urgency(text: str, category: str | None) -> str:
+    """The PHP rule: the category's default urgency, raised by urgency words."""
     rules = RULES["triage"]
-    urgency = rules["categories"][category]["default_urgency"] if category else "normal"
+    urgency = rules["categories"][category]["default_urgency"] if category in rules["categories"] else "normal"
     hay = normalise_text(text)
     for level in ("critical", "high"):
-        if any(contains(hay, k.lower()) for k in rules["urgency_keywords"][level]) and URGENCY_RANK[level] > URGENCY_RANK[urgency]:
+        if URGENCY_RANK[level] > URGENCY_RANK[urgency] and any(contains(hay, k.lower()) for k in rules["urgency_keywords"][level]):
             urgency = level
     return urgency
 
 
-def synthetic_complaints(seed: int = 0, per_category: int = 320) -> list[tuple[str, str, str]]:
+def labelled_complaints() -> list[dict[str, str]]:
+    """data/complaints.csv: text, category ('' = not a complaint), urgency, source, group."""
+    with (HERE / "data" / "complaints.csv").open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def triage_training_set(rows: list[dict[str, str]], seed: int = 1) -> tuple[list[str], list[str], list[str], list[float]]:
+    """Texts, categories, urgencies and sample weights: generated sentences + the given rows + their variations."""
     rng = random.Random(seed)
-    rows: list[tuple[str, str, str]] = []
-    categories = RULES["triage"]["categories"]
-    for category, definition in categories.items():
-        keywords = list(dict.fromkeys(definition["keywords"]))
-        for _ in range(per_category):
-            k = rng.choice(keywords)
-            lang = script_of(k)
-            same = [x for x in keywords if script_of(x) == lang and x != k] or keywords
-            k2 = rng.choice(same)
-            template = rng.choice(TEMPLATES[lang])
-            text = template.format(k=k, k2=k2, b=rng.choice(BLOCKS))
-            if rng.random() < 0.5:
-                text = rng.choice(FILLERS[lang]) + " " + text
-            if rng.random() < 0.25:  # sometimes an urgency word is added so the urgency model sees them
-                level = rng.choice(["critical", "high"])
-                text += " " + rng.choice(RULES["triage"]["urgency_keywords"][level])
-            rows.append((text, category, rule_urgency(text, category)))
-    for lang, sentences in NEUTRAL.items():
-        for s in sentences:
-            for _ in range(12):
-                rows.append((s.format(b=rng.choice(BLOCKS)), "other", "normal"))
-    rng.shuffle(rows)
-    return rows
+    texts, categories, urgencies, weights = [], [], [], []
+    for text, category, urgency in corpus.generated(seed=0, per_category=GENERATED_PER_CATEGORY):
+        texts.append(text)
+        categories.append(category)
+        urgencies.append(urgency or rule_urgency(text, category))
+        weights.append(GENERATED_WEIGHT)
+    for row in rows:
+        category = row["category"] or "other"
+        urgency = row["urgency"] or rule_urgency(row["text"], category)
+        texts.append(row["text"])
+        categories.append(category)
+        urgencies.append(urgency)
+        weights.append(1.0)
+        for variant in corpus.augment(row["text"], rng):
+            texts.append(variant)
+            categories.append(category)
+            urgencies.append(urgency)
+            weights.append(AUGMENTED_WEIGHT)
+    return texts, categories, urgencies, weights
 
 
-def labelled_complaints() -> list[tuple[str, str, str]]:
-    path = HERE / "data" / "complaints.csv"
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8") as f:
-        return [(r["text"], r["category"] or "other", r["urgency"] or "normal") for r in csv.DictReader(f)]
-
-
-def text_pipeline() -> Pipeline:
+def triage_pipeline() -> Pipeline:
+    lexicon = LexiconCounts({c: d["keywords"] for c, d in RULES["triage"]["categories"].items()}, RULES["triage"]["urgency_keywords"])
     return Pipeline([
         ("features", FeatureUnion([
-            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True, min_df=1, preprocessor=clean_text)),
-            ("word", TfidfVectorizer(analyzer="word", token_pattern=r"[\wঀ-৿']+", ngram_range=(1, 2), sublinear_tf=True, preprocessor=clean_text)),
+            ("roman", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True, preprocessor=roman_text)),
+            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True, preprocessor=clean_text)),
+            ("word", TfidfVectorizer(analyzer="word", token_pattern=r"[\w\u0980-\u09FF']+", ngram_range=(1, 2), sublinear_tf=True, preprocessor=clean_text)),
+            ("lexicon", lexicon),
         ])),
-        ("clf", LogisticRegression(C=4.0, max_iter=3000)),
+        ("clf", logistic(8.0, max_iter=4000)),
     ])
 
 
-def train_triage(evaluate: bool) -> None:
-    synthetic = synthetic_complaints()
-    real = labelled_complaints()
-    if evaluate and real:
-        model = text_pipeline().fit([t for t, _, _ in synthetic], [c for _, c, _ in synthetic])
-        predicted = model.predict([t for t, _, _ in real])
-        hits = sum(p == c for p, (_, c, _) in zip(predicted, real))
-        print(f"triage: trained on {len(synthetic)} synthetic sentences, {hits}/{len(real)} seeded complaints classified like the reviewers")
-        for p, (t, c, _) in zip(predicted, real):
-            if p != c:
-                print(f"   miss: predicted {p}, reviewer said {c}: {t[:70]}")
-    rows = synthetic + real * 4  # the few real sentences count more than one synthetic one
-    category = text_pipeline().fit([t for t, _, _ in rows], [c for _, c, _ in rows])
-    urgency = text_pipeline().fit([t for t, _, _ in rows], [u for _, _, u in rows])
-    joblib.dump({"category": category, "urgency": urgency, "classes": sorted({c for _, c, _ in rows}), "trained_on": len(rows)}, MODELS / "triage.joblib", compress=3)
-    print(f"triage.joblib written ({len(rows)} sentences, {len(real)} of them real)")
+def fit_triage(rows: list[dict[str, str]]) -> dict:
+    texts, categories, urgencies, weights = triage_training_set(rows)
+    category = triage_pipeline().fit(texts, categories, clf__sample_weight=weights)
+    urgency = triage_pipeline().fit(texts, urgencies, clf__sample_weight=weights)
+    return {"category": category, "urgency": urgency, "sensitive_threshold": SENSITIVE_THRESHOLD, "trained_on": len(texts), "labelled": len(rows)}
+
+
+def train_triage() -> None:
+    rows = labelled_complaints()
+    model = fit_triage(rows)
+    save("triage", model)
+    print(f"triage.joblib written ({model['trained_on']} training sentences: {len(rows)} labelled, their variations and {GENERATED_PER_CATEGORY} generated per category)")
 
 
 # ---------------------------------------------------------------------------
@@ -170,13 +163,16 @@ def train_triage(evaluate: bool) -> None:
 
 FIRST = ["Rahim", "Karim", "Fatema", "Ayesha", "Mohammad", "Abdul", "Jamila", "Rashida", "Nur", "Hasina", "Sumi", "Rafiq", "Zakir", "Laila", "Yunus", "Salim", "Nasima", "Shahida", "Amina", "Kamal", "Morium", "Rahima", "Hafiz", "Sakina", "Noor", "Rokeya", "Anwar", "Jahanara"]
 LAST = ["Uddin", "Begum", "Khatun", "Hossain", "Islam", "Akter", "Mia", "Ahmed", "Ali", "Ullah", "Hassan", "Begam", "Bibi", "Karim", "Rahman"]
+# Names the model never sees in training – evaluate.py builds its test registers from these.
+FIRST_UNSEEN = ["Sultana", "Habib", "Nazma", "Shafiq", "Rehana", "Idris", "Kulsum", "Harun", "Parvin", "Babul", "Monowara", "Jalal", "Selina", "Siddique", "Momena", "Tariq", "Dilara", "Mostafa", "Halima", "Faruk", "Shirin", "Obaidul", "Rowshan", "Liton"]
+LAST_UNSEEN = ["Chowdhury", "Sarkar", "Molla", "Sheikh", "Talukdar", "Banu", "Nesa", "Alam", "Haque", "Miah", "Sikder", "Bhuiyan", "Parveen", "Mondol"]
 TITLES = ["Md.", "Mohammad", "Mohd", "Mst.", "Mosammat", ""]
 
 
-def random_person(rng: random.Random) -> dict:
+def random_person(rng: random.Random, first: list[str] = FIRST, last: list[str] = LAST) -> dict:
     block = rng.randint(1, 6)
     title = rng.choice(TITLES)
-    name = " ".join(x for x in [title, rng.choice(FIRST), rng.choice(LAST)] if x)
+    name = " ".join(x for x in [title, rng.choice(first), rng.choice(last)] if x)
     return {
         "head_name": name,
         "phone": f"01{rng.randint(3, 9)}{rng.randint(10_000_000, 99_999_999)}" if rng.random() < 0.8 else None,
@@ -233,36 +229,100 @@ def re_registration(person: dict, rng: random.Random) -> dict:
     return copy
 
 
-def hard_negative(person: dict, rng: random.Random) -> dict:
-    """A different person who looks a bit like this one (same block, family name, size or shared phone)."""
-    other = random_person(rng)
-    other["block_id"] = person["block_id"]
-    r = rng.random()
-    if r < 0.4:
-        other["head_name"] = other["head_name"].rsplit(" ", 1)[0] + " " + person["head_name"].rsplit(" ", 1)[-1]
-    if rng.random() < 0.5:
-        other["size"] = person["size"]
-    if rng.random() < 0.3:
-        other["age"] = person["age"] + rng.choice([0, 1, -1])
-    if rng.random() < 0.15:
-        other["phone"] = person["phone"]  # a shared family phone is not a duplicate household
-    return other
+def simulate_register(rng: random.Random, households: int = 250, duplicate_rate: float = 0.12, first: list[str] = FIRST, last: list[str] = LAST) -> list[dict]:
+    """A register in which some households were entered twice. Records of the same household share 'uid'."""
+    people = [random_person(rng, first, last) for _ in range(households)]
+    for person in people:  # relatives in the same block who share a phone are different households
+        if rng.random() < 0.06:
+            other = rng.choice(people)
+            if other is not person and other["phone"]:
+                person["phone"], person["block_id"] = other["phone"], other["block_id"]
+    for person in people:  # two families can live in one shelter
+        if rng.random() < 0.04:
+            other = rng.choice(people)
+            if other is not person and other["shelter"]:
+                person["shelter"], person["block_id"] = other["shelter"], other["block_id"]
+    records = [dict(p, uid=i) for i, p in enumerate(people)]
+    for i in rng.sample(range(households), int(households * duplicate_rate)):
+        records.append(dict(re_registration(people[i], rng), uid=i))
+    rng.shuffle(records)
+    return records
+
+
+def candidate_pairs(records: list[dict]) -> list[tuple[int, int]]:
+    """The pairs the application compares: same phone, same block or a shared name word (its blocking rule)."""
+    aliases = RULES["duplicates"]["name_aliases"]
+    index: dict[tuple[str, object], list[int]] = {}
+    for i, r in enumerate(records):
+        keys: list[tuple[str, object]] = []
+        phone = normalise_phone(r.get("phone"))
+        if phone:
+            keys.append(("phone", phone))
+        if r.get("block_id"):
+            keys.append(("block", r["block_id"]))
+        keys += [("token", t) for t in set(normalise_name(r["head_name"], aliases)) if len(t) >= 3]
+        for key in keys:
+            index.setdefault(key, []).append(i)
+    pairs = set()
+    for members in index.values():
+        for a in range(len(members)):
+            for b in range(a + 1, len(members)):
+                pairs.add((members[a], members[b]))
+    return sorted(pairs)
+
+
+def duplicate_dataset(seeds: list[int], first: list[str] = FIRST, last: list[str] = LAST, households: int = 250) -> tuple[np.ndarray, np.ndarray, list[dict]]:
+    """Feature vectors, labels (1 = same household) and the raw comparison features of every candidate pair."""
+    vectors, labels, raw = [], [], []
+    for seed in seeds:
+        rng = random.Random(seed)
+        records = simulate_register(rng, households, first=first, last=last)
+        for a, b in candidate_pairs(records):
+            f = pair_features(records[a], records[b], RULES["duplicates"])
+            vectors.append(pair_vector(f))
+            labels.append(1 if records[a]["uid"] == records[b]["uid"] else 0)
+            raw.append(f)
+    return np.array(vectors), np.array(labels), raw
+
+
+def rule_score(f: dict[str, float]) -> float:
+    """The PHP point table applied to the comparison features of a pair."""
+    rules = RULES["duplicates"]
+    p = rules["points"]
+    score = p["phone"] * f["phone_match"] + p["shelter"] * f["shelter_match"] + p["block"] * f["block_match"] + p["age"] * f["age_close"] + p["size"] * f["size_match"]
+    if f["name_floor"]:
+        score += round(p["name"] * (f["name_sim"] - rules["name_floor"]) / (1 - rules["name_floor"]), 1)
+    return min(100.0, round(score, 1))
+
+
+def best_cutoff(probabilities: np.ndarray, labels: np.ndarray) -> tuple[float, float]:
+    """The probability cutoff with the best F1 on the given pairs, and that F1."""
+    best = (0.5, -1.0)
+    for cutoff in np.linspace(0.05, 0.95, 91):
+        predicted = probabilities >= cutoff
+        tp = int((predicted & (labels == 1)).sum())
+        if tp == 0:
+            continue
+        precision, recall = tp / int(predicted.sum()), tp / int((labels == 1).sum())
+        f1 = 2 * precision * recall / (precision + recall)
+        if f1 > best[1]:
+            best = (float(cutoff), f1)
+    return best
+
+
+def fit_duplicates(train_seeds: list[int] | None = None, tune_seeds: list[int] | None = None) -> dict:
+    x, y, _ = duplicate_dataset(train_seeds or list(range(100, 112)))
+    model = logistic(2.0, max_iter=4000, class_weight={0: 1.0, 1: 20.0}).fit(x, y)
+    xt, yt, _ = duplicate_dataset(tune_seeds or list(range(200, 206)))
+    cutoff, f1 = best_cutoff(model.predict_proba(xt)[:, 1], yt)
+    return {"model": model, "keys": pair_vector.KEYS, "cutoff": round(cutoff, 3), "threshold": RULES["duplicates"]["threshold"],
+            "trained_on": int(len(y)), "duplicates": int(y.sum()), "tuning_f1": round(f1, 3)}
 
 
 def train_duplicates() -> None:
-    rng = random.Random(1)
-    rows, labels = [], []
-    for _ in range(4000):
-        person = random_person(rng)
-        rows.append(pair_features(person, re_registration(person, rng), RULES["duplicates"]))
-        labels.append(1)
-        rows.append(pair_features(person, hard_negative(person, rng) if rng.random() < 0.6 else random_person(rng), RULES["duplicates"]))
-        labels.append(0)
-    x = np.array([[f[k] for k in pair_features.KEYS] for f in rows])
-    model = LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced").fit(x, labels)
-    accuracy = model.score(x, labels)
-    joblib.dump({"model": model, "keys": pair_features.KEYS, "accuracy": round(accuracy, 4)}, MODELS / "duplicates.joblib")
-    print(f"duplicates.joblib written ({len(rows)} pairs, training accuracy {accuracy:.3f})")
+    model = fit_duplicates()
+    save("duplicates", model)
+    print(f"duplicates.joblib written ({model['trained_on']} candidate pairs, {model['duplicates']} of them duplicates; cutoff {model['cutoff']} → score {model['threshold']}, F1 {model['tuning_f1']} on the tuning registers)")
 
 
 # ---------------------------------------------------------------------------
@@ -270,19 +330,18 @@ def train_duplicates() -> None:
 # ---------------------------------------------------------------------------
 
 def synthetic_photo(rng: random.Random) -> tuple[bytes, float]:
-    """A procedurally drawn shelter photo and the damage visible in it (0–100)."""
+    """
+    A procedurally drawn shelter photo and the damage visible in it (0–100). The picture is saved at
+    a random size, resampling and JPEG quality, so the model does not depend on the camera.
+    """
     w, h = 160, 120
     sky = rng.random() * 0.6 if rng.random() < 0.7 else 0.0          # share of the frame that is open sky
     mud = rng.random() * 0.5 if rng.random() < 0.5 else 0.0          # mud / silt on the floor
     debris = rng.random() if rng.random() < 0.6 else 0.0              # rubble texture
     brightness = rng.uniform(0.55, 1.25)
     base = rng.choice([(190, 180, 160), (170, 165, 150), (200, 195, 175), (150, 140, 120), (120, 150, 130)])
-    img = Image.new("RGB", (w, h), base)
-    px = img.load()
-    for x in range(w):
-        for y in range(h):
-            d = rng.randint(-18, 18)
-            px[x, y] = tuple(max(0, min(255, int((c + d) * brightness))) for c in base)
+    noise = np.random.default_rng(rng.getrandbits(32)).integers(-18, 19, size=(h, w, 1))
+    img = Image.fromarray(np.clip((np.array(base) + noise) * brightness, 0, 255).astype("uint8"))      # height × width × 3 = RGB
     draw = ImageDraw.Draw(img)
     if sky:
         draw.rectangle([0, 0, w, int(h * sky)], fill=(rng.randint(110, 150), rng.randint(160, 190), rng.randint(220, 250)))
@@ -291,31 +350,57 @@ def synthetic_photo(rng: random.Random) -> tuple[bytes, float]:
     for _ in range(int(debris * 120)):
         x1, y1 = rng.randint(0, w), rng.randint(int(h * sky), h)
         draw.line([x1, y1, x1 + rng.randint(-15, 15), y1 + rng.randint(-10, 10)], fill=(rng.randint(20, 70),) * 3, width=rng.randint(1, 3))
+    scale = rng.choice([1, 1, 2, 4, 6])
+    if scale > 1:
+        img = img.resize((w * scale, h * scale), rng.choice([Image.NEAREST, Image.BILINEAR, Image.BICUBIC]))
     buf = io.BytesIO()
-    img.save(buf, "JPEG", quality=85)
+    img.save(buf, "JPEG", quality=rng.randint(60, 90))
     visible = min(100.0, 100 * (0.55 * sky / 0.6 + 0.25 * mud / 0.5 + 0.2 * debris) + rng.uniform(-4, 4))
     return buf.getvalue(), max(0.0, visible)
 
 
-def train_damage() -> None:
-    rng = random.Random(2)
+def damage_dataset(seed: int, photos: int) -> tuple[list[list[float]], list[float]]:
+    rng = random.Random(seed)
     x, y = [], []
-    for _ in range(900):
+    for _ in range(photos):
         data, visible = synthetic_photo(rng)
         f = photo_features(data)
         x.append([f[k] for k in photo_features.KEYS])
         y.append(visible)
-    model = GradientBoostingRegressor(n_estimators=150, max_depth=3, learning_rate=0.08, random_state=0).fit(x, y)
-    score = model.score(x, y)
-    joblib.dump({"model": model, "keys": photo_features.KEYS, "r2": round(score, 4)}, MODELS / "damage.joblib", compress=3)
-    print(f"damage.joblib written ({len(x)} synthetic photos, training R² {score:.3f})")
+    return x, y
 
+
+def fit_damage(seed: int = 2, photos: int = 900) -> dict:
+    x, y = damage_dataset(seed, photos)
+    model = GradientBoostingRegressor(n_estimators=150, max_depth=3, learning_rate=0.08, random_state=0).fit(x, y)
+    return {"model": model, "keys": photo_features.KEYS, "trained_on": photos}
+
+
+def train_damage() -> None:
+    model = fit_damage()
+    save("damage", model)
+    print(f"damage.joblib written ({model['trained_on']} generated photos)")
+
+
+def save(name: str, model: dict) -> None:
+    """Write models/<name>.joblib, stamped with the library versions that can read it back."""
+    MODELS.mkdir(exist_ok=True)
+    joblib.dump({**model, "versions": library_versions()}, MODELS / f"{name}.joblib", compress=3)
+
+
+TRAINERS = {"triage": train_triage, "duplicates": train_duplicates, "damage": train_damage}
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--eval", action="store_true", help="report the triage model's accuracy on data/complaints.csv before the final fit")
-    args = parser.parse_args()
-    MODELS.mkdir(exist_ok=True)
-    train_triage(args.eval)
-    train_duplicates()
-    train_damage()
+    only_if_needed = "--if-needed" in sys.argv[1:]
+    trained = 0
+    for name, trainer in TRAINERS.items():
+        why_not = read_model(MODELS / f"{name}.joblib")[1] if only_if_needed else "retraining"
+        if why_not:
+            if only_if_needed:
+                print(f"{name}: {why_not} – training it now …", flush=True)
+            trainer()
+            trained += 1
+    if trained:
+        print("Done. Run `python evaluate.py` to measure the models on data they were not trained on.")
+    else:
+        print("The three models are trained and match the installed scikit-learn.")

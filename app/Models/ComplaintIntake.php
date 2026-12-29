@@ -22,7 +22,7 @@ class ComplaintIntake extends Model
         'field_visit' => 'Field visit',
     ];
 
-    public const LANGUAGES = ['bn' => 'Bangla', 'en' => 'English', 'mixed' => 'Mixed', 'unknown' => 'Unknown'];
+    public const LANGUAGES = ['bn' => 'Bangla', 'bn-latn' => 'Bangla in Latin letters', 'en' => 'English', 'mixed' => 'Mixed', 'unknown' => 'Unknown'];
 
     public const URGENCIES = ['critical' => 'Critical', 'high' => 'High', 'normal' => 'Normal', 'low' => 'Low'];
 

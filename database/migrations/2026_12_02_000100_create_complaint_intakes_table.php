@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('logged_by')->constrained('users')->restrictOnDelete();
 
             // Suggestion
-            $table->string('language', 10)->default('unknown');         // bn | en | mixed | unknown
+            $table->string('language', 10)->default('unknown');         // bn | bn-latn | en | mixed | unknown
             $table->string('suggested_category', 30)->nullable();
             $table->string('suggested_urgency', 20)->nullable();
             $table->boolean('sensitive')->default(false);

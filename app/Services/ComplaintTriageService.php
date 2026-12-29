@@ -6,6 +6,7 @@ use App\Enums\IntakeStatus;
 use App\Models\Block;
 use App\Models\ComplaintIntake;
 use App\Models\User;
+use App\Support\MlService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +80,10 @@ class ComplaintTriageService
         ];
     }
 
-    /** bn / en / mixed / unknown from the share of Bengali vs Latin letters. */
+    /**
+     * bn / en / mixed / unknown from the share of Bengali vs Latin letters; a text in Latin letters
+     * is bn-latn (Bangla typed in Latin letters) when Bangla words outnumber English function words.
+     */
     public function detectLanguage(string $text): string
     {
         $bengali = preg_match_all('/(?![\x{09E6}-\x{09EF}])[\x{0980}-\x{09FF}]/u', $text); // Bengali letters, not digits
@@ -91,11 +95,20 @@ class ComplaintTriageService
         if ($bengali / $letters >= 0.6) {
             return 'bn';
         }
-        if ($latin / $letters >= 0.6) {
-            return 'en';
+        if ($latin / $letters < 0.6) {
+            return 'mixed';
+        }
+        preg_match_all("/[a-z']+/", strtolower($text), $m);
+        $bangla = array_flip(config('triage.language_words.bn-latn', []));
+        $english = array_flip(config('triage.language_words.en', []));
+        $ending = '/('.implode('|', array_map('preg_quote', config('triage.language_suffixes', []))).')$/';
+        $romanised = $plain = 0;
+        foreach ($m[0] as $word) {
+            $romanised += (int) (isset($bangla[$word]) || (config('triage.language_suffixes') && preg_match($ending, $word)));
+            $plain += (int) isset($english[$word]);
         }
 
-        return 'mixed';
+        return $romanised > $plain ? 'bn-latn' : 'en';
     }
 
     /** The block a complaint talks about: a code like B-03 or a block name. */
@@ -151,7 +164,7 @@ class ComplaintTriageService
      */
     public function analyseMany(array $texts): array
     {
-        $url = config('ml.url');
+        $url = MlService::url();
         if ($url && $texts !== []) {
             try {
                 $response = Http::timeout((int) config('ml.timeout', 5))
@@ -165,7 +178,8 @@ class ComplaintTriageService
                             'language' => $r['language'] ?? $this->detectLanguage($texts[$r['key']] ?? ''),
                             'category' => $category && config("triage.categories.{$category}") ? $category : null,
                             'urgency' => in_array($r['urgency'] ?? '', array_keys(ComplaintIntake::URGENCIES), true) ? $r['urgency'] : 'normal',
-                            'sensitive' => $category !== null && in_array($category, config('triage.sensitive'), true),
+                            // restricted when the category is a sensitive one, or when the model says the text probably is (it errs on the safe side)
+                            'sensitive' => $category !== null && config("triage.categories.{$category}") && (in_array($category, config('triage.sensitive'), true) || ! empty($r['sensitive'])),
                             'confidence' => (int) min(100, max(0, round((float) ($r['confidence'] ?? 0) * (($r['confidence'] ?? 0) <= 1 ? 100 : 1)))),
                             'scores' => $r['scores'] ?? [],
                             'keywords' => $r['keywords'] ?? [],
@@ -178,6 +192,7 @@ class ComplaintTriageService
                     }
                 }
             } catch (\Throwable $e) {
+                MlService::failed($e);
                 Log::warning('Complaint triage: ML service unavailable, using the keyword model.', ['error' => $e->getMessage()]);
             }
         }
@@ -318,7 +333,7 @@ class ComplaintTriageService
             $grievance = app(GrievanceService::class)->receive([
                 'channel' => $intake->channel,
                 'language' => match ($intake->language) {
-                    'bn', 'mixed' => 'bn', 'en' => 'en', default => 'other'
+                    'bn', 'bn-latn', 'mixed' => 'bn', 'en' => 'en', default => 'other'
                 },
                 'category' => $category,
                 'urgency' => $urgency,

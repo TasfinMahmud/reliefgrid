@@ -43,7 +43,7 @@
                                 <div class="text-muted" style="font-size: .65rem">next</div>
                             </div>
                         </div>
-                        <div class="small text-muted mt-2">Smoothed rate {{ $n($line->weekly_rate) }} / week, trend {{ (float) $line->trend >= 0 ? '+' : '' }}{{ $n($line->trend) }} / week (Holt's method, α {{ config('forecast.alpha') }}, β {{ config('forecast.beta') }}).</div>
+                        <div class="small text-muted mt-2">Smoothed rate {{ $n($line->weekly_rate) }} / week, trend {{ (float) $line->trend >= 0 ? '+' : '' }}{{ $n($line->trend) }} / week ({{ collect($line->drivers)->firstWhere('driver', 'Forecast model') ? 'ML service, see the drivers' : "Holt's method, α ".config('forecast.alpha').', β '.config('forecast.beta') }}).</div>
                     </div>
                     <div class="col-lg-6">
                         <table class="table table-sm mb-3">

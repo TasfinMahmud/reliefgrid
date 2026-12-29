@@ -224,10 +224,15 @@ class DuplicateDetectionTest extends TestCase
         $flag = ReviewFlag::duplicates()->firstOrFail();
         $this->assertEquals(91.5, $flag->score);
         $this->assertSame('Model match', $flag->signals[0]['signal']);
-        Http::assertSent(fn ($request) => $request->url() === 'http://ml.test/duplicates' && count($request['pairs']) === 1 && $request['pairs'][0]['a']['code'] === $a->code);
+        $this->assertSame(['ml-service', 'ML service'], [$flag->rule, $flag->scoredBy()]);
+        $this->actingAs($this->coordinator)->get('/review/'.$flag->id)->assertOk()->assertSee('scored by the ML service');
+        Http::assertSent(fn ($request) => $request->url() === 'http://ml.test/duplicates' && count($request['pairs']) === 1 && $request['pairs'][0]['a']['code'] === $a->code
+            && $request['pairs'][0]['a']['block_code'] === $a->block->code && $request['pairs'][0]['a']['shelter_label'] === $a->shelter_number);
 
         $this->service()->scan(); // second call: the service answers 503
         $this->assertEquals(100, $flag->fresh()->score); // local rules took over
+        $this->assertSame([null, 'point rules'], [$flag->fresh()->rule, $flag->fresh()->scoredBy()]);
+        $this->actingAs($this->coordinator)->get('/review/'.$flag->id)->assertOk()->assertSee('scored by the point rules');
         $this->assertSame($b->id, $flag->fresh()->related_household_id);
     }
 

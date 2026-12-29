@@ -13,6 +13,7 @@ use App\Models\Household;
 use App\Models\Item;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\MlService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -178,7 +179,7 @@ class DemandForecastService
      */
     public function smoothMany(array $series, float $horizonWeeks): array
     {
-        $url = config('ml.url');
+        $url = MlService::url();
         if ($url && $series !== []) {
             try {
                 $payload = ['horizon_weeks' => $horizonWeeks, 'series' => array_map(fn ($key, $values) => ['key' => $key, 'values' => $values], array_keys($series), $series)];
@@ -187,13 +188,15 @@ class DemandForecastService
                     $results = [];
                     foreach ($response as $r) {
                         $results[$r['key']] = ['level' => round((float) $r['level'], 2), 'trend' => round((float) $r['trend'], 2), 'forecast' => round(max(0, (float) $r['forecast']), 2),
-                            'weeks' => count(array_filter($series[$r['key']] ?? [], fn ($v) => $v > 0))];
+                            'weeks' => count(array_filter($series[$r['key']] ?? [], fn ($v) => $v > 0)),
+                            'note' => isset($r['note']) && is_string($r['note']) ? mb_substr($r['note'], 0, 300) : null];   // how the service forecast this series
                     }
                     if (count($results) === count($series)) {
                         return ['results' => $results, 'method' => 'ml-service'];
                     }
                 }
             } catch (\Throwable $e) {
+                MlService::failed($e);
                 Log::warning('Demand forecast: ML service unavailable, using local smoothing.', ['error' => $e->getMessage()]);
             }
         }
@@ -258,6 +261,9 @@ class DemandForecastService
                         : 'No handovers of this item at this point yet'],
                     ['driver' => 'Planned entitlements', 'detail' => sprintf('%s %s still to be collected by the %d household(s) served here', $this->n($row['planned']), $row['item']->unit, $row['households'])],
                 ];
+                if (! empty($model['note'])) {
+                    array_splice($drivers, 1, 0, [['driver' => 'Forecast model', 'detail' => 'ML service – '.$model['note']]]);
+                }
                 if ($row['uplift']['pct'] > 0) {
                     $drivers[] = ['driver' => 'Hazard alert', 'detail' => sprintf('%s alert "%s" in %s: +%s%%', $row['uplift']['alert']->severity->label(), $row['uplift']['alert']->title, $row['point']->block?->code, $this->n($row['uplift']['pct']))];
                 }

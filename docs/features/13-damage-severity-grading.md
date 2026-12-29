@@ -29,8 +29,12 @@ destroyed shelter that is still occupied is highlighted for same-day relocation.
 EXIF data when present, plus simple picture statistics (brightness, contrast). When an ML service is
 configured (`config/ml.php`) the photos and checklist are sent to its `/damage` endpoint, where a
 gradient-boosted regressor estimates the damage visible in the pictures (open sky, mud, debris texture) and
-compares it with the checklist score; it may adjust the score by up to ±15 points; the adjustment appears as its own driver ("Photo model") so the grade stays
-explainable, and the assessment records which method produced it.
+compares it with the checklist score. It moves the score by 0.3 point per point of difference, never by more
+than ±15, and the result appears as its own driver ("Photo model: visible damage 58 vs checklist 38: 47% open
+sky"), also when the photos agree with the checklist, so the grade stays explainable; the assessment records
+which method produced it. Photos that are too dark or too flat to judge leave the score alone. The model is a
+**stand-in trained on drawn photos**, because no set of graded shelter photos exists; the demo photos are
+drawn the same way by the seeder. With graded field photos only the training data changes.
 
 **Workflow.**
 1. From the shelter menu, or with *Grade damage from photos* on a Feature 12 repair request, record the

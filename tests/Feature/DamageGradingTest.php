@@ -202,19 +202,27 @@ class DamageGradingTest extends TestCase
     {
         config(['ml.url' => 'http://ml.test']);
         Http::fake(['ml.test/damage' => Http::sequence()
-            ->push(['adjustment' => 8, 'photos' => [['damage_visible' => 'high', 'brightness' => 0.4]]])
-            ->push('down', 503)]);
+            ->push(['adjustment' => 8, 'photos' => [['damage_visible' => 'high', 'brightness' => 0.4]], 'model' => 'sklearn-gradient-boosting',
+                'reasons' => [['factor' => 'Photo model', 'note' => 'visible damage 81 vs checklist 54: 40% open sky', 'points' => 8]]])
+            ->push('down', 503)
+            ->push(['adjustment' => 0, 'photos' => [[]], 'reasons' => [['factor' => 'Photos', 'note' => 'consistent with the checklist (visible damage 52, checklist 54)', 'points' => 0]]])]);
 
         $remote = $this->grading()->create($this->checklist(['block_id' => $this->block->id]), [$this->photo()], $this->assessor);
         $this->assertSame('ml-service', $remote->method);
         $this->assertEquals(8.0, $remote->photo_adjustment);
         $this->assertEquals(62.0, $remote->score);           // 54 + 8
-        $this->assertSame('Photo model', collect($remote->drivers)->last()['factor']);
+        $this->assertSame(['Photo model', 'visible damage 81 vs checklist 54: 40% open sky', 8], [collect($remote->drivers)->last()['factor'], collect($remote->drivers)->last()['value'], (int) collect($remote->drivers)->last()['points']]);
         $this->assertSame('high', $remote->photos->first()->features['damage_visible']);
         Http::assertSent(fn ($r) => $r->url() === 'http://ml.test/damage' && (int) $r['checklist']['roof_damage_pct'] === 80 && count($r['photos']) === 1);
 
         $local = $this->grading()->create($this->checklist(['block_id' => $this->block->id]), [$this->photo()], $this->assessor);
         $this->assertSame('checklist', $local->method);
         $this->assertEquals(54.0, $local->score);
+
+        // The photos agree with the checklist: the score stays, and the grade page still says the photos were looked at.
+        $agreed = $this->grading()->create($this->checklist(['block_id' => $this->block->id]), [$this->photo()], $this->assessor);
+        $this->assertSame(['ml-service', 54.0, 0.0], [$agreed->method, (float) $agreed->score, (float) $agreed->photo_adjustment]);
+        $this->assertStringStartsWith('consistent with the checklist', collect($agreed->drivers)->last()['value']);
+        $this->actingAs($this->assessor)->get("/damage/{$agreed->id}")->assertOk()->assertSee('checklist + photo model')->assertSee('consistent with the checklist');
     }
 }

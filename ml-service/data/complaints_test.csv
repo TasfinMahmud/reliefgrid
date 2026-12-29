@@ -1,0 +1,116 @@
+text,category,urgency,language
+"Got only half bag of rice this time, last month it was full bag for the same family.",assistance,normal,en
+"The dal has stones, my wife broke a tooth.",assistance,normal,en
+"Why do we get oil in open cups? It is dirty and less.",assistance,normal,en
+"Sanitary pads were not inside the dignity kit for my two daughters.",assistance,normal,en
+"The potatoes from the fresh food corner were green and sprouting.",assistance,normal,en
+"এবারের চাল থেকে গন্ধ বের হচ্ছে, ধুয়েও যাচ্ছে না।",assistance,normal,bn
+"পাঁচ কেজি ডাল লেখা, মেপে দেখি সাড়ে তিন কেজি।",assistance,normal,bn
+"বাচ্চাদের পুষ্টি প্যাকেট গতবার বারোটা দিয়েছিল, এবার দিয়েছে ছয়টা।",assistance,normal,bn
+"শীতের জামা যা দিয়েছে সব ছেঁড়া আর পুরনো।",assistance,normal,bn
+"ডিমগুলো ভাঙা আর নষ্ট ছিল।",assistance,normal,bn
+"Chal er sathe onek kakor, ranna korle khaoa jay na.",assistance,normal,ro
+"Amader 8 jon, kintu ration dilo 4 joner.",assistance,normal,ro
+"Peyaj gula pocha, ordhek fele dite hoyeche.",assistance,normal,ro
+"Shaban dey nai ei mashe, shudhu ekta balti.",assistance,normal,ro
+"Dudh er packet er meyad ager bochor sesh hoyeche.",assistance,normal,ro
+"I stood in line from morning and at the desk they told me I am not in the computer.",exclusion,high,en
+"Why was my family deleted? We never left the camp.",exclusion,high,en
+"My ration card shows 4 members but we are 7 since my brother's children came to live with us.",exclusion,high,en
+"The e-voucher shop says my balance is zero but I never used it.",exclusion,high,en
+"I have been waiting for a token for two months, every time they say next week.",exclusion,high,en
+"আমার স্ত্রীর নাম কার্ডে নেই, তাই তার ভাগের রেশন দেয় না।",exclusion,high,bn
+"ব্লক বদলের পর থেকে কোনো বিতরণে ডাক পাই না।",exclusion,high,bn
+"নতুন কার্ডের জন্য ছবি তুলেছে তিন সপ্তাহ আগে, কার্ড আর আসেনি।",exclusion,high,bn
+"সবাই শীতের কাপড় পেল, আমার পরিবারের নাম ডাকেনি।",exclusion,high,bn
+"বলছে আমি নাকি আগেই নিয়ে গেছি, অথচ আমি কিছুই পাইনি।",exclusion,high,bn
+"Amar baba mara gechen, tar card e amra ration pacchi na ar.",exclusion,high,ro
+"Notun eshechi Bhasan Char theke, ekhane amader nam nai.",exclusion,high,ro
+"Finger dile machine e lal bati jole, ration dey na.",exclusion,high,ro
+"Ami protibondhi, line e darate pari na, tai amar ta keu dey na.",exclusion,high,ro
+"Amader shobar nam ache kintu choto bon er nam bad geche.",exclusion,high,ro
+"After last night's rain the whole back side of my house is open, the plastic is gone.",shelter,normal,en
+"There is a crack in the ground right next to our house and it is getting wider.",shelter,high,en
+"Rats have made holes in the floor and walls.",shelter,normal,en
+"The roof beams are bending, I am scared it will come down on the children.",shelter,high,en
+"We were promised bamboo and rope in October, still waiting.",shelter,normal,en
+"ঘরের খুঁটি নড়ে গেছে, জোরে বাতাস এলে পুরো ঘর কাঁপে।",shelter,normal,bn
+"চাল ফুটো হয়ে গেছে, রাতে বালতি পেতে রাখতে হয়।",shelter,normal,bn
+"পাহাড় কেটে ঘর বানানো, এখন মাটি সরে যাচ্ছে।",shelter,high,bn
+"রান্নাঘরের দিকের বেড়া আগুনে পুড়ে গেছে, এখনো ঠিক হয়নি।",shelter,normal,bn
+"ত্রিপল চেয়ে দরখাস্ত দিয়েছি দুইবার, কোনো খবর নেই।",shelter,normal,bn
+"Ghorer ek pasher bera pura pore geche, baire theke shob dekha jay.",shelter,normal,ro
+"Brishtir pani mejhe diye boye jay, ghumanor jayga nai.",shelter,normal,ro
+"Bash gula ghun e kheye feleche, notun bash lagbe.",shelter,normal,ro
+"Amader ghor ta dhal er upor, mati bhangche protidin.",shelter,high,ro
+"Dorja nai ghore, shudhu ekta kapor jhulano.",shelter,normal,ro
+"The tap stand gives water only one hour a day and the queue is very long.",services,normal,en
+"Nobody has desludged the toilets in our row since Eid.",services,normal,en
+"The doctor gave the same white tablet to everyone, no proper check.",services,normal,en
+"My son's school has no books or pencils.",services,normal,en
+"The path lights are stolen and never replaced.",services,normal,en
+"কলের পানিতে আয়রন, কাপড় লাল হয়ে যায়।",services,normal,bn
+"মেয়েদের গোসলের কোনো ঢাকা জায়গা নেই।",services,normal,bn
+"হাসপাতালে গেলে বলে ওষুধ বাইরে থেকে কিনে নিন।",services,normal,bn
+"ময়লার গাড়ি দুই সপ্তাহ আসেনি, মাছি ভনভন করছে।",services,normal,bn
+"আমার মায়ের ডায়াবেটিস, ইনসুলিন পাওয়া যাচ্ছে না।",services,high,bn
+"Paykhana upche porche, bachchara oshustho hoye jacche.",services,high,ro
+"Tubewell er handle bhanga, pani tulte pari na.",services,normal,ro
+"Madrasa r pashe drain ta khola, ekta bachcha pore giyechilo.",services,high,ro
+"Raat e clinic bondho, joruri hole kothay jabo?",services,high,ro
+"Tika deoar lok ashe nai amader block e ei mashe.",services,normal,ro
+"The man who writes the list puts his cousins first every time.",staff_conduct,high,en
+"I was told to bring a chicken for the block leader if I want my shelter repaired.",staff_conduct,high,en
+"One of the helpers grabbed my hand and would not let go until I shouted.",staff_conduct,critical,en
+"The woman at the help desk threw my papers on the floor.",staff_conduct,high,en
+"Security staff take cigarettes and money to let people jump the queue.",staff_conduct,high,en
+"বিতরণের সময় কর্মীরা আমাদের গরু-ছাগলের মতো তাড়ায়।",staff_conduct,high,bn
+"মাঝি বলেছে প্রতি কার্ডে পঞ্চাশ টাকা না দিলে নাম পাঠাবে না।",staff_conduct,high,bn
+"অফিসের লোকটা আমার মেয়েকে একা দেখা করতে বলেছে।",staff_conduct,critical,bn
+"অভিযোগ করতে গেলে গার্ড ঢুকতেই দেয় না।",staff_conduct,high,bn
+"ডাক্তার সাহেব গরিব বলে আমাদের সাথে কথাই বলেন না।",staff_conduct,high,bn
+"Volunteer ra nijeder lok der bhalo jinish dey, amader bhanga ta.",staff_conduct,high,ro
+"Card korte gele bole 300 taka lagbe, na dile hobe na.",staff_conduct,high,ro
+"Line e darale kormi gali dey, dhakka mare.",staff_conduct,high,ro
+"Site er boro shaheb amar bon ke kharap prostab diyeche.",staff_conduct,critical,ro
+"Ration er ojon e chor, kormi ra kom mepe baki ta rekhe dey.",staff_conduct,high,ro
+"Last night someone tried to open our door three times, we did not sleep.",safety,critical,en
+"My daughter is being followed home from the learning centre by an older man.",safety,critical,en
+"Two families fought with machetes over the water line, my uncle is in hospital.",safety,critical,en
+"A boy from our block was taken by traffickers, his mother is crying.",safety,critical,en
+"Gas cylinder exploded in the next row and the fire spread to three houses.",safety,critical,en
+"রাতে মুখোশ পরা লোক এসে টাকা দাবি করে, না দিলে মারবে বলে।",safety,critical,bn
+"আমার বোনকে তার শ্বশুরবাড়ির লোক প্রতিদিন মারে।",safety,critical,bn
+"পানি আনতে গেলে ছেলেরা মেয়েদের বাজে কথা বলে আর গায়ে হাত দেয়।",safety,critical,bn
+"আমার দশ বছরের ছেলে দুই দিন ধরে নিখোঁজ।",safety,critical,bn
+"ঘরে ঢুকে মোবাইল আর জমানো টাকা নিয়ে গেছে।",safety,critical,bn
+"Rate keu amader ghorer bera kete dhukte cheyechilo.",safety,critical,ro
+"Amar shami nesha kore eshe amake mare, bachchader o.",safety,critical,ro
+"Ekta meye ke tule niye geche gotokal rate, ekhono fere nai.",safety,critical,ro
+"Dokan e agun dhoreche, amader ghor er dike ashche.",safety,critical,ro
+"Chele ra dol bedhe eshe humki diyeche je ghor jalai dibe.",safety,critical,ro
+"The new solar lights make us feel much better at night, thank you.",feedback,low,en
+"Maybe you can give rice and oil on the same day so we come only once.",feedback,low,en
+"Good job by the team during the flood, everyone got help quickly.",feedback,low,en
+"It would help to have a female staff at the desk for women.",feedback,low,en
+"Can we get a timetable for the water truck?",feedback,low,en
+"নতুন ল্যাট্রিনগুলো খুব ভালো হয়েছে, সবাই খুশি।",feedback,low,bn
+"বিতরণের লাইনে ছায়ার ব্যবস্থা করলে বয়স্কদের কষ্ট কমবে।",feedback,low,bn
+"আমাদের ব্লকে একটা লাইব্রেরি হলে ছেলেমেয়েরা পড়তে পারত।",feedback,low,bn
+"ডাক্তার আপা খুব যত্ন করে দেখেছেন, তাকে ধন্যবাদ।",feedback,low,bn
+"অভিযোগ জানানোর জন্য একটা ফোন নম্বর থাকলে ভালো হতো।",feedback,low,bn
+"Apnader kaj bhalo lagche, rasta ta thik kore deoar jonno shukria.",feedback,low,ro
+"Mohilader jonno alada din rakhle bhalo hoy.",feedback,low,ro
+"Bitoron er khobor SMS e dile amra age jante pari.",feedback,low,ro
+"Bachchader jonno ekta khelar math banale khub bhalo hoto.",feedback,low,ro
+"Volunteer bhai ra onek shahajjo koreche bonnar shomoy, dhonnobad.",feedback,low,ro
+"?",,normal,en
+"salam",,normal,ro
+"আমি পরে জানাব",,normal,bn
+"Hello is this UNHCR",,normal,en
+"ki khobor bhai",,normal,ro
+"missed call",,normal,en
+"জি",,normal,bn
+"number ta save koren",,normal,ro
+"1",,normal,en
+"Who gave you my number?",,normal,en

@@ -52,8 +52,8 @@ Sprint goals and attainment are tracked in [`docs/SPRINTS.md`](docs/SPRINTS.md).
 | Frontend | Blade templates, Bootstrap 5.3, Alpine.js, Vite; `qrcode` (client-side QR rendering) |
 | Database | PostgreSQL 16/17 (SQLite supported for quick local demos and used in-memory for the automated tests) |
 | Auth | Laravel Breeze (bcrypt password hashing, session authentication, rate-limited login) |
-| Testing | PHPUnit 11 feature tests (189 tests; each feature adds its own) |
-| AI features | Transparent rule/keyword models in PHP (duplicate scoring, Holt forecasting, bilingual triage), with an optional Python FastAPI service (`ml-service/`) that the same features call when `ML_SERVICE_URL` is set |
+| Testing | PHPUnit 11 feature tests (243 tests; each feature adds its own); pytest for the ML service (16 tests) |
+| AI features | Transparent rule/keyword models in PHP (duplicate scoring, Holt forecasting, bilingual triage, damage grading), and an optional Python FastAPI service (`ml-service/`, scikit-learn and statsmodels) with trained models that the same features call when `ML_SERVICE_URL` is set |
 
 ## Running the project on Windows
 
@@ -140,6 +140,11 @@ accounts from *Setup → Users & roles*.
 the daily data-access review) run on Laravel's scheduler. Locally, keep it running in a second terminal
 with `php artisan schedule:work`; each has a *Run now* button on its page as well.
 
+**ML service (optional, Features 4, 6, 10 and 13).** Double-click `ml-service\START-ML-SERVICE.cmd` and leave
+its window open: the four AI features then ask the trained models first (see *AI-assisted features* below).
+Run `php artisan migrate:fresh --seed` while it is running to have the demo data scored by the models. Close
+the window and the application uses its own rules again.
+
 **Donor links (Feature 20).** *Reports → Create donor link* produces a public URL
 (`/reports/donor/<token>`) that opens the aggregated report without a login until it expires or is revoked;
 the demo seeds one live link, shown on the Reports page.
@@ -159,7 +164,8 @@ php artisan test
 ```
 
 The tests use an in-memory SQLite database (configured in `phpunit.xml`), so they never touch your
-PostgreSQL data.
+PostgreSQL data. They never call the ML service either: `phpunit.xml` clears its address and the tests that
+cover the link fake its answers. The service has its own tests (`python -m pytest` inside `ml-service/`).
 
 ## How MVC is implemented
 
@@ -232,15 +238,15 @@ Sprints 2 to 4 add no new PHP or JavaScript packages; the sidebar icons are inli
 (MIT) in `app/View/Components/Icon.php`. The offline counter uses standard browser APIs (Service Worker,
 IndexedDB, and BarcodeDetector for camera scanning where the browser supports it); damage photos are read
 with PHP's bundled GD extension. The optional `ml-service/` uses `fastapi`, `uvicorn`, `scikit-learn`,
-`statsmodels`, `joblib`, `numpy` and `pillow`.
+`statsmodels`, `joblib`, `numpy` and `pillow` (Python 3.10 or newer).
 
 No package implements an assessed feature on the team's behalf: entitlement computation, the append-only
 stock ledger, workflow state machines, geo-tag validation, offline replay, claim reconciliation, grievance
 escalation, risk scoring, duplicate scoring (Jaro–Winkler), demand forecasting (Holt's method), complaint
 triage, damage grading, the LPG refill rules, survival tracking, access-pattern rules and the cross-feature
 reporting are implemented in the application code. In the optional ML service, scikit-learn and statsmodels
-fit the models; the training data generation, feature engineering, explanations and fallbacks are the
-team's code.
+fit the models; the training data, feature engineering, method selection, evaluation, explanations and
+fallbacks are the team's code.
 
 ## AI-assisted features (Sprints 3 and 4)
 
@@ -251,14 +257,24 @@ officer reads the forecast, a field officer confirms the triage, an assessor fin
 rules live in `config/duplicates.php`, `config/forecast.php`, `config/triage.php` and `config/damage.php`.
 
 The same four features can delegate their scoring to the Python FastAPI service in `ml-service/`
-(`/duplicates`, `/forecast`, `/triage`, `/damage`). Set `ML_SERVICE_URL=http://127.0.0.1:8100` in `.env`
-and start the service (`uvicorn main:app --port 8100` inside `ml-service/`); when it is unreachable the PHP
-rules take over, so screens and tests do not depend on it. The service serves **trained models** –
-scikit-learn logistic regression for duplicate pairs, statsmodels Holt with fitted smoothing for the
-forecast, a TF-IDF + logistic-regression classifier for Bangla/English/romanised complaints and a
-gradient-boosted regressor for damage visible in photos – with the same explainable rules inside the
-service as a second fallback. `python train.py` rebuilds them (they are committed in `ml-service/models/`),
-and `python -m pytest` runs the service's own tests; see [`ml-service/README.md`](ml-service/README.md).
+(`/duplicates`, `/forecast`, `/triage`, `/damage`). On Windows, double-click
+`ml-service\START-ML-SERVICE.cmd`: it installs what the service needs on the first run, starts it on port
+8100 and puts `ML_SERVICE_URL=http://127.0.0.1:8100` into `.env`. When the service is unreachable the PHP
+rules take over (and the application does not try it again for a minute, `App\Support\MlService`), so
+screens and tests do not depend on it, and each page says which of the two produced the result. The service serves **trained models** with the same explainable rules as a second fallback:
+
+| Feature | Model in the service | Measured against the fixed rules, on data the model has not seen |
+|---------|----------------------|-------------------------------------------------------------------|
+| 4 – Duplicates | logistic regression on the comparison of two profiles, score calibrated to the threshold of 55 | finds 96% of the duplicates in simulated registers at 94% precision (rules: 74% at 95%) |
+| 6 – Forecast | six methods tested on each series' recent weeks, the two best averaged (statsmodels) | error 11.3% of actual demand on generated series (rule: 16.6%) |
+| 10 – Triage | TF-IDF + logistic regression over Bangla, English and Bangla typed in Latin letters | 78% of 115 test complaints in the right category (keywords: 44%); 83% of protection cases restricted (23%) |
+| 13 – Damage | gradient-boosted regressor from picture statistics, moves the checklist score by at most ±15 | stand-in trained on drawn photos; no field result to report |
+
+How these were measured, and their limits, is in [`ml-service/MODEL_CARD.md`](ml-service/MODEL_CARD.md), which
+`python evaluate.py` regenerates. `python train.py` rebuilds the models (they are committed in
+`ml-service/models/`) and `python -m pytest` runs the service's 16 tests; see
+[`ml-service/README.md`](ml-service/README.md). `php artisan ml:export-rules` keeps the service's copy of the
+point tables and keyword lists in step with `config/*.php`.
 
 ## Notes and known limitations (Sprint 4)
 
@@ -266,14 +282,18 @@ and `python -m pytest` runs the service's own tests; see [`ml-service/README.md`
   tried on low-end field tablets.
 * Risk scores use rainfall entered by staff (no live weather feed) and a documented rule-based formula
   (`config/risk.php`); demo rainfall and terrain values are sample data.
-* No labelled camp data exists, so the ML service's models are trained on generated data (sentences from
-  the keyword lexicon, synthetic re-registrations, procedurally drawn shelter photos) plus the few labelled
-  seeded complaints. They are a working starting point, not a validated field model: the triage model
-  classifies 17 of the 18 seeded complaints like the reviewers when trained on generated sentences alone.
-  Reviewers' corrections (the triage inbox shows the agreement rate) and graded field photos should be added
-  to the training data. The in-app PHP rules stay explainable and are used whenever the service is off.
+* No labelled data from a real settlement exists. The ML service's models are trained on complaints the team
+  wrote in three ways of writing (362 for training, 115 for development and 115 kept back as a test set),
+  on simulated registers, generated demand series and drawn shelter photos. The results in
+  `ml-service/MODEL_CARD.md` show a working, measured pipeline that beats the fixed rules on that kind of
+  data; they are not accuracy in the field, and the photo model is a stand-in. Reviewers' corrections (the
+  triage inbox shows the agreement rate) and graded field photos should be added to the training data. The
+  in-app PHP rules stay explainable and are used whenever the service is off.
+* The demo photos of Feature 13 are drawn by the seeder (open sky, mud, debris) so the photo model has
+  something to read; they are placeholders, not photographs.
 * Forecast history imported for the demo (October cycle) has no stock movements behind it; a point that
-  distributes every second week shows a sawtooth history that reads as a falling trend.
+  distributes every second week shows a sawtooth history that the PHP rule reads as a falling trend (the ML
+  service recognises the two-week cycle).
 * Damage grading (Feature 13) reads EXIF position and picture statistics with GD; the ML service's photo
   model only adjusts the checklist score, bounded to ±15 points and shown as its own driver.
 * The access log (Feature 19) covers the record pages listed in `config/access.php`; list pages and search
