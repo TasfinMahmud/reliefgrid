@@ -1,11 +1,8 @@
-{{-- Feature 17 – navigation entry (included from layouts/navigation.blade.php) --}}
-<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle {{ request()->routeIs('fuel.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Clean fuel</a>
-    <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="{{ route('fuel.index') }}">LPG enrolments</a></li>
-        <li><a class="dropdown-item" href="{{ route('fuel.monitoring') }}">Overdue &amp; early refills</a></li>
-        @can('create', \App\Models\FuelEnrolment::class)
-            <li><a class="dropdown-item" href="{{ route('fuel.create') }}">Enrol a household</a></li>
-        @endcan
-    </ul>
-</li>
+{{-- Feature 17 – sidebar entry (included from layouts/navigation.blade.php) --}}
+<x-side.menu icon="fuel" label="Clean fuel" :active="request()->routeIs('fuel.*')">
+    <x-side.link :href="route('fuel.index')" :active="request()->routeIs('fuel.index', 'fuel.show')">LPG enrolments</x-side.link>
+    <x-side.link :href="route('fuel.monitoring')">Overdue &amp; early refills</x-side.link>
+    @can('create', \App\Models\FuelEnrolment::class)
+        <x-side.link :href="route('fuel.create')">Enrol a household</x-side.link>
+    @endcan
+</x-side.menu>

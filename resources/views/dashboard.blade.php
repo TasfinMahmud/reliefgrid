@@ -1,8 +1,8 @@
 <x-app-layout title="Dashboard">
     <x-slot name="header">
         <div>
-            <h1>Dashboard</h1>
-            <div class="text-muted small">Welcome back, {{ auth()->user()->name }} · {{ auth()->user()->roleLabel() }}</div>
+            <h1>Welcome back, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
+            <div class="text-muted small">{{ now()->format('l, d F Y') }} · signed in as {{ auth()->user()->roleLabel() }} · here is what needs attention across the programme</div>
         </div>
         @if($actions->isNotEmpty())
             <div class="d-flex gap-2 flex-wrap">
@@ -16,7 +16,7 @@
     @if($cards->isNotEmpty())
         <div class="row g-3 mb-4">
             @foreach($cards as [$label, $value, $url, $sub])
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 col-xl-3 col-xxl-2">
                     <a href="{{ $url }}" class="text-decoration-none text-dark">
                         <div class="card stat-card h-100">
                             <div class="card-body py-3">
@@ -36,9 +36,10 @@
             Feature modules will appear here as they are delivered. Use <em>Setup</em> to manage blocks, items and users.
         </div></div>
     @else
-        <div class="row g-4">
+        {{-- Panels flow in as many columns as the content area fits (see .rg-panels); a widget of width 12 spans the row. --}}
+        <div class="rg-panels">
             @foreach($panels as $widget)
-                <div class="col-lg-{{ $widget->width() }}">
+                <div class="{{ $widget->width() >= 12 ? 'rg-panel-wide' : '' }}">
                     @include($widget->view(), $widget->data())
                 </div>
             @endforeach

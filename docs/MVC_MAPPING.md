@@ -22,7 +22,7 @@ Laravel implements MVC as follows in ReliefGrid:
 | Blocks | `Block` | `blocks/*` | `BlockController`, `BlockPolicy` |
 | Items | `Item` | `items/*` | `ItemController`, `ItemPolicy` |
 | Dashboard | `Dashboard\Widget`, `Dashboard\WidgetRegistry` (+ one `Dashboard\Widgets\*Widget` per feature) | `dashboard`, `dashboard/widgets/*` | `DashboardController` |
-| Layout & components | — | `layouts/app`, `components/{flash,badge,input-error,confirm-form,modal-form}` | `View\Components\AppLayout`, `GuestLayout` |
+| Layout & components | — | `layouts/app` (shell), `layouts/navigation` (sidebar sections), `layouts/topbar`, `layouts/nav/*` (one sidebar entry per feature), `components/{flash,badge,input-error,confirm-form,modal-form}`, `components/side/{menu,link,divider}` | `View\Components\AppLayout`, `GuestLayout`, `Icon` (inline SVG icons) |
 
 ## Feature 1 — Household registration and token issuance
 

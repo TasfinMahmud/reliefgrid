@@ -183,7 +183,7 @@ See [`docs/MVC_MAPPING.md`](docs/MVC_MAPPING.md) for a table of every model, vie
 ## Project structure
 
 Each feature is self-contained and plugs into the application through its own files (see
-[`CONTRIBUTING.md`](CONTRIBUTING.md)): a routes file, a navigation partial, a dashboard widget and a seeder are
+[`CONTRIBUTING.md`](CONTRIBUTING.md)): a routes file, a sidebar entry, a dashboard widget and a seeder are
 discovered automatically, so team members can develop features in parallel without touching shared files.
 
 ```
@@ -201,7 +201,7 @@ database/
   seeders/          DatabaseSeeder (core data) + Features/<Feature>Seeder.php per feature
   factories/        Model factories used by tests and seeders
 resources/views/
-  layouts/nav/      One navigation partial per feature
+  layouts/nav/      One sidebar entry per feature (built from <x-side.menu> / <x-side.link>)
   dashboard/widgets/ One dashboard panel per feature
   <feature>/        Blade views grouped by feature
 routes/
@@ -228,16 +228,19 @@ docs/               Feature list (+ docs/features/*.md), MVC mapping, sprint rec
 | `laravel-vite-plugin` / `vite` | Asset bundling |
 | `phpunit/phpunit`, `fakerphp/faker` (dev) | Automated tests and factories |
 
-Sprints 2 to 4 add no new PHP or JavaScript packages. The offline counter uses standard browser APIs
-(Service Worker, IndexedDB, and BarcodeDetector for camera scanning where the browser supports it); damage
-photos are read with PHP's bundled GD extension. The optional `ml-service/` uses `fastapi` and `uvicorn`
-only.
+Sprints 2 to 4 add no new PHP or JavaScript packages; the sidebar icons are inline SVGs from Bootstrap Icons
+(MIT) in `app/View/Components/Icon.php`. The offline counter uses standard browser APIs (Service Worker,
+IndexedDB, and BarcodeDetector for camera scanning where the browser supports it); damage photos are read
+with PHP's bundled GD extension. The optional `ml-service/` uses `fastapi`, `uvicorn`, `scikit-learn`,
+`statsmodels`, `joblib`, `numpy` and `pillow`.
 
 No package implements an assessed feature on the team's behalf: entitlement computation, the append-only
 stock ledger, workflow state machines, geo-tag validation, offline replay, claim reconciliation, grievance
 escalation, risk scoring, duplicate scoring (Jaro–Winkler), demand forecasting (Holt's method), complaint
 triage, damage grading, the LPG refill rules, survival tracking, access-pattern rules and the cross-feature
-reporting are implemented in the application code.
+reporting are implemented in the application code. In the optional ML service, scikit-learn and statsmodels
+fit the models; the training data generation, feature engineering, explanations and fallbacks are the
+team's code.
 
 ## AI-assisted features (Sprints 3 and 4)
 
@@ -250,8 +253,12 @@ rules live in `config/duplicates.php`, `config/forecast.php`, `config/triage.php
 The same four features can delegate their scoring to the Python FastAPI service in `ml-service/`
 (`/duplicates`, `/forecast`, `/triage`, `/damage`). Set `ML_SERVICE_URL=http://127.0.0.1:8100` in `.env`
 and start the service (`uvicorn main:app --port 8100` inside `ml-service/`); when it is unreachable the PHP
-rules take over, so screens and tests do not depend on it. The service currently mirrors the rule-based
-models and is the place where a trained model can be dropped in without touching the Laravel application.
+rules take over, so screens and tests do not depend on it. The service serves **trained models** –
+scikit-learn logistic regression for duplicate pairs, statsmodels Holt with fitted smoothing for the
+forecast, a TF-IDF + logistic-regression classifier for Bangla/English/romanised complaints and a
+gradient-boosted regressor for damage visible in photos – with the same explainable rules inside the
+service as a second fallback. `python train.py` rebuilds them (they are committed in `ml-service/models/`),
+and `python -m pytest` runs the service's own tests; see [`ml-service/README.md`](ml-service/README.md).
 
 ## Notes and known limitations (Sprint 4)
 
@@ -259,16 +266,16 @@ models and is the place where a trained model can be dropped in without touching
   tried on low-end field tablets.
 * Risk scores use rainfall entered by staff (no live weather feed) and a documented rule-based formula
   (`config/risk.php`); demo rainfall and terrain values are sample data.
-* Duplicate detection, demand forecasting and complaint triage are rule/keyword models, not trained models:
-  they are deliberately explainable and were chosen because no labelled camp data exists. The ML service
-  mirrors them; a trained model can replace an endpoint later. Keyword lists cover common Bangla, English
-  and romanised Bangla wording and should grow from the reviewers' corrections (the triage inbox shows the
-  agreement rate).
+* No labelled camp data exists, so the ML service's models are trained on generated data (sentences from
+  the keyword lexicon, synthetic re-registrations, procedurally drawn shelter photos) plus the few labelled
+  seeded complaints. They are a working starting point, not a validated field model: the triage model
+  classifies 17 of the 18 seeded complaints like the reviewers when trained on generated sentences alone.
+  Reviewers' corrections (the triage inbox shows the agreement rate) and graded field photos should be added
+  to the training data. The in-app PHP rules stay explainable and are used whenever the service is off.
 * Forecast history imported for the demo (October cycle) has no stock movements behind it; a point that
   distributes every second week shows a sawtooth history that reads as a falling trend.
-* Damage grading (Feature 13) reads picture statistics (colour, edges, exposure) and EXIF position with GD;
-  the photo adjustment is bounded to ±15 points and shown as its own driver. A trained image model can
-  replace the `/damage` endpoint of the ML service.
+* Damage grading (Feature 13) reads EXIF position and picture statistics with GD; the ML service's photo
+  model only adjusts the checklist score, bounded to ±15 points and shown as its own driver.
 * The access log (Feature 19) covers the record pages listed in `config/access.php`; list pages and search
   results are not logged. Log rows are kept 180 days.
 * Donor links (Feature 20) are public to anyone holding the URL until they expire or are revoked; they show

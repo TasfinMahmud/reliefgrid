@@ -1,70 +1,66 @@
-@php($user = auth()->user())
-<nav class="navbar navbar-expand-lg navbar-rg navbar-dark shadow-sm no-print" style="--bs-navbar-nav-link-padding-x: .4rem">
-    <div class="container-xxl">
-        <a class="navbar-brand fw-bold {{ request()->routeIs('dashboard') ? 'text-warning' : '' }}" href="{{ route('dashboard') }}" title="Dashboard">ReliefGrid</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="mainNav">
-            {{-- the menu wraps onto a second line when there are more features than fit on one --}}
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-wrap text-nowrap" style="font-size: .88rem">
-                {{-- The brand links to the dashboard; with twenty features the menu needs the room. --}}
-                <li class="nav-item d-lg-none">
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
-                </li>
-
-                {{-- Feature navigation: each feature ships its own partial in resources/views/layouts/nav/.
-                     Known partials are shown in menu order; any other partial in that folder is appended automatically. --}}
-                @php($navOrder = ['households', 'cycles', 'distribution', 'vouchers', 'warehouse', 'dispatch', 'fuel', 'shelter', 'reforestation', 'preparedness', 'risk', 'grievances', 'triage', 'partners', 'reports', 'access'])
-                @foreach($navOrder as $navPartial)
-                    @includeIf('layouts.nav.'.$navPartial)
-                @endforeach
-                @foreach(glob(resource_path('views/layouts/nav/*.blade.php')) ?: [] as $navFile)
-                    @unless(in_array(basename($navFile, '.blade.php'), $navOrder, true))
-                        @include('layouts.nav.'.basename($navFile, '.blade.php'))
-                    @endunless
-                @endforeach
-
-                @if($user->isManager())
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {{ request()->routeIs('blocks.*', 'items.*', 'admin.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Setup</a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ route('blocks.index') }}">Blocks</a></li>
-                            <li><a class="dropdown-item" href="{{ route('items.index') }}">Item catalogue</a></li>
-                            @if($user->isAdmin())
-                                <li><a class="dropdown-item" href="{{ route('admin.users.index') }}">Users &amp; roles</a></li>
-                            @endif
-                        </ul>
-                    </li>
-                @endif
-            </ul>
-
-            @if(Route::has('tokens.lookup'))
-                <form class="d-flex me-lg-2 mb-2 mb-lg-0" method="POST" action="{{ route('tokens.lookup') }}" role="search">
-                    @csrf
-                    <input class="form-control form-control-sm" style="width: 7.5rem" type="search" name="token_uid" placeholder="Token lookup" aria-label="Token UID" required>
-                </form>
-            @endif
-
-            <ul class="navbar-nav text-nowrap">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        {{ $user->name }} <span class="badge bg-light text-dark ms-1">{{ $user->roleLabel() }}</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard</a></li>
-                        <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Profile</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="dropdown-item">Log out</button>
-                            </form>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
+{{-- The left sidebar. Every feature ships its own entry in resources/views/layouts/nav/<feature>.blade.php
+     (built from <x-side.menu> / <x-side.link>); this file only decides the sections they are shown in.
+     A feature that is not listed below is shown under "More" automatically. --}}
+@php
+    $user = auth()->user();
+    $navSections = [
+        'Registration' => ['households', 'cycles'],
+        'Assistance delivery' => ['distribution', 'vouchers', 'fuel'],
+        'Supply chain' => ['warehouse', 'dispatch'],
+        'Shelter & environment' => ['shelter', 'reforestation'],
+        'Hazards' => ['preparedness', 'risk'],
+        'People & protection' => ['grievances', 'triage', 'partners'],
+        'Oversight' => ['reports', 'access'],
+    ];
+    $listed = array_merge(...array_values($navSections));
+    $others = collect(glob(resource_path('views/layouts/nav/*.blade.php')) ?: [])
+        ->map(fn ($f) => basename($f, '.blade.php'))
+        ->reject(fn ($n) => in_array($n, $listed, true))
+        ->values()->all();
+    if ($others) {
+        $navSections['More'] = $others;
+    }
+    $navSections = array_filter(array_map(fn ($partials) => array_values(array_filter($partials, fn ($p) => view()->exists('layouts.nav.'.$p))), $navSections));
+@endphp
+<aside class="rg-sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="rgSidebar" aria-label="Main menu">
+    <div class="rg-sidebar-brand">
+        <a href="{{ route('dashboard') }}" class="rg-brand" title="Dashboard">
+            <span class="rg-brand-mark"><x-icon name="logo" :size="18" /></span>
+            <span>
+                <span class="rg-brand-name">ReliefGrid</span>
+                <span class="rg-brand-sub">Aid &amp; settlement resilience</span>
+            </span>
+        </a>
+        <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#rgSidebar" aria-label="Close menu"></button>
     </div>
-</nav>
+
+    <nav class="rg-sidebar-nav">
+        <ul class="rg-nav">
+            <x-side.link icon="dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-side.link>
+        </ul>
+
+        @foreach($navSections as $section => $partials)
+            <div class="rg-nav-section">{{ $section }}</div>
+            <ul class="rg-nav">
+                @foreach($partials as $navPartial)
+                    @include('layouts.nav.'.$navPartial)
+                @endforeach
+            </ul>
+        @endforeach
+
+        @if($user->isManager())
+            <div class="rg-nav-section">Setup</div>
+            <ul class="rg-nav">
+                <x-side.menu icon="setup" label="Setup" :active="request()->routeIs('blocks.*', 'items.*', 'admin.*')">
+                    <x-side.link :href="route('blocks.index')" :active="request()->routeIs('blocks.*')">Blocks</x-side.link>
+                    <x-side.link :href="route('items.index')" :active="request()->routeIs('items.*')">Item catalogue</x-side.link>
+                    @if($user->isAdmin())
+                        <x-side.link :href="route('admin.users.index')" :active="request()->routeIs('admin.*')">Users &amp; roles</x-side.link>
+                    @endif
+                </x-side.menu>
+            </ul>
+        @endif
+    </nav>
+
+    <div class="rg-sidebar-foot">CSE470 · Group 8 · Sprint 4</div>
+</aside>

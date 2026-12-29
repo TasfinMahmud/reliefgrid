@@ -140,7 +140,9 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
    feature for a period and block, print view, CSV export and expiring public donor links with aggregated
    figures only.
 6. Tests and demo data for every feature; README (20 of 20), feature pages, MVC mapping and this record
-   updated; the menu made compact enough for twenty features.
+   updated; a navigation that fits twenty features.
+7. Review of all twenty features: trained models in the ML service for the four AI features (Features 4, 6,
+   10, 13) as the SRS planned, and a cleaner interface.
 
 ### Attainment
 
@@ -152,10 +154,11 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
 | Feature 19 (Tasfin) | Done | `DataAccessReviewTest` (9 tests), `config/access.php`, `access:review --prune` on the scheduler |
 | Feature 20 (Lamisa) | Done | `ReportingTest` (9 tests), `config/reporting.php`, public donor links |
 | Tests, docs, menu | Done | `php artisan test`: 234 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
+| Trained models, interface | Done | `ml-service/train.py` and `models/` (scikit-learn, statsmodels), `python -m pytest`: 8 passed; left sidebar with grouped sections, Bootstrap pagination |
 
-Not completed / limitations: the photo model for Feature 13 is a rule over picture statistics (colour,
-edges, exposure) mirrored by the ML service and bounded to ±15 points; a trained image model can replace
-the endpoint. Access logging covers the pages listed in `config/access.php`; list pages and search results
+Not completed / limitations: the ML models are trained on generated data plus the seeded complaints because
+no labelled camp data exists – a working, testable pipeline rather than a validated field model; the damage
+model learns from drawn photos and only adjusts the checklist score within ±15 points. Access logging covers the pages listed in `config/access.php`; list pages and search results
 are not logged. Donor links are read-only and aggregated, but anyone holding a live link can open it, so
 links should be short-lived and revoked when a report is superseded.
 
@@ -163,4 +166,8 @@ Blockers / lessons: a Blade directive glued to the previous word (`}}@endif@if(`
 conditional fragments were split onto their own lines. Feature 20 reads other features' tables directly
 through the query builder, guarded by `Schema::hasTable`, so it works on any subset of the twenty features
 without depending on their classes. The request listener of Feature 19 is discovered automatically from
-`app/Listeners`, which kept `AppServiceProvider` untouched.
+`app/Listeners`. With twenty features the top menu wrapped onto three lines, so navigation moved to a left
+sidebar grouped into sections, each feature still shipping its own entry file. The review also found that
+list pages had been rendering Laravel's Tailwind pager (huge arrows) since Sprint 1 –
+`Paginator::useBootstrapFive()` fixed it – and that a Feature 19 test failed only when run at night because
+"now" fell in the off-hours window; the test clock is now fixed.

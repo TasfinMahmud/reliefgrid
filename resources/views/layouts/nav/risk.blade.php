@@ -1,11 +1,8 @@
-{{-- Feature 15 – navigation entry (included from layouts/navigation.blade.php) --}}
-<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle {{ request()->routeIs('risk.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Risk</a>
-    <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="{{ route('risk.index') }}">Block risk scores</a></li>
-        <li><a class="dropdown-item" href="{{ route('risk.priorities') }}">Pre-positioning &amp; repair priorities</a></li>
-        @can('record', \App\Models\BlockRiskScore::class)
-            <li><a class="dropdown-item" href="{{ route('risk.rainfall') }}">Record rainfall</a></li>
-        @endcan
-    </ul>
-</li>
+{{-- Feature 15 – sidebar entry (included from layouts/navigation.blade.php) --}}
+<x-side.menu icon="risk" label="Risk scoring" :active="request()->routeIs('risk.*')">
+    <x-side.link :href="route('risk.index')" :active="request()->routeIs('risk.index', 'risk.blocks.*')">Block risk scores</x-side.link>
+    <x-side.link :href="route('risk.priorities')">Pre-positioning &amp; repairs</x-side.link>
+    @can('record', \App\Models\BlockRiskScore::class)
+        <x-side.link :href="route('risk.rainfall')">Record rainfall</x-side.link>
+    @endcan
+</x-side.menu>

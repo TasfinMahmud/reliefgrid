@@ -1,12 +1,9 @@
-{{-- Feature 16 – navigation entry (included from layouts/navigation.blade.php) --}}
-<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle {{ request()->routeIs('cash.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Vouchers</a>
-    <ul class="dropdown-menu">
-        @can('redeem', \App\Models\Voucher::class)
-            <li><a class="dropdown-item" href="{{ route('cash.redeem') }}">Redeem a voucher</a></li>
-        @endcan
-        <li><a class="dropdown-item" href="{{ route('cash.programmes.index') }}">Voucher programmes</a></li>
-        <li><a class="dropdown-item" href="{{ route('cash.claims.index') }}">Vendor claims</a></li>
-        <li><a class="dropdown-item" href="{{ route('cash.vendors.index') }}">Vendors</a></li>
-    </ul>
-</li>
+{{-- Feature 16 – sidebar entry (included from layouts/navigation.blade.php) --}}
+<x-side.menu icon="vouchers" label="Vouchers" :active="request()->routeIs('cash.*')">
+    @can('redeem', \App\Models\Voucher::class)
+        <x-side.link :href="route('cash.redeem')">Redeem a voucher</x-side.link>
+    @endcan
+    <x-side.link :href="route('cash.programmes.index')" :active="request()->routeIs('cash.programmes.*', 'cash.vouchers.*')">Voucher programmes</x-side.link>
+    <x-side.link :href="route('cash.claims.index')" :active="request()->routeIs('cash.claims.*')">Vendor claims</x-side.link>
+    <x-side.link :href="route('cash.vendors.index')" :active="request()->routeIs('cash.vendors.*')">Vendors</x-side.link>
+</x-side.menu>

@@ -1,13 +1,10 @@
-{{-- Feature 12 – navigation entry (included from layouts/navigation.blade.php); Feature 13 adds damage grading --}}
-<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle {{ request()->routeIs('repairs.*', 'damage.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Shelter</a>
-    <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="{{ route('repairs.index') }}">Repair requests</a></li>
-        @if(\Illuminate\Support\Facades\Route::has('damage.index'))
-            <li><a class="dropdown-item" href="{{ route('damage.index') }}">Damage assessments</a></li>
-            @can('create', \App\Models\DamageAssessment::class)
-                <li><a class="dropdown-item" href="{{ route('damage.create') }}">Grade a damaged shelter</a></li>
-            @endcan
-        @endif
-    </ul>
-</li>
+{{-- Feature 12 – sidebar entry (included from layouts/navigation.blade.php); Feature 13 adds damage grading --}}
+<x-side.menu icon="shelter" label="Shelter" :active="request()->routeIs('repairs.*', 'damage.*')">
+    <x-side.link :href="route('repairs.index')" :active="request()->routeIs('repairs.*')">Repair requests</x-side.link>
+    @if(\Illuminate\Support\Facades\Route::has('damage.index'))
+        <x-side.link :href="route('damage.index')" :active="request()->routeIs('damage.index', 'damage.show')">Damage assessments</x-side.link>
+        @can('create', \App\Models\DamageAssessment::class)
+            <x-side.link :href="route('damage.create')">Grade a damaged shelter</x-side.link>
+        @endcan
+    @endif
+</x-side.menu>

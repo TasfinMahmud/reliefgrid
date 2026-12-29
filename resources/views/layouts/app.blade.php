@@ -9,25 +9,31 @@
 
         @vite('resources/js/app.js')
     </head>
-    <body>
-        @include('layouts.navigation')
+    <body class="rg-app">
+        <div class="rg-shell">
+            @include('layouts.navigation')
 
-        <main class="rg-main py-4">
-            <div class="container-xxl">
-                @isset($header)
-                    <div class="page-header">
-                        {{ $header }}
+            <div class="rg-content">
+                @include('layouts.topbar')
+
+                <main class="rg-main">
+                    <div class="rg-container">
+                        @isset($header)
+                            <div class="page-header">
+                                {{ $header }}
+                            </div>
+                        @endisset
+
+                        <x-flash />
+
+                        {{ $slot }}
                     </div>
-                @endisset
+                </main>
 
-                <x-flash />
-
-                {{ $slot }}
+                <footer class="rg-footer no-print">
+                    ReliefGrid · Humanitarian Aid Distribution and Settlement Resilience Platform · CSE470 Sprint 4
+                </footer>
             </div>
-        </main>
-
-        <footer class="text-center text-muted small py-3 border-top bg-white no-print">
-            ReliefGrid · Humanitarian Aid Distribution and Settlement Resilience Platform · CSE470 Sprint 4
-        </footer>
+        </div>
     </body>
 </html>

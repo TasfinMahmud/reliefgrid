@@ -1,9 +1,6 @@
-{{-- Feature 7 – navigation entry (included from layouts/navigation.blade.php) --}}
-<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle {{ request()->routeIs('dispatches.*', 'vehicles.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Dispatch</a>
-    <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="{{ route('dispatches.index') }}">Dispatches</a></li>
-        <li><a class="dropdown-item" href="{{ route('dispatches.discrepancies') }}">Delivery discrepancies</a></li>
-        <li><a class="dropdown-item" href="{{ route('vehicles.index') }}">Vehicles</a></li>
-    </ul>
-</li>
+{{-- Feature 7 – sidebar entry (included from layouts/navigation.blade.php) --}}
+<x-side.menu icon="dispatch" label="Dispatch" :active="request()->routeIs('dispatches.*', 'vehicles.*')">
+    <x-side.link :href="route('dispatches.index')" :active="request()->routeIs('dispatches.*') && ! request()->routeIs('dispatches.discrepancies')">Dispatches</x-side.link>
+    <x-side.link :href="route('dispatches.discrepancies')">Delivery discrepancies</x-side.link>
+    <x-side.link :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">Vehicles</x-side.link>
+</x-side.menu>

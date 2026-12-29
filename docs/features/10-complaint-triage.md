@@ -23,8 +23,12 @@ without training data and every suggestion can be explained to the reviewer:
 | Block | a code like `B-03` or a block name in the text |
 | Repeat | an earlier complaint of the last 14 days from the same sender on the same category, or with ≥ 50 % of the same words |
 
-When an ML service is configured (`config/ml.php`) the analysis is sent to its `/triage` endpoint and the
-keyword model is the fallback; each complaint records which method produced its suggestion.
+When an ML service is configured (`config/ml.php`) the analysis is sent to its `/triage` endpoint: a
+scikit-learn classifier (TF-IDF character and word n-grams + logistic regression, so Bangla, English and
+romanised Bangla share one model) trained on sentences generated from this lexicon plus the labelled seeded
+complaints, with the keyword hits returned as evidence and urgency words always respected. The keyword
+model is the fallback; each complaint records which method produced its suggestion. Reviewers'
+corrections can be added to `ml-service/data/complaints.csv` to retrain it (`python train.py`).
 
 **Workflow.**
 1. *Log complaint(s)*: one complaint with its channel, sender and time, or a batch pasted one per line

@@ -40,7 +40,10 @@ used by 3 or more active households; a shelter number used by 3 or more active h
 4. *Check before registering*: the desk types the name, phone, block and shelter and sees the active households
    that look like the family before a second card is issued.
 5. When an ML service is configured (`config/ml.php`, `ML_SERVICE_URL`), pair scoring is sent to its
-   `/duplicates` endpoint and the local rules are the fallback, so the screens and tests do not change.
+   `/duplicates` endpoint: a scikit-learn logistic regression trained on synthetic re-registrations
+   (spelling variants, reordered names, reformatted or missing phones, changed shelters) against hard
+   negatives (same block, shared family name or phone). Its score is shared over the matching signals so
+   the evidence still adds up; the local rules are the fallback, so the screens and tests do not change.
 
 **Acceptance criteria.**
 * The score of a pair equals the sum of its listed signals; identical data scores 100, unrelated families in

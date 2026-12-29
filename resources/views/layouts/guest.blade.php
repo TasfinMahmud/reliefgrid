@@ -7,17 +7,20 @@
 
         <title>{{ config('app.name', 'ReliefGrid') }}</title>
 
-       @vite('resources/js/app.js')
+        @vite('resources/js/app.js')
     </head>
     <body>
         <div class="auth-wrapper d-flex flex-column align-items-center justify-content-center p-3">
-            <a href="/" class="text-decoration-none text-white mb-4 text-center">
-                <div class="fs-2 fw-bold">ReliefGrid</div>
-                <div class="small opacity-75">Humanitarian Aid Distribution &amp; Settlement Resilience</div>
+            <a href="/" class="auth-brand mb-4 text-center">
+                <span class="rg-brand-mark"><x-icon name="logo" :size="24" /></span>
+                <span>
+                    <span class="d-block fs-2 fw-bold lh-1">ReliefGrid</span>
+                    <span class="d-block small opacity-75 mt-1">Humanitarian Aid Distribution &amp; Settlement Resilience</span>
+                </span>
             </a>
 
-            <div class="card auth-card shadow-lg border-0">
-                <div class="card-body p-4">
+            <div class="card auth-card border-0">
+                <div class="card-body p-4 p-sm-5">
                     {{ $slot }}
                 </div>
             </div>

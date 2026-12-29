@@ -1,12 +1,9 @@
-{{-- Feature 19 – navigation entry (included from layouts/navigation.blade.php) --}}
-<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle {{ request()->routeIs('access.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Privacy</a>
-    <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="{{ route('access.mine') }}">My data access</a></li>
-        @can('viewAny', \App\Models\DataAccessFlag::class)
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="{{ route('access.index') }}">Access review</a></li>
-            <li><a class="dropdown-item" href="{{ route('access.log') }}">Access log</a></li>
-        @endcan
-    </ul>
-</li>
+{{-- Feature 19 – sidebar entry (included from layouts/navigation.blade.php) --}}
+<x-side.menu icon="access" label="Privacy" :active="request()->routeIs('access.*')">
+    <x-side.link :href="route('access.mine')">My data access</x-side.link>
+    @can('viewAny', \App\Models\DataAccessFlag::class)
+        <x-side.divider />
+        <x-side.link :href="route('access.index')" :active="request()->routeIs('access.index', 'access.show')">Access review</x-side.link>
+        <x-side.link :href="route('access.log')">Access log</x-side.link>
+    @endcan
+</x-side.menu>

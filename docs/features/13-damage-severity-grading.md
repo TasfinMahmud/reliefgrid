@@ -27,8 +27,9 @@ destroyed shelter that is still occupied is highlighted for same-day relocation.
 
 **Photos.** One to six photos per assessment, stored as evidence with the GPS position read from the picture's
 EXIF data when present, plus simple picture statistics (brightness, contrast). When an ML service is
-configured (`config/ml.php`) the photos and checklist are sent to its `/damage` endpoint, which may adjust the
-score by up to ±15 points; the adjustment appears as its own driver ("Photo model") so the grade stays
+configured (`config/ml.php`) the photos and checklist are sent to its `/damage` endpoint, where a
+gradient-boosted regressor estimates the damage visible in the pictures (open sky, mud, debris texture) and
+compares it with the checklist score; it may adjust the score by up to ±15 points; the adjustment appears as its own driver ("Photo model") so the grade stays
 explainable, and the assessment records which method produced it.
 
 **Workflow.**

@@ -28,3 +28,15 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => bootstrap.Alert.getOrCreateInstance(el).close(), 6000);
     });
 });
+
+// Sidebar: keep the current page's entry in view (on short screens it can sit below the fold).
+document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.querySelector('.rg-sidebar-nav');
+    const current = nav?.querySelector('.rg-subnav-link.active, a.rg-nav-link.active:not([href$="/dashboard"])');
+    if (nav && current) {
+        const offset = current.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+        if (offset > nav.clientHeight - 60) {
+            nav.scrollTop = offset - nav.clientHeight / 2;
+        }
+    }
+});

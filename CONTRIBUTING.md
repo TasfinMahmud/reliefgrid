@@ -9,7 +9,7 @@ feature.
 | Concern | Location | Example (Feature 1) |
 |---------|----------|---------------------|
 | Routes | `routes/features/<feature>.php` — loaded automatically inside the authenticated group of `routes/web.php` | `routes/features/households.php` |
-| Navigation entry | `resources/views/layouts/nav/<feature>.blade.php` — one `<li>` (or dropdown); every partial in that folder is included automatically by `layouts/navigation.blade.php` | `layouts/nav/households.blade.php` |
+| Sidebar entry | `resources/views/layouts/nav/<feature>.blade.php` — one `<x-side.link icon="…">` or an `<x-side.menu icon="…" label="…">` with `<x-side.link>` items; every file in that folder is shown automatically by `layouts/navigation.blade.php` (in its section, or under "More"); icons are listed in `app/View/Components/Icon.php` | `layouts/nav/households.blade.php` |
 | Dashboard | `app/Dashboard/Widgets/<Feature>Widget.php` (cards, quick actions, optional panel) + `resources/views/dashboard/widgets/<feature>.blade.php` — discovered by `App\Dashboard\WidgetRegistry` | `HouseholdWidget` |
 | Demo data | `database/seeders/Features/Feature<NN><Name>Seeder.php` — run by `DatabaseSeeder` in file order; must be idempotent (return early if its data exists) | `Feature01HouseholdSeeder` |
 | Models / enums | `app/Models`, `app/Enums` | `Household`, `HouseholdStatus` |
@@ -54,7 +54,7 @@ AI features (4, 6, 10) keep their model in PHP as an explainable rule set and *m
 
 ## Definition of done for a feature
 
-* Models, migrations, service, controllers, policies, views, routes file, nav partial, widget, seeder.
+* Models, migrations, service, controllers, policies, views, routes file, sidebar entry, widget, seeder.
 * Feature tests covering the normal path, invalid input and boundary cases.
 * `docs/features/<NN>-<feature>.md` with purpose, workflow, acceptance criteria and test scenarios.
 * The feature row in the README and the MVC mapping table updated.

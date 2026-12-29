@@ -23,8 +23,9 @@ generated automatically every Monday (`forecast:generate`).
 
 Every line keeps its weekly history, the smoothed level and trend, and a list of drivers written in plain words
 ("96 kg/week on average over the last 4 weeks, trend +2/week → 192 kg for 14 days"). When an ML service is
-configured (`config/ml.php`), the smoothing step is delegated to its `/forecast` endpoint and the local method
-is the fallback; the run records which one was used.
+configured (`config/ml.php`), the smoothing step is delegated to its `/forecast` endpoint, which fits
+statsmodels' Holt model with the smoothing parameters estimated from each series (fixed alpha/beta for
+series shorter than four weeks); the local method is the fallback and the run records which one was used.
 
 **Workflow.**
 1. Choose a horizon (7, 14 or 30 days) and press *Generate forecast* (or wait for Monday's run).
