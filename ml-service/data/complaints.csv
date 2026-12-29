@@ -1,0 +1,19 @@
+text,category,urgency,source
+"গত সপ্তাহে চাল পাইনি, আমার নাম তালিকায় নেই। B-03 Riverside।",exclusion,high,intake
+"Volunteer at the Market Road counter asked 200 taka to give the card.",staff_conduct,high,intake
+"Rat e B-01 e alo nai, meyera latrine e jete bhoy pay. Gotokal ekjon ke mardhor kora hoyeche.",safety,critical,intake
+"আবার বলছি, আমার নাম তালিকায় নেই, চাল পাইনি। কেউ উত্তর দেয়নি।",exclusion,high,intake
+"বয়স্কদের জন্য আলাদা লাইন হলে ভালো হয়, ধন্যবাদ।",feedback,low,intake
+"Our shelter roof is leaking since the storm, tarpaulin torn, two children sleeping in the rain. Hillside South.",shelter,normal,intake
+"ক্লিনিকে এক সপ্তাহ ধরে ডাক্তার নেই, আমার বাচ্চা অসুস্থ।",services,high,intake
+"The rice bag we received this week was 10 kg short and part of it was rotten.",assistance,normal,intake
+"পানির কল তিন দিন ধরে নষ্ট, Lower Valley ব্লকে কেউ ঠিক করতে আসেনি।",services,high,intake
+"hello test message please ignore",,normal,intake
+"Rice ration short by 6 kg. Family of 3 received 30 kg of rice instead of 36 kg at DP-1.",assistance,high,grievance
+"Newly arrived family not on the distribution list. Family registered last week was told at the counter that they are not entitled.",exclusion,normal,grievance
+"Latrine block without lights – women afraid at night. Women in Riverside report that the latrine block has had no working lights for a week.",safety,critical,grievance
+"Roof still leaking after repair. The tarpaulin fixed last week is leaking again at the joint.",shelter,high,grievance
+"Water point in Upper Ridge opens late. Residents say the tap stand opens at 9 am, after people leave for work.",services,normal,grievance
+"Volunteer asked for money to skip the queue. Note in the complaint box: a volunteer at DP-1 asked for 100 taka to serve a family first.",staff_conduct,high,grievance
+"Suggestion: separate queue for elderly people. Could DP-1 have a separate line for elderly and disabled people?",feedback,low,grievance
+"The rice bag we received this week was 10 kg short and part of it was rotten.. The rice bag we received this week was 10 kg short and part of it was rotten.",assistance,normal,grievance

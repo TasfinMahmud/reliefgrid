@@ -379,5 +379,38 @@
             "staff_conduct",
             "safety"
         ]
+    },
+    "damage": {
+        "points": {
+            "roof_damage_pct": 30,
+            "wall_damage_pct": 30,
+            "floor": {
+                "intact": 0,
+                "cracked": 5,
+                "washed_out": 10
+            },
+            "structure": {
+                "stable": 0,
+                "leaning": 10,
+                "collapsing": 20
+            },
+            "water": {
+                "dry": 0,
+                "wet": 5,
+                "flooded": 10
+            }
+        },
+        "exposure": {
+            "none": 0,
+            "slope": 5,
+            "stream": 5,
+            "both": 10
+        },
+        "grades": {
+            "destroyed": 75,
+            "major": 50,
+            "moderate": 25,
+            "minor": 0
+        }
     }
 }
