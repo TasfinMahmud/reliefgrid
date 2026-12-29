@@ -29,9 +29,7 @@ class ShelterRepairController extends Controller
 {
     use AuthorizesRequests;
 
-    public function __construct(private readonly ShelterRepairService $repairs)
-    {
-    }
+    public function __construct(private readonly ShelterRepairService $repairs) {}
 
     public function index(Request $request): View
     {

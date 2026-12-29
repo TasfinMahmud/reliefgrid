@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 class ShelterVerificationPhoto extends Model
 {
     public const SOURCE_EXIF = 'exif';
+
     public const SOURCE_DEVICE = 'device';
 
     protected $fillable = [

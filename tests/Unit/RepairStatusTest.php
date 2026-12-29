@@ -36,7 +36,7 @@ class RepairStatusTest extends TestCase
 
     public function test_dms_to_decimal_handles_hemispheres_and_rationals(): void
     {
-        $service = new ShelterRepairService();
+        $service = new ShelterRepairService;
 
         $this->assertEqualsWithDelta(21.2105, $service->dmsToDecimal(['21/1', '12/1', '378/10'], 'N'), 0.00001);
         $this->assertEqualsWithDelta(-33.5, $service->dmsToDecimal(['33/1', '30/1', '0/1'], 'S'), 0.00001);
@@ -46,7 +46,7 @@ class RepairStatusTest extends TestCase
 
     public function test_coordinate_validation(): void
     {
-        $service = new ShelterRepairService();
+        $service = new ShelterRepairService;
 
         $this->assertTrue($service->validCoordinates(21.2, 92.1));
         $this->assertFalse($service->validCoordinates(91, 0));

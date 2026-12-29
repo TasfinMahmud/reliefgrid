@@ -11,6 +11,7 @@ use App\Models\ShelterVerificationPhoto;
 use App\Models\User;
 use DomainException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -230,7 +231,7 @@ class ShelterRepairService
     /**
      * Read GPS coordinates from a JPEG's EXIF data.
      *
-     * @return array{latitude:float, longitude:float, captured_at:?\Illuminate\Support\Carbon}|null
+     * @return array{latitude:float, longitude:float, captured_at:?Carbon}|null
      */
     public function extractExifGps(?string $path): ?array
     {
@@ -262,7 +263,7 @@ class ShelterRepairService
         $capturedAt = null;
         if (! empty($exif['EXIF']['DateTimeOriginal'])) {
             try {
-                $capturedAt = \Illuminate\Support\Carbon::createFromFormat('Y:m:d H:i:s', $exif['EXIF']['DateTimeOriginal']);
+                $capturedAt = Carbon::createFromFormat('Y:m:d H:i:s', $exif['EXIF']['DateTimeOriginal']);
             } catch (\Throwable) {
                 $capturedAt = null;
             }
