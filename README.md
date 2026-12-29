@@ -10,7 +10,7 @@ The application is built with **Laravel 12 (MVC)**, **Blade + Bootstrap 5** view
 
 ## Scope so far
 
-Ten of the twenty approved features are implemented, on top of the supporting infrastructure
+Fifteen of the twenty approved features are implemented, on top of the supporting infrastructure
 (authentication, roles, reference data):
 
 | # | Feature | Sprint | Owner | Status |
@@ -25,6 +25,11 @@ Ten of the twenty approved features are implemented, on top of the supporting in
 | 16 | Cash and voucher assistance | 2 | Raihan | ✅ Implemented |
 | 11 | Grievance resolution and accountability loop | 2 | Tuba | ✅ Implemented |
 | 15 | Risk scoring by block | 2 | Lamisa | ✅ Implemented |
+| 4 | Duplicate and anomaly detection | 3 | Tasfin | ✅ Implemented |
+| 6 | Demand forecasting per distribution point | 3 | Raihan | ✅ Implemented |
+| 8 | Partner service mapping | 3 | Tuba | ✅ Implemented |
+| 9 | Referral management | 3 | Tuba | ✅ Implemented |
+| 10 | Complaint triage (Bangla / English) | 3 | Lamisa | ✅ Implemented |
 
 Feature descriptions, acceptance criteria and test scenarios are in [`docs/FEATURES.md`](docs/FEATURES.md).
 The MVC mapping of every component is in [`docs/MVC_MAPPING.md`](docs/MVC_MAPPING.md).
@@ -42,7 +47,8 @@ Sprint goals and attainment are tracked in [`docs/SPRINTS.md`](docs/SPRINTS.md).
 | Frontend | Blade templates, Bootstrap 5.3, Alpine.js, Vite; `qrcode` (client-side QR rendering) |
 | Database | PostgreSQL 16/17 (SQLite supported for quick local demos and used in-memory for the automated tests) |
 | Auth | Laravel Breeze (bcrypt password hashing, session authentication, rate-limited login) |
-| Testing | PHPUnit 11 feature tests (138 tests; each feature adds its own) |
+| Testing | PHPUnit 11 feature tests (189 tests; each feature adds its own) |
+| AI features | Transparent rule/keyword models in PHP (duplicate scoring, Holt forecasting, bilingual triage), with an optional Python FastAPI service (`ml-service/`) that the same features call when `ML_SERVICE_URL` is set |
 
 ## Running the project on Windows
 
@@ -101,7 +107,8 @@ php artisan storage:link
 
 `migrate --seed` creates all tables and loads a demo dataset (6 blocks, 24 households with tokens, an active
 and a draft assistance cycle, warehouses with stock, distribution sessions, dispatches, a voucher programme,
-grievances and block risk scores – each feature adds its own demo data). To reset everything later: `php artisan migrate:fresh --seed`.
+grievances, block risk scores, review flags, a demand forecast, partner services, referrals and a day of
+complaints to triage – each feature adds its own demo data). To reset everything later: `php artisan migrate:fresh --seed`.
 
 ### 5. Run it
 
@@ -114,9 +121,9 @@ Open <http://localhost:8000> and log in with one of the demo accounts (password 
 | Email | Role | What they can do |
 |-------|------|------------------|
 | `admin@reliefgrid.test` | Administrator | Everything, including user and role management |
-| `coordinator@reliefgrid.test` | Coordinator | Activate cycles, approve transfers and repairs, issue alerts, verify incident closure, manage distribution points, voucher programmes and vendors, review and pay vendor claims, assign grievances, resolve delivery discrepancies |
-| `field@reliefgrid.test` | Field Officer | Register households, issue/reissue tokens, run the distribution counter (online or offline), redeem vouchers at vendors, confirm deliveries, handle grievances, record rainfall, submit repair requests, report incidents |
-| `warehouse@reliefgrid.test` | Warehouse Officer | Receive and issue stock, request transfers, issue repair materials, plan and send dispatches, manage vehicles, run the distribution counter |
+| `coordinator@reliefgrid.test` | Coordinator | Activate cycles, approve transfers and repairs, issue alerts, verify incident closure, manage distribution points, voucher programmes and vendors, review and pay vendor claims, assign grievances, resolve delivery discrepancies, review duplicate / anomaly flags, maintain the partner directory, generate forecasts |
+| `field@reliefgrid.test` | Field Officer | Register households (with the look-alike check), issue/reissue tokens, run the distribution counter (online or offline), redeem vouchers at vendors, confirm deliveries, handle grievances, triage complaints, refer people to partner services, record rainfall, submit repair requests, report incidents |
+| `warehouse@reliefgrid.test` | Warehouse Officer | Receive and issue stock, request transfers, issue repair materials, plan and send dispatches, manage vehicles, run the distribution counter, generate demand forecasts |
 | `assessor@reliefgrid.test` | Shelter Assessor | Assess repair requests, upload geo-tagged verification photos, complete repairs |
 
 Self-registration is open (`/register`) and always creates a Field Officer; an administrator promotes
@@ -183,7 +190,10 @@ resources/views/
 routes/
   web.php           Core routes + loader for routes/features/*.php
   features/         One routes file per feature
+  schedules/        One scheduler file per feature (loaded by routes/console.php)
   auth.php          Breeze authentication routes
+config/             duplicates.php, forecast.php, triage.php, risk.php – the tunable rules of the AI/scoring features; ml.php – optional ML service
+ml-service/         Optional Python FastAPI service with the same three models (see its README)
 tests/Feature/      Feature tests per workflow (+ Breeze auth tests)
 docs/               Feature list (+ docs/features/*.md), MVC mapping, sprint records
 ```
@@ -199,21 +209,43 @@ docs/               Feature list (+ docs/features/*.md), MVC mapping, sprint rec
 | `laravel-vite-plugin` / `vite` | Asset bundling |
 | `phpunit/phpunit`, `fakerphp/faker` (dev) | Automated tests and factories |
 
-Sprint 2 adds no new packages. The offline counter uses standard browser APIs (Service Worker, IndexedDB,
-and BarcodeDetector for camera scanning where the browser supports it).
+Sprints 2 and 3 add no new PHP or JavaScript packages. The offline counter uses standard browser APIs
+(Service Worker, IndexedDB, and BarcodeDetector for camera scanning where the browser supports it). The
+optional `ml-service/` uses `fastapi` and `uvicorn` only.
 
 No package implements an assessed feature on the team's behalf: entitlement computation, the append-only
 stock ledger, workflow state machines, geo-tag validation, offline replay, claim reconciliation, grievance
-escalation and risk scoring are implemented in the application code.
+escalation, risk scoring, duplicate scoring (Jaro–Winkler), demand forecasting (Holt's method) and complaint
+triage are implemented in the application code.
 
-## Notes and known limitations (Sprint 2)
+## AI-assisted features (Sprint 3)
+
+Features 4, 6 and 10 are the "AI" features of the proposal. Each is implemented as a **transparent model in
+PHP** that explains every suggestion (matching signals and points, forecast drivers, keyword evidence) and
+always leaves the decision to a person: a reviewer confirms a duplicate, a warehouse officer reads the
+forecast, a field officer confirms the triage. The rules live in `config/duplicates.php`,
+`config/forecast.php` and `config/triage.php`.
+
+The same three features can delegate their scoring to the Python FastAPI service in `ml-service/`
+(`/duplicates`, `/forecast`, `/triage`). Set `ML_SERVICE_URL=http://127.0.0.1:8100` in `.env` and start
+the service (`uvicorn main:app --port 8100` inside `ml-service/`); when it is unreachable the PHP rules take
+over, so screens and tests do not depend on it. The service currently mirrors the rule-based models and is
+the place where a trained model can be dropped in without touching the Laravel application.
+
+## Notes and known limitations (Sprint 3)
 
 * The offline counter has been tested in Chrome/Edge with the network switched off; it has not yet been
   tried on low-end field tablets.
 * Risk scores use rainfall entered by staff (no live weather feed) and a documented rule-based formula
   (`config/risk.php`); demo rainfall and terrain values are sample data.
-* Grievances are categorised by the person who records them; automatic Bangla/English triage (Feature 10)
-  and the other ML features (4, 6, 13) are planned for Sprint 3 with the Python FastAPI service.
+* Duplicate detection, demand forecasting and complaint triage are rule/keyword models, not trained models:
+  they are deliberately explainable and were chosen because no labelled camp data exists. The ML service
+  mirrors them; a trained model can replace an endpoint later. Keyword lists cover common Bangla, English
+  and romanised Bangla wording and should grow from the reviewers' corrections (the triage inbox shows the
+  agreement rate).
+* Forecast history imported for the demo (October cycle) has no stock movements behind it; a point that
+  distributes every second week shows a sawtooth history that reads as a falling trend.
+* Feature 13 (damage severity from photos) and Features 17–20 remain for Sprint 4.
 * `composer.json` pins `config.platform.php` to 8.3.0 so dependency resolution stays compatible with PHP 8.3
   environments; the application itself runs on PHP 8.2–8.5.
 * Email is logged to `storage/logs/laravel.log` (`MAIL_MAILER=log`); password-reset links appear there in

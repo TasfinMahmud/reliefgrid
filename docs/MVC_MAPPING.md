@@ -42,17 +42,47 @@ Laravel implements MVC as follows in ReliefGrid:
 |-------|------|-------------------|
 | `DistributionPoint`, `DistributionSession`, `DistributionIssuance` (+ `DistributionIssuanceLine`), `DistributionException`; `Enums\DistributionSessionStatus`, `Enums\DistributionExceptionType`; **`Services\DistributionService`** (open/close, verify, idempotent issue with FEFO ledger issues, offline sync, exceptions, manifest, summary) | `distribution/points/{index,form}`, `distribution/sessions/{index,create,show,counter}`; client side `public/js/distribution-counter.js` (IndexedDB queue) and `public/distribution-sw.js` (service worker) | `DistributionPointController`, `DistributionSessionController`, `DistributionCounterController` (JSON: manifest, verify, issue, sync, exception); `DistributionSessionPolicy`, `DistributionPointPolicy` |
 
+## Feature 4 — Duplicate and anomaly detection
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `ReviewFlag` (duplicate pair or anomaly with signals, fingerprint, review decision); `Enums\ReviewFlagType`, `Enums\ReviewFlagStatus`; **`Services\DuplicateDetectionService`** (profiles, Jaro–Winkler name similarity, pair scoring, blocking, anomaly rules, scan/upsert/clear, confirm/dismiss, ML hook); weights in `config/duplicates.php` | `review/{index,show,check}`, `review/partials/household-panel` (on `households/show`) | `ReviewFlagController`; `ReviewFlagPolicy`; console command `ScanHouseholdDuplicates` (`households:scan-duplicates`, nightly via `routes/schedules/review.php`) |
+
 ## Feature 5 — Warehouse and stock management
 
 | Model | View | Controller / HTTP |
 |-------|------|-------------------|
 | `Warehouse`, `StockBatch`, `StockMovement` (append-only ledger), `StockTransfer`; `Enums\MovementType`, `Enums\TransferStatus`; **`Services\StockService`** (receive, issue, transfers, derived balances, reconciliation, expiry) | `warehouses/{index,form,show,reconcile}`, `stock/{receive,issue,ledger,batch,expiry}`, `stock/transfers/{index,create,show}` | `WarehouseController`, `StockController`, `StockTransferController`; `Stock\ReceiveStockRequest`, `Stock\IssueStockRequest`, `Stock\TransferRequest`; `WarehousePolicy`, `StockTransferPolicy` |
 
+## Feature 6 — Demand forecasting per distribution point
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `DemandForecastRun`, `DemandForecastLine` (history, level, trend, planned, uplift, stock, shortfall, drivers); **`Services\DemandForecastService`** (weekly history, catchment, planned entitlements, alert uplift, Holt smoothing, stock comparison, ML hook); parameters in `config/forecast.php` | `forecasts/{index,point}` | `DemandForecastController`; `DemandForecastRunPolicy`; console command `GenerateDemandForecast` (`forecast:generate`, weekly via `routes/schedules/forecasts.php`) |
+
 ## Feature 7 — Last-mile dispatch and delivery confirmation
 
 | Model | View | Controller / HTTP |
 |-------|------|-------------------|
 | `Vehicle`, `Dispatch`, `DispatchLine`, `DispatchEvent`, `DispatchDiscrepancy`; `Enums\DispatchStatus`, `Enums\DiscrepancyStatus`; **`Services\DispatchService`** (plan, free-stock check, vehicle/capacity rules, departure through the stock ledger, tracking, receipt with automatic discrepancies) | `dispatches/{index,create,show,manifest,discrepancies}`, `dispatches/vehicles/{index,form}` | `DispatchController`, `VehicleController`, `DispatchDiscrepancyController`; `DispatchPolicy`, `VehiclePolicy`, `DispatchDiscrepancyPolicy` |
+
+## Feature 8 — Partner service mapping
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `Partner`, `PartnerService` (+ `block_partner_service` pivot); `Enums\ServiceCategory`, `Enums\ServiceStatus`; **`Services\PartnerDirectoryService`** (partner/service maintenance, active scope, coverage matrix, gaps, reachable services) | `partners/partners/{index,form,show}`, `partners/services/{index,map,show,form}` | `PartnerController`, `PartnerServiceController`; `PartnerPolicy`, `PartnerServicePolicy` |
+
+## Feature 9 — Referral management
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `Referral`, `ReferralEvent`; `Enums\ReferralStatus`, `Enums\ReferralUrgency`; **`Services\ReferralService`** (consent, feedback deadline, accept/decline/start/complete/close, capacity) | `referrals/{index,create,show}` (+ *Refer to partner* on `grievances/show`) | `ReferralController`; `ReferralPolicy` |
+
+## Feature 10 — Complaint triage
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `ComplaintIntake` (raw text, suggestion, decision, grievance link); `Enums\IntakeStatus`; **`Services\ComplaintTriageService`** (language detection, keyword scoring, urgency, sensitivity, block and repeat detection, batch parsing, review/convert/dismiss, accuracy, ML hook); lexicon in `config/triage.php` | `triage/{index,create,show}` | `ComplaintIntakeController`; `ComplaintIntakePolicy` |
 
 ## Feature 11 — Grievance resolution and accountability loop
 

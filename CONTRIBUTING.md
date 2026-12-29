@@ -17,7 +17,8 @@ feature.
 | HTTP | `app/Http/Controllers`, `app/Http/Requests/<Feature>/`, `app/Policies` | `HouseholdController`, `HouseholdPolicy` |
 | Views | `resources/views/<feature>/` | `resources/views/households/` |
 | Migrations | `database/migrations/2026_11_07_000<NN>x_*.php` | `..._000010_create_households_table.php` |
-| Scheduled jobs | an artisan command in `app/Console/Commands` (discovered automatically) + one line in `routes/console.php` | `grievances:escalate` (Feature 11) |
+| Scheduled jobs | an artisan command in `app/Console/Commands` (discovered automatically) + `routes/schedules/<feature>.php` with the `Schedule::command(...)` line — loaded automatically by `routes/console.php` | `routes/schedules/review.php` (Feature 4), `routes/schedules/forecasts.php` (Feature 6) |
+| Tunable rules | `config/<feature>.php` (weights, thresholds, keyword lists) | `config/duplicates.php`, `config/forecast.php`, `config/triage.php` |
 | Tests | `tests/Feature/<Feature>Test.php` | `HouseholdRegistrationTest` |
 | Documentation | `docs/features/<NN>-<feature>.md`, linked from `docs/FEATURES.md` | — |
 
@@ -28,10 +29,16 @@ If you think a feature needs a change to a core file (`routes/web.php`, `Dashboa
 
 ## Dependencies between features
 
-Features may *use* each other (Feature 12 issues repair materials through the Feature 5 stock ledger) but must
-not *require* each other to install. Resolve cross-feature services lazily (`app(StockService::class)` inside
-the method that needs it), guard optional links with `class_exists(...)` / `Schema::hasTable(...)`, and skip
+Features may *use* each other (Feature 12 issues repair materials through the Feature 5 stock ledger, Feature 9
+refers from a Feature 11 grievance, Feature 10 opens Feature 11 grievances) but must not *require* each other to
+install. Resolve cross-feature services lazily (`app(StockService::class)` inside
+the method that needs it), guard optional links with `class_exists(...)` / `Schema::hasTable(...)` / `Route::has(...)`, keep a foreign key
+to another feature's table "soft" (a plain `unsignedBigInteger` column), let a seeder call the other feature's
+seeder when it needs its data (`$this->call(Feature11GrievanceSeeder::class)` guarded by `class_exists`), and skip
 tests that need the other feature when it is absent (`$this->markTestSkipped(...)`).
+
+AI features (4, 6, 10) keep their model in PHP as an explainable rule set and *may* delegate to the optional
+`ml-service/` through `config('ml.url')`; the PHP rules must stay the fallback so tests never need the service.
 
 ## Git workflow
 

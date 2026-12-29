@@ -22,3 +22,7 @@ yarn-error.log
 /.vscode
 /.zed
 /database/*.sqlite*
+
+# Python ML service
+ml-service/.venv/
+ml-service/__pycache__/

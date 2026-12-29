@@ -9,8 +9,13 @@ features keep their numbers and will be documented when implemented.
 | 1 | Household registration and token issuance | 1 | Tasfin | below |
 | 2 | Assistance cycle and entitlement planning | 1 | Tasfin | below |
 | 3 | Distribution session and queue management | 2 | Tasfin | [`features/03-…`](features/03-distribution-session-and-queue-management.md) |
+| 4 | Duplicate and anomaly detection | 3 | Tasfin | [`features/04-…`](features/04-duplicate-and-anomaly-detection.md) |
 | 5 | Warehouse and stock management | 1 | Raihan | [`features/05-…`](features/05-warehouse-and-stock-management.md) |
+| 6 | Demand forecasting per distribution point | 3 | Raihan | [`features/06-…`](features/06-demand-forecasting.md) |
 | 7 | Last-mile dispatch and delivery confirmation | 2 | Raihan | [`features/07-…`](features/07-last-mile-dispatch-and-delivery-confirmation.md) |
+| 8 | Partner service mapping | 3 | Tuba | [`features/08-…`](features/08-partner-service-mapping.md) |
+| 9 | Referral management | 3 | Tuba | [`features/09-…`](features/09-referral-management.md) |
+| 10 | Complaint triage (Bangla / English) | 3 | Lamisa | [`features/10-…`](features/10-complaint-triage.md) |
 | 11 | Grievance resolution and accountability loop | 2 | Tuba | [`features/11-…`](features/11-grievance-resolution-and-accountability-loop.md) |
 | 12 | Shelter repair workflow | 1 | Tuba | [`features/12-…`](features/12-shelter-repair-workflow.md) |
 | 14 | Preparedness and incident response | 1 | Lamisa | [`features/14-…`](features/14-preparedness-and-incident-response.md) |
@@ -93,15 +98,45 @@ Documented in [`features/03-distribution-session-and-queue-management.md`](featu
 
 ---
 
+## Feature 4 — Duplicate and anomaly detection
+
+Documented in [`features/04-duplicate-and-anomaly-detection.md`](features/04-duplicate-and-anomaly-detection.md).
+
+---
+
 ## Feature 5 — Warehouse and stock management
 
 Documented in [`features/05-warehouse-and-stock-management.md`](features/05-warehouse-and-stock-management.md).
 
 ---
 
+## Feature 6 — Demand forecasting per distribution point
+
+Documented in [`features/06-demand-forecasting.md`](features/06-demand-forecasting.md).
+
+---
+
 ## Feature 7 — Last-mile dispatch and delivery confirmation
 
 Documented in [`features/07-last-mile-dispatch-and-delivery-confirmation.md`](features/07-last-mile-dispatch-and-delivery-confirmation.md).
+
+---
+
+## Feature 8 — Partner service mapping
+
+Documented in [`features/08-partner-service-mapping.md`](features/08-partner-service-mapping.md).
+
+---
+
+## Feature 9 — Referral management
+
+Documented in [`features/09-referral-management.md`](features/09-referral-management.md).
+
+---
+
+## Feature 10 — Complaint triage
+
+Documented in [`features/10-complaint-triage.md`](features/10-complaint-triage.md).
 
 ---
 

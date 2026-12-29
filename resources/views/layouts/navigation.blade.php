@@ -15,7 +15,7 @@
 
                 {{-- Feature navigation: each feature ships its own partial in resources/views/layouts/nav/.
                      Known partials are shown in menu order; any other partial in that folder is appended automatically. --}}
-                @php($navOrder = ['households', 'cycles', 'distribution', 'vouchers', 'warehouse', 'dispatch', 'shelter', 'preparedness', 'risk', 'grievances'])
+                @php($navOrder = ['households', 'cycles', 'distribution', 'vouchers', 'warehouse', 'dispatch', 'shelter', 'preparedness', 'risk', 'grievances', 'triage', 'partners'])
                 @foreach($navOrder as $navPartial)
                     @includeIf('layouts.nav.'.$navPartial)
                 @endforeach

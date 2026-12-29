@@ -74,8 +74,53 @@ transparent rule-based formula that can later be calibrated or replaced by a mod
 idempotency key per write (UUID) plus row locking, otherwise two devices could issue to the same household.
 The top menu was changed to wrap onto a second line because ten feature menus no longer fit on a laptop screen.
 
-### Planned for Sprint 3 (draft)
+## Sprint 3 — 6 Dec 2026 → 15 Dec 2026
 
-* Python FastAPI ML service and the AI features: Feature 4 (duplicate detection), Feature 10 (complaint
-  triage – feeds the Feature 11 grievance queue), Feature 13 (damage severity from photos), Feature 6
-  (demand forecasting per distribution point, using Feature 3 history).
+### Goals (set at sprint start)
+
+1. Feature 4 — Duplicate and anomaly detection (Tasfin): score every pair of households on phone, name
+   similarity, shelter, block, age and size; flag implausible records; a reviewer confirms (deactivating
+   the duplicate through Feature 1) or dismisses; a look-alike check at the registration desk.
+2. Feature 6 — Demand forecasting per distribution point (Raihan): weekly handover history smoothed with
+   Holt's method, the entitlements still to collect as a floor, hazard-alert uplift, compared with the
+   usable stock of the point's warehouse to list what to pre-position.
+3. Feature 8 — Partner service mapping (Tuba): partner organisations and their services with block
+   coverage, capacity and referral requirement; a service directory and a coverage map with gaps.
+4. Feature 9 — Referral management (Tuba): refer a person to a partner service with consent, a feedback
+   deadline by urgency, the partner's reply, service delivery and outcome; overdue referrals flagged;
+   protection referrals confidential; one-click referral from a grievance.
+5. Feature 10 — Complaint triage (Lamisa): Bangla/English/romanised complaints classified by a transparent
+   keyword model (category, urgency, restriction, block, repeats), confirmed or corrected by a reviewer and
+   turned into Feature 11 grievances; suggestion accuracy measured.
+6. One optional Python FastAPI service for the three AI features, with the PHP rules as fallback; tests and
+   demo data for every feature; README, feature pages, MVC mapping and this record updated.
+
+### Attainment
+
+| Goal | Status | Evidence |
+|------|--------|----------|
+| Feature 4 (Tasfin) | Done | `DuplicateDetectionTest` (12 tests), `config/duplicates.php`, `households:scan-duplicates` on the scheduler |
+| Feature 6 (Raihan) | Done | `DemandForecastTest` (10 tests), `config/forecast.php`, `forecast:generate` on the scheduler |
+| Feature 8 (Tuba) | Done | `PartnerServiceTest` (8 tests), coverage map |
+| Feature 9 (Tuba) | Done | `ReferralTest` (10 tests), *Refer to partner* on grievances |
+| Feature 10 (Lamisa) | Done | `ComplaintTriageTest` (11 tests), `config/triage.php` with Bangla, English and romanised keyword lists |
+| ML service, tests, docs | Done | `ml-service/` (FastAPI, `/duplicates`, `/forecast`, `/triage`), `config/ml.php`; `php artisan test`: 189 passed; `docs/features/{04,06,08,09,10}-*.md` |
+
+Not completed / limitations: the three AI features ship as explainable rule/keyword models mirrored by the
+FastAPI service, not as trained models – there is no labelled camp data to train on, and reviewers' corrections
+are now being collected (the triage inbox reports the agreement rate) so a model can be fitted later. The
+forecast's demo history was imported without stock movements. Feature 13 (damage severity from photos) was
+moved to Sprint 4 because it needs an image model the team has not selected yet.
+
+Blockers / lessons: features that need a scheduled job used to edit `routes/console.php`, which two kits
+could not do at the same time; the scheduler now loads `routes/schedules/<feature>.php`, so every feature
+owns its schedule file. Bangla keyword matching needed two fixes – vowel signs are combining marks, so the
+text normaliser keeps `\p{M}`, and keywords match only at the start of a word so that ধন্যবাদ is not read as
+বাদ (excluded). Eloquent collections override `only()` by primary key, which silently broke a seeder until
+`whereIn('code', …)` was used instead.
+
+### Planned for Sprint 4 (draft)
+
+* Feature 13 — damage severity from shelter photos (ML service endpoint + review screen on Feature 12).
+* Features 17–20 — clean fuel distribution, reforestation tracking, data-access review and the coordination /
+  donor dashboards with export.
