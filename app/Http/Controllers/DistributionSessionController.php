@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\DistributionExceptionType;
 use App\Enums\DistributionSessionStatus;
+use App\Http\Requests\Distribution\CloseDistributionSessionRequest;
+use App\Http\Requests\Distribution\ExceptionDistributionSessionRequest;
+use App\Http\Requests\Distribution\StoreDistributionSessionRequest;
 use App\Models\AssistanceCycle;
 use App\Models\DistributionPoint;
 use App\Models\DistributionSession;
@@ -11,7 +14,6 @@ use App\Models\Warehouse;
 use App\Services\DistributionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -51,15 +53,10 @@ class DistributionSessionController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreDistributionSessionRequest $request): RedirectResponse
     {
         $this->authorize('create', DistributionSession::class);
-        $data = $request->validate([
-            'distribution_point_id' => ['required', 'integer', 'exists:distribution_points,id'],
-            'assistance_cycle_id' => ['required', 'integer', 'exists:assistance_cycles,id'],
-            'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
-            'session_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:+30 days'],
-        ], ['session_date.after_or_equal' => 'A session cannot be opened for a past date.']);
+        $data = $request->validated();
 
         $session = $this->service->openSession($data, $request->user());
 
@@ -107,23 +104,19 @@ class DistributionSessionController extends Controller
         ]);
     }
 
-    public function exception(Request $request, DistributionSession $session): RedirectResponse
+    public function exception(ExceptionDistributionSessionRequest $request, DistributionSession $session): RedirectResponse
     {
         $this->authorize('operate', $session);
-        $data = $request->validate([
-            'type' => ['required', Rule::in(array_keys(DistributionExceptionType::manualOptions()))],
-            'token_uid' => ['nullable', 'string', 'max:60'],
-            'details' => ['required', 'string', 'min:5', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $this->service->recordException($session, $data, $request->user());
 
         return redirect()->route('distribution.sessions.show', $session)->with('success', 'Exception recorded.');
     }
 
-    public function close(Request $request, DistributionSession $session): RedirectResponse
+    public function close(CloseDistributionSessionRequest $request, DistributionSession $session): RedirectResponse
     {
         $this->authorize('close', $session);
-        $data = $request->validate(['closing_notes' => ['nullable', 'string', 'max:2000']]);
+        $data = $request->validated();
         $this->service->closeSession($session, $request->user(), $data['closing_notes'] ?? null);
 
         return redirect()->route('distribution.sessions.show', $session)->with('success', "Session {$session->code} closed.");

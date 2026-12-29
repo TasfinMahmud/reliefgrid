@@ -7,8 +7,8 @@ use App\Models\Household;
 use App\Models\ShelterRepairEvent;
 use App\Models\ShelterRepairRequest;
 use App\Models\User;
+use App\Support\EvidencePhotos;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Feature 12 demo data: four repair requests, one in each main workflow state.
@@ -75,7 +75,7 @@ class Feature12ShelterRepairSeeder extends Seeder
 
         // 1x1 placeholder image so the gallery has something to show.
         $path = 'repair-photos/'.$r4->code.'/demo.png';
-        Storage::disk('public')->put($path, base64_decode(
+        EvidencePhotos::disk()->put($path, base64_decode(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
         ));
         $r4->photos()->create([

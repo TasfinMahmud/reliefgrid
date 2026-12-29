@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CycleStatus;
+use App\Http\Requests\Assistance\ActivateAssistanceCycleRequest;
 use App\Http\Requests\Assistance\CycleRequest;
 use App\Models\AssistanceCycle;
 use App\Models\Block;
@@ -106,10 +107,10 @@ class AssistanceCycleController extends Controller
     }
 
     /** Coordinator approval: locks the rules and materialises entitlements. */
-    public function activate(Request $request, AssistanceCycle $cycle): RedirectResponse
+    public function activate(ActivateAssistanceCycleRequest $request, AssistanceCycle $cycle): RedirectResponse
     {
         $this->authorize('activate', $cycle);
-        $request->validate(['confirm' => ['accepted']], ['confirm.accepted' => 'Please confirm that you have reviewed the preview.']);
+        $request->validated();
 
         $this->planner->activate($cycle, $request->user());
 

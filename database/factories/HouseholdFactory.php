@@ -13,7 +13,6 @@ class HouseholdFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => fn () => Household::nextCode(),
             'block_id' => Block::factory(),
             'head_name' => fake()->name(),
             'head_sex' => fake()->randomElement(['female', 'male']),

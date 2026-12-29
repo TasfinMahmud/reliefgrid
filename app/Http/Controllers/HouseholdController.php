@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\HouseholdStatus;
+use App\Http\Requests\Household\DeactivateHouseholdRequest;
 use App\Http\Requests\Household\StoreHouseholdRequest;
 use App\Http\Requests\Household\UpdateHouseholdRequest;
 use App\Models\Block;
@@ -88,10 +89,10 @@ class HouseholdController extends Controller
         return redirect()->route('households.show', $household)->with('success', "Household {$household->code} updated.");
     }
 
-    public function deactivate(Request $request, Household $household): RedirectResponse
+    public function deactivate(DeactivateHouseholdRequest $request, Household $household): RedirectResponse
     {
         $this->authorize('deactivate', $household);
-        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+        $data = $request->validated();
 
         $this->service->deactivate($household, $data['reason'], $request->user());
 

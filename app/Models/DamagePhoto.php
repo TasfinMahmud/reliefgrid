@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Feature 13 – a photograph of the damage, with its location when the picture carries one.
@@ -33,9 +32,10 @@ class DamagePhoto extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
+    /** The picture is private: this address only works for a signed-in user who may view the assessment. */
     public function url(): string
     {
-        return Storage::disk('public')->url($this->path);
+        return route('damage.photos.show', [$this->damage_assessment_id, $this->id]);
     }
 
     public function hasLocation(): bool

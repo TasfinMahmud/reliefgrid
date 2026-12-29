@@ -51,3 +51,5 @@ review, export the log and decide on flags (never on a flag about themselves).
 idempotence and kept decisions; night-time rule; sensitive-volume rule with repeated records; export
 permission, logging and flag; decisions, permissions, own trail and run-now; command with pruning;
 dashboard widget per role; seeder idempotence and one flag per rule.
+
+**Final review.** The log is an audit record: a user with a trail cannot be deleted (foreign key `restrict`), and "Close account" on the profile page switches the account off instead of removing it. A failure to write a log row is reported to the application log instead of being swallowed. The CSV export neutralises spreadsheet formulas (a user name starting with `=` is exported as text). The log filters are validated (`AccessLogFiltersRequest`).

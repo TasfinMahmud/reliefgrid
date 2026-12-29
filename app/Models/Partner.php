@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Partner extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'PRT-%03d';
+
     public const TYPES = [
         'ngo' => 'NGO',
         'un' => 'UN agency',
@@ -45,10 +50,5 @@ class Partner extends Model
     public function typeLabel(): string
     {
         return self::TYPES[$this->type] ?? ucfirst($this->type);
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('PRT-%03d', (int) static::max('id') + 1);
     }
 }

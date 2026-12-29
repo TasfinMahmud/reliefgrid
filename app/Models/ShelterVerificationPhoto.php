@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Feature 12 – a geo-tagged verification photograph proving the repair on site.
@@ -41,9 +40,10 @@ class ShelterVerificationPhoto extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
+    /** The picture is private: this address only works for a signed-in user who may view the repair request. */
     public function url(): string
     {
-        return Storage::disk('public')->url($this->path);
+        return route('repairs.photos.show', [$this->shelter_repair_request_id, $this->id]);
     }
 
     public function mapUrl(): string

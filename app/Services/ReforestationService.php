@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Feature 18 – Reforestation tracking.
@@ -27,7 +28,6 @@ class ReforestationService
     {
         return DB::transaction(function () use ($data, $user) {
             return ReforestationPlot::create([
-                'code' => ReforestationPlot::nextCode(),
                 'block_id' => $data['block_id'],
                 'name' => trim($data['name']),
                 'purpose' => $data['purpose'],
@@ -56,7 +56,7 @@ class ReforestationService
     public function recordPlanting(ReforestationPlot $plot, array $data, User $user): PlantingRecord
     {
         if ($plot->status === PlotStatus::Closed) {
-            throw new \RuntimeException('This plot is closed; reopen it before recording more plantings.');
+            throw ValidationException::withMessages(['seedlings' => 'This plot is closed; reopen it before recording more plantings.']);
         }
 
         return DB::transaction(function () use ($plot, $data, $user) {
@@ -85,8 +85,15 @@ class ReforestationService
      */
     public function recordSurvey(ReforestationPlot $plot, array $data, User $user): SurvivalSurvey
     {
-        if ($plot->plantings()->doesntExist()) {
-            throw new \RuntimeException('Record a planting before a survival survey.');
+        $first = $plot->firstPlantedOn();
+        if (! $first) {
+            throw ValidationException::withMessages(['sampled' => 'Record a planting before a survival survey.']);
+        }
+        if ($plot->status === PlotStatus::Closed) {
+            throw ValidationException::withMessages(['surveyed_on' => 'This plot is closed; reopen it before recording a survey.']);
+        }
+        if (! empty($data['surveyed_on']) && Carbon::parse($data['surveyed_on'])->startOfDay()->lt($first->startOfDay())) {
+            throw ValidationException::withMessages(['surveyed_on' => 'A survey cannot be dated before the first planting on '.$first->format('d M Y').'.']);
         }
         $sampled = max(1, (int) $data['sampled']);
         $alive = min($sampled, max(0, (int) $data['alive']));
@@ -110,8 +117,8 @@ class ReforestationService
             ]);
 
             if ($plot->status === PlotStatus::Planted && $pct >= (float) config('reforestation.good_survival_pct')) {
-                $first = $plot->plantings()->min('planted_on');
-                if ($first && Carbon::parse($first)->addDays((int) config('reforestation.establishment_days'))->lte($survey->surveyed_on)) {
+                $first = $plot->firstPlantedOn();
+                if ($first && $first->addDays((int) config('reforestation.establishment_days'))->lte($survey->surveyed_on)) {
                     $plot->update(['status' => PlotStatus::Established]);
                 }
             } elseif ($plot->status === PlotStatus::Established && $pct < (float) config('reforestation.survival_threshold_pct')) {
@@ -145,7 +152,7 @@ class ReforestationService
     /** Plots that need a visit: survival below the threshold, or a planted plot not surveyed for too long. */
     public function needsAttention(): Collection
     {
-        return ReforestationPlot::open()->with('block')->orderBy('block_id')->orderBy('code')->get()
+        return ReforestationPlot::open()->with('block')->withFigures()->orderBy('block_id')->orderBy('code')->get()
             ->filter(fn (ReforestationPlot $p) => $p->needsReplanting() || $p->surveyOverdue())
             ->values();
     }
@@ -154,7 +161,7 @@ class ReforestationService
     public function byBlock(): Collection
     {
         $profiles = $this->vegetationCover();
-        $plots = ReforestationPlot::with('block')->get()->groupBy('block_id');
+        $plots = ReforestationPlot::with('block')->withFigures()->get()->groupBy('block_id');
 
         return Block::orderBy('code')->get()->map(function (Block $block) use ($plots, $profiles) {
             $rows = $plots->get($block->id, collect());
@@ -181,7 +188,7 @@ class ReforestationService
     /** @return array<string,int|float|null> */
     public function totals(): array
     {
-        $plots = ReforestationPlot::all();
+        $plots = ReforestationPlot::withFigures()->get();
         $planted = $plots->sum(fn ($p) => $p->seedlingsPlanted());
         $surveyed = $plots->filter(fn ($p) => $p->survivalPct() !== null);
         $weight = $surveyed->sum(fn ($p) => $p->seedlingsPlanted());

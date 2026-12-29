@@ -19,7 +19,9 @@
     --rg-auth: #0b1f3f;
     --rg-ink: #17233a;
     --rg-ink-soft: #3a4a63;
-    --rg-muted: #5c6b82;
+    --rg-muted: #4d5b72;          /* 4.5:1 or better on white and on every tinted table row */
+    --rg-danger-text: #b02a37;    /* status text colours that keep 4.5:1 on tinted rows as well */
+    --rg-success-text: #146c43;
     --rg-faint: #74839a;
     --rg-bg: #f3f6fa;
     --rg-border: #dfe6ef;
@@ -63,6 +65,41 @@ a {
 a:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
+}
+
+/* Accessibility (WCAG 2 AA)
+   – a link in the content is recognisable without relying on its colour: a soft underline that firms up on hover;
+   – red and green status text, code and outline buttons keep a contrast of 4.5:1 on tinted rows too. */
+.rg-main a:not(.btn):not(.nav-link):not(.page-link):not(.dropdown-item):not(.list-group-item):not(.stretched-link),
+.auth-card a:not(.btn) {
+    text-decoration: underline;
+    text-decoration-color: rgba(var(--rg-primary-rgb), 0.35);
+    text-underline-offset: 2px;
+}
+.rg-main a:not(.btn):not(.nav-link):not(.page-link):not(.dropdown-item):not(.list-group-item):not(.stretched-link):hover,
+.auth-card a:not(.btn):hover {
+    text-decoration-color: currentColor;
+}
+.text-danger {
+    color: var(--rg-danger-text) !important;
+}
+.text-success {
+    color: var(--rg-success-text) !important;
+}
+code {
+    color: #a1205f;
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--rg-danger-text);
+    --bs-btn-border-color: var(--rg-danger-text);
+}
+.btn-outline-success {
+    --bs-btn-color: var(--rg-success-text);
+    --bs-btn-border-color: var(--rg-success-text);
+}
+.table-responsive:focus-visible {
+    outline: 2px solid rgba(var(--rg-primary-rgb), 0.6);
+    outline-offset: 2px;
 }
 .btn:hover,
 .dropdown-item:hover,

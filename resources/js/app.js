@@ -40,3 +40,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+
+// Accessibility: a table that scrolls sideways must be reachable and scrollable with the keyboard.
+const markScrollableTables = () => {
+    document.querySelectorAll('.table-responsive').forEach((region) => {
+        if (region.scrollWidth > region.clientWidth + 1) {
+            region.setAttribute('tabindex', '0');
+            region.setAttribute('role', 'region');
+            if (!region.hasAttribute('aria-label')) {
+                region.setAttribute('aria-label', 'Table – scroll sideways to see all columns');
+            }
+        } else if (region.getAttribute('role') === 'region') {
+            region.removeAttribute('tabindex');
+            region.removeAttribute('role');
+        }
+    });
+};
+document.addEventListener('DOMContentLoaded', markScrollableTables);
+window.addEventListener('resize', markScrollableTables);

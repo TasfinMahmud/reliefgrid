@@ -63,7 +63,7 @@
                     <div class="card-header fw-semibold">Assign vehicle</div>
                     <form method="POST" action="{{ route('dispatches.vehicle', $dispatch) }}" class="card-body">
                         @csrf
-                        <select name="vehicle_id" class="form-select form-select-sm mb-2" required>
+                        <select aria-label="Vehicle" name="vehicle_id" class="form-select form-select-sm mb-2" required>
                             <option value="">Choose…</option>
                             @foreach($vehicles as $v)
                                 @php($busy = $v->currentDispatch())

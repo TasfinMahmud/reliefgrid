@@ -44,7 +44,6 @@ class ReferralService
 
         return DB::transaction(function () use ($data, $service, $urgency, $referredAt, $actor, $household) {
             $referral = Referral::create([
-                'code' => Referral::nextCode(),
                 'partner_service_id' => $service->id,
                 'household_id' => $household?->id,
                 'block_id' => $data['block_id'] ?? null,

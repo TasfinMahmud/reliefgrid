@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Vouchers\CancelVoucherRequest;
+use App\Http\Requests\Vouchers\RedeemVoucherRequest;
 use App\Models\Vendor;
 use App\Models\Voucher;
 use App\Services\VoucherService;
@@ -30,15 +32,10 @@ class VoucherController extends Controller
         ]);
     }
 
-    public function redeem(Request $request): RedirectResponse
+    public function redeem(RedeemVoucherRequest $request): RedirectResponse
     {
         $this->authorize('redeem', Voucher::class);
-        $data = $request->validate([
-            'vendor_id' => ['required', 'integer', 'exists:vendors,id'],
-            'code' => ['required', 'string', 'max:40'],
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:1000000'],
-            'token_uid' => ['nullable', 'string', 'max:60'],
-        ]);
+        $data = $request->validated();
         $vendor = Vendor::findOrFail($data['vendor_id']);
         $redemption = $this->service->redeem($data['code'], $vendor, (float) $data['amount'], $request->user(), $data['token_uid'] ?? null);
         $voucher = $redemption->voucher->fresh('programme');
@@ -64,10 +61,10 @@ class VoucherController extends Controller
         return view('vouchers.programmes.print', ['programme' => $voucher->programme, 'vouchers' => collect([$voucher])]);
     }
 
-    public function cancel(Request $request, Voucher $voucher): RedirectResponse
+    public function cancel(CancelVoucherRequest $request, Voucher $voucher): RedirectResponse
     {
         $this->authorize('cancel', $voucher);
-        $data = $request->validate(['cancel_reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $data = $request->validated();
         $this->service->cancelVoucher($voucher, $data['cancel_reason'], $request->user());
 
         return redirect()->route('cash.vouchers.show', $voucher)->with('success', 'Voucher cancelled.');

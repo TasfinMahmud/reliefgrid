@@ -56,7 +56,7 @@
         <form method="GET" class="row g-2 mb-3">
             <div class="col-md-4"><input name="q" class="form-control" value="{{ request('q') }}" placeholder="Household code or name"></div>
             <div class="col-md-3">
-                <select name="status" class="form-select">
+                <select aria-label="Status" name="status" class="form-select">
                     <option value="">Any status</option>
                     @foreach(\App\Enums\VoucherStatus::cases() as $s)
                         <option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>

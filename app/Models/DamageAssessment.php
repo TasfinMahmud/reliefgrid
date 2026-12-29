@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DamageGrade;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class DamageAssessment extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'DA-%05d';
+
     public const CAUSES = [
         'storm' => 'Storm / wind',
         'flood' => 'Flood',
@@ -95,10 +100,5 @@ class DamageAssessment extends Model
     public function recommendation(): array
     {
         return config('damage.recommendations')[$this->grade->value];
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('DA-%05d', (int) static::max('id') + 1);
     }
 }

@@ -13,11 +13,11 @@
     </x-slot>
 
     <form method="GET" class="row g-2 mb-3">
-        <div class="col-md-3"><select name="user" class="form-select"><option value="">Any user</option>@foreach($users as $u)<option value="{{ $u->id }}" @selected(request('user') == $u->id)>{{ $u->name }}</option>@endforeach</select></div>
-        <div class="col-md-2"><select name="type" class="form-select"><option value="">Any record type</option>@foreach($types as $t)<option value="{{ $t }}" @selected(request('type') === $t)>{{ $t }}</option>@endforeach</select></div>
+        <div class="col-md-3"><select aria-label="User" name="user" class="form-select"><option value="">Any user</option>@foreach($users as $u)<option value="{{ $u->id }}" @selected(request('user') == $u->id)>{{ $u->name }}</option>@endforeach</select></div>
+        <div class="col-md-2"><select aria-label="Type" name="type" class="form-select"><option value="">Any record type</option>@foreach($types as $t)<option value="{{ $t }}" @selected(request('type') === $t)>{{ $t }}</option>@endforeach</select></div>
         <div class="col-md-2"><input name="q" class="form-control" value="{{ request('q') }}" placeholder="Record code"></div>
-        <div class="col-md-2"><input type="date" name="from" class="form-control" value="{{ request('from') }}"></div>
-        <div class="col-md-2"><input type="date" name="to" class="form-control" value="{{ request('to') }}"></div>
+        <div class="col-md-2"><input type="date" name="from" aria-label="From date" class="form-control" value="{{ request('from') }}"></div>
+        <div class="col-md-2"><input type="date" name="to" aria-label="To date" class="form-control" value="{{ request('to') }}"></div>
         <div class="col-md-1 d-flex align-items-center"><div class="form-check"><input class="form-check-input" type="checkbox" name="sensitive" value="1" id="sensitive" @checked(request('sensitive'))><label class="form-check-label small" for="sensitive">Sensitive</label></div></div>
         <div class="col-12"><button class="btn btn-outline-secondary btn-sm">Filter</button> <a href="{{ route('access.log') }}" class="btn btn-link btn-sm">Clear</a></div>
     </form>

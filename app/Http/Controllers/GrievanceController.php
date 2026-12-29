@@ -5,6 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\GrievanceCategory;
 use App\Enums\GrievanceStatus;
 use App\Enums\GrievanceUrgency;
+use App\Http\Requests\Grievances\ActionGrievanceRequest;
+use App\Http\Requests\Grievances\AssignGrievanceRequest;
+use App\Http\Requests\Grievances\CloseGrievanceRequest;
+use App\Http\Requests\Grievances\ReopenGrievanceRequest;
+use App\Http\Requests\Grievances\RespondGrievanceRequest;
+use App\Http\Requests\Grievances\StoreGrievanceRequest;
 use App\Models\Block;
 use App\Models\Grievance;
 use App\Models\Household;
@@ -12,7 +18,6 @@ use App\Models\User;
 use App\Services\GrievanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -67,24 +72,10 @@ class GrievanceController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreGrievanceRequest $request): RedirectResponse
     {
         $this->authorize('create', Grievance::class);
-        $data = $request->validate([
-            'channel' => ['required', Rule::in(array_keys(Grievance::CHANNELS))],
-            'language' => ['required', Rule::in(array_keys(Grievance::LANGUAGES))],
-            'category' => ['required', Rule::enum(GrievanceCategory::class)],
-            'urgency' => ['required', Rule::enum(GrievanceUrgency::class)],
-            'subject' => ['required', 'string', 'min:5', 'max:150'],
-            'description' => ['required', 'string', 'min:10', 'max:5000'],
-            'household_code' => ['nullable', 'string', 'max:20'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'anonymous' => ['nullable', 'boolean'],
-            'complainant_name' => ['nullable', 'string', 'max:120'],
-            'complainant_contact' => ['nullable', 'string', 'max:60'],
-            'received_at' => ['nullable', 'date', 'before_or_equal:now'],
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
-        ]);
+        $data = $request->validated();
 
         if (! empty($data['household_code'])) {
             $household = Household::where('code', strtoupper(trim($data['household_code'])))->first();
@@ -114,56 +105,46 @@ class GrievanceController extends Controller
         ]);
     }
 
-    public function assign(Request $request, Grievance $grievance): RedirectResponse
+    public function assign(AssignGrievanceRequest $request, Grievance $grievance): RedirectResponse
     {
         $this->authorize('assign', $grievance);
-        $data = $request->validate([
-            'assigned_to' => ['required', 'integer', 'exists:users,id'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
         $this->service->assign($grievance, User::findOrFail($data['assigned_to']), $request->user(), $data['note'] ?? null);
 
         return redirect()->route('grievances.show', $grievance)->with('success', 'Case assigned.');
     }
 
-    public function action(Request $request, Grievance $grievance): RedirectResponse
+    public function action(ActionGrievanceRequest $request, Grievance $grievance): RedirectResponse
     {
         $this->authorize('act', $grievance);
-        $data = $request->validate([
-            'note' => ['required', 'string', 'min:5', 'max:2000'],
-            'kind' => ['required', Rule::in(['action', 'note'])],
-        ]);
+        $data = $request->validated();
         $this->service->recordAction($grievance, $data['note'], $request->user(), $data['kind'] === 'action');
 
         return redirect()->route('grievances.show', $grievance)->with('success', $data['kind'] === 'action' ? 'Action recorded.' : 'Note added.');
     }
 
-    public function respond(Request $request, Grievance $grievance): RedirectResponse
+    public function respond(RespondGrievanceRequest $request, Grievance $grievance): RedirectResponse
     {
         $this->authorize('respond', $grievance);
-        $data = $request->validate([
-            'response_text' => ['required', 'string', 'min:10', 'max:3000'],
-            'response_channel' => ['required', Rule::in(array_keys(Grievance::RESPONSE_CHANNELS))],
-            'response_delivered_at' => ['required', 'date', 'before_or_equal:now'],
-        ]);
+        $data = $request->validated();
         $this->service->recordResponse($grievance, $data, $request->user());
 
         return redirect()->route('grievances.show', $grievance)->with('success', 'Response recorded. The case can now be closed.');
     }
 
-    public function close(Request $request, Grievance $grievance): RedirectResponse
+    public function close(CloseGrievanceRequest $request, Grievance $grievance): RedirectResponse
     {
         $this->authorize('close', $grievance);
-        $data = $request->validate(['closure_note' => ['nullable', 'string', 'max:1000']]);
+        $data = $request->validated();
         $this->service->close($grievance, $request->user(), $data['closure_note'] ?? null);
 
         return redirect()->route('grievances.show', $grievance)->with('success', "Grievance {$grievance->code} closed.");
     }
 
-    public function reopen(Request $request, Grievance $grievance): RedirectResponse
+    public function reopen(ReopenGrievanceRequest $request, Grievance $grievance): RedirectResponse
     {
         $this->authorize('reopen', $grievance);
-        $data = $request->validate(['reason' => ['required', 'string', 'min:10', 'max:1000']]);
+        $data = $request->validated();
         $this->service->reopen($grievance, $data['reason'], $request->user());
 
         return redirect()->route('grievances.show', $grievance)->with('success', 'Case reopened with a new deadline.');

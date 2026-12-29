@@ -9,7 +9,7 @@ class VerificationPhotoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('addPhoto', $this->route('repair'));
     }
 
     public function rules(): array

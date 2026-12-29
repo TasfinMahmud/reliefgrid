@@ -8,7 +8,7 @@ Laravel implements MVC as follows in ReliefGrid:
 * **View** — Blade templates in `resources/views`. They display data passed by controllers and collect input.
   The only logic they contain is presentation logic (`@can` to hide actions, formatting).
 * **Controller** — classes in `app/Http/Controllers`. Each action: authorises (Policy), validates
-  (Form Request or inline rules), delegates to a service/model, and returns a view or redirect with a flash
+  (a Form Request class in `Http/Requests/<Feature>`, which checks the policy before its rules), delegates to a service/model, and returns a view or redirect with a flash
   message. Middleware (`auth`, `active`, `role:`) runs before controllers. Routes are declared per feature in
   `routes/features/*.php` and loaded by `routes/web.php`.
 
@@ -23,6 +23,7 @@ Laravel implements MVC as follows in ReliefGrid:
 | Items | `Item` | `items/*` | `ItemController`, `ItemPolicy` |
 | Dashboard | `Dashboard\Widget`, `Dashboard\WidgetRegistry` (+ one `Dashboard\Widgets\*Widget` per feature) | `dashboard`, `dashboard/widgets/*` | `DashboardController` |
 | Layout & components | — | `layouts/app` (shell), `layouts/navigation` (sidebar sections), `layouts/topbar`, `layouts/nav/*` (one sidebar entry per feature), `components/{flash,badge,input-error,confirm-form,modal-form}`, `components/side/{menu,link,divider}` | `View\Components\AppLayout`, `GuestLayout`, `Icon` (inline SVG icons) |
+| Cross-feature support | `Models\Concerns\HasRecordCode` (record codes from the row id), `Support\Csv` (safe CSV downloads), `Support\EvidencePhotos` (private photo storage) | — | `Middleware\NormaliseQueryString` (malformed list filters are dropped), rate limiters `donor-report` and `account` in `AppServiceProvider` |
 | ML service link (Features 4, 6, 10, 13) | `config/ml.php`, `Support\MlService` (address of the service, paused for a minute after a failed connection); each feature's service class calls the optional `ml-service/` (FastAPI, trained models) and falls back to its PHP rules; `ml-service/rules.json` is exported from `config/*.php` | the feature pages name the method that produced a result ("scored by the ML service", "Forecast model" driver, "ML service", "checklist + photo model") | `Console\Commands\ExportMlRules` (`ml:export-rules`, `--check`) |
 
 ## Feature 1 — Household registration and token issuance

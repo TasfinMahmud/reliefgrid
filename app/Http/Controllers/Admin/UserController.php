@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Setup\StoreUserRequest;
+use App\Http\Requests\Setup\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
@@ -40,17 +40,11 @@ class UserController extends Controller
         return view('admin.users.create', ['roles' => Role::cases()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
         $this->authorize('create', User::class);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:32'],
-            'role' => ['required', Rule::enum(Role::class)],
-            'password' => ['required', 'confirmed', Password::defaults()],
-        ]);
+        $data = $request->validated();
 
         $data['password'] = Hash::make($data['password']);
         $data['is_active'] = true;
@@ -66,17 +60,11 @@ class UserController extends Controller
         return view('admin.users.edit', ['user' => $user, 'roles' => Role::cases()]);
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $this->authorize('update', $user);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:32'],
-            'role' => ['required', Rule::enum(Role::class)],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
-        ]);
+        $data = $request->validated();
 
         if ($user->id === $request->user()->id && $data['role'] !== Role::Admin->value) {
             return back()->withErrors(['role' => 'You cannot remove your own administrator role.'])->withInput();

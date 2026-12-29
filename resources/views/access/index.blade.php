@@ -20,9 +20,9 @@
     <div class="row g-3 mb-3">
         <div class="col-lg-8">
             <div class="card shadow-sm h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
                     <span class="fw-semibold">Flags</span>
-                    <div class="btn-group btn-group-sm">
+                    <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Filter the flags by status">
                         @foreach(['open' => 'Open', 'justified' => 'Justified', 'escalated' => 'Escalated', 'dismissed' => 'Dismissed', 'all' => 'All'] as $k => $label)
                             <a href="{{ route('access.index', ['status' => $k]) }}" class="btn {{ $status === $k ? 'btn-secondary' : 'btn-outline-secondary' }}">{{ $label }}</a>
                         @endforeach

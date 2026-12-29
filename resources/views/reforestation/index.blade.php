@@ -69,9 +69,9 @@
     @endif
 
     <form method="GET" class="row g-2 mb-3">
-        <div class="col-md-3"><select name="block" class="form-select"><option value="">Any block</option>@foreach($blocks as $b)<option value="{{ $b->id }}" @selected(request('block') == $b->id)>{{ $b->display_name }}</option>@endforeach</select></div>
-        <div class="col-md-3"><select name="status" class="form-select"><option value="">Any status</option>@foreach($statuses as $s)<option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>@endforeach</select></div>
-        <div class="col-md-3"><select name="purpose" class="form-select"><option value="">Any purpose</option>@foreach($purposes as $k => $label)<option value="{{ $k }}" @selected(request('purpose') === $k)>{{ $label }}</option>@endforeach</select></div>
+        <div class="col-md-3"><select aria-label="Block" name="block" class="form-select"><option value="">Any block</option>@foreach($blocks as $b)<option value="{{ $b->id }}" @selected(request('block') == $b->id)>{{ $b->display_name }}</option>@endforeach</select></div>
+        <div class="col-md-3"><select aria-label="Status" name="status" class="form-select"><option value="">Any status</option>@foreach($statuses as $s)<option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>@endforeach</select></div>
+        <div class="col-md-3"><select aria-label="Purpose" name="purpose" class="form-select"><option value="">Any purpose</option>@foreach($purposes as $k => $label)<option value="{{ $k }}" @selected(request('purpose') === $k)>{{ $label }}</option>@endforeach</select></div>
         <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filter</button></div>
     </form>
 

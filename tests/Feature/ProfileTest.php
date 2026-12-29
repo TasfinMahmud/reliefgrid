@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\DataAccessLog;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -61,9 +64,12 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_closing_an_account_switches_it_off_and_keeps_the_person_and_their_trail(): void
     {
         $user = User::factory()->create();
+        $trail = Schema::hasTable('data_access_logs')
+            ? DataAccessLog::create(['user_id' => $user->id, 'route' => 'households.show', 'action' => 'Viewed household', 'subject_type' => 'Household', 'subject_id' => 1, 'subject_label' => 'HH-000001', 'accessed_at' => now()])
+            : null;
 
         $response = $this
             ->actingAs($user)
@@ -76,10 +82,16 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertFalse($user->fresh()->is_active, 'the account is closed, not removed');
+        if ($trail) {
+            $this->assertNotNull($trail->fresh(), 'the access trail is kept');
+            $this->assertThrows(fn () => $user->delete(), QueryException::class);   // and the database refuses to lose it
+        }
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->assertGuest();
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_correct_password_must_be_provided_to_close_the_account(): void
     {
         $user = User::factory()->create();
 
@@ -94,6 +106,6 @@ class ProfileTest extends TestCase
             ->assertSessionHasErrorsIn('userDeletion', 'password')
             ->assertRedirect('/profile');
 
-        $this->assertNotNull($user->fresh());
+        $this->assertTrue($user->fresh()->is_active);
     }
 }

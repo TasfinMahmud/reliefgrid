@@ -9,7 +9,7 @@
             @can('generate', \App\Models\DemandForecastRun::class)
                 <form method="POST" action="{{ route('forecasts.generate') }}" class="d-flex gap-2">
                     @csrf
-                    <select name="horizon_days" class="form-select form-select-sm" style="width: auto">
+                    <select aria-label="Forecast horizon" name="horizon_days" class="form-select form-select-sm" style="width: auto">
                         @foreach($horizons as $h)
                             <option value="{{ $h }}" @selected($h === ($run?->horizon_days ?? $defaultHorizon))>Next {{ $h }} days</option>
                         @endforeach
@@ -36,7 +36,7 @@
         <form method="GET" class="row g-2 mb-3">
             <input type="hidden" name="run" value="{{ $run->id }}">
             <div class="col-md-3">
-                <select name="point" class="form-select">
+                <select aria-label="Distribution point" name="point" class="form-select">
                     <option value="">All distribution points</option>
                     @foreach($points as $p)
                         <option value="{{ $p->id }}" @selected(request('point') == $p->id)>{{ $p->display_name }}</option>
@@ -48,7 +48,7 @@
             </div>
             <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filter</button></div>
             <div class="col-md-4 text-md-end align-self-center">
-                <select class="form-select form-select-sm d-inline-block" style="width: auto" onchange="location.href='{{ route('forecasts.index') }}?run='+this.value">
+                <select aria-label="Forecast run" class="form-select form-select-sm d-inline-block" style="width: auto" onchange="location.href='{{ route('forecasts.index') }}?run='+this.value">
                     @foreach($runs as $r)
                         <option value="{{ $r->id }}" @selected($r->id === $run->id)>{{ $r->code }} · {{ $r->generated_at->format('d M H:i') }} · {{ $r->horizon_days }} d</option>
                     @endforeach

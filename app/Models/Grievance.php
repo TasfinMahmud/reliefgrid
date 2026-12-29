@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\GrievanceCategory;
 use App\Enums\GrievanceStatus;
 use App\Enums\GrievanceUrgency;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Grievance extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'GRV-%05d';
+
     public const CHANNELS = [
         'help_desk' => 'Help desk',
         'hotline' => 'Hotline call',
@@ -141,10 +146,5 @@ class Grievance extends Model
         }
 
         return $this->complainant_name ?: ($this->household?->head_name ?? '—');
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('GRV-%05d', ((int) static::max('id')) + 1);
     }
 }

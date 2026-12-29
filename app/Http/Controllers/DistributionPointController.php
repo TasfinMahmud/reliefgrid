@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Distribution\DistributionPointRequest;
 use App\Models\Block;
 use App\Models\DistributionPoint;
 use App\Models\Warehouse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -31,7 +30,7 @@ class DistributionPointController extends Controller
         return view('distribution.points.form', ['point' => new DistributionPoint(['is_active' => true])] + $this->options());
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(DistributionPointRequest $request): RedirectResponse
     {
         $this->authorize('create', DistributionPoint::class);
         $point = DistributionPoint::create($this->validated($request));
@@ -46,7 +45,7 @@ class DistributionPointController extends Controller
         return view('distribution.points.form', ['point' => $point] + $this->options());
     }
 
-    public function update(Request $request, DistributionPoint $point): RedirectResponse
+    public function update(DistributionPointRequest $request, DistributionPoint $point): RedirectResponse
     {
         $this->authorize('update', $point);
         $point->update($this->validated($request, $point));
@@ -54,15 +53,9 @@ class DistributionPointController extends Controller
         return redirect()->route('distribution.points.index')->with('success', "Distribution point {$point->code} updated.");
     }
 
-    private function validated(Request $request, ?DistributionPoint $point = null): array
+    private function validated(DistributionPointRequest $request, ?DistributionPoint $point = null): array
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('distribution_points', 'code')->ignore($point?->id)],
-            'name' => ['required', 'string', 'max:120'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $data['code'] = strtoupper($data['code']);
         $data['is_active'] = $request->boolean('is_active');
 

@@ -33,18 +33,21 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
-    /** Delete the user's account. */
+    /**
+     * Close the user's account. The account is switched off, not removed: the records the person
+     * created and their data-access trail (Feature 19) have to stay attributable to them.
+     */
     public function destroy(Request $request): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+            'password' => ['bail', 'required', 'string', 'current_password'],
         ]);
 
         $user = $request->user();
 
         Auth::logout();
 
-        $user->delete();
+        $user->forceFill(['is_active' => false, 'remember_token' => null])->save();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

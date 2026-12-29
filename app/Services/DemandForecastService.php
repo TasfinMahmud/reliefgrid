@@ -239,7 +239,7 @@ class DemandForecastService
         // 3. Store the run.
         return DB::transaction(function () use ($rows, $smoothed, $horizonDays, $horizonWeeks, $actor, $now, $notes, $points) {
             $run = DemandForecastRun::create([
-                'code' => DemandForecastRun::nextCode(), 'horizon_days' => $horizonDays, 'method' => $smoothed['method'],
+                'horizon_days' => $horizonDays, 'method' => $smoothed['method'],
                 'generated_by' => $actor?->id, 'generated_at' => $now, 'summary' => [], 'notes' => $notes,
             ]);
             $shortfalls = 0;

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\HazardType;
 use App\Enums\IncidentStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Incident extends Model
 {
-    use HasFactory;
+    use HasFactory, HasRecordCode;
+
+    public const CODE_FORMAT = 'INC-%05d';
 
     protected $fillable = [
         'code', 'block_id', 'hazard_type', 'title', 'description', 'occurred_at', 'status',
@@ -91,10 +94,5 @@ class Incident extends Model
     public function isClosed(): bool
     {
         return $this->status === IncidentStatus::Closed;
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('INC-%05d', ((int) static::max('id')) + 1);
     }
 }

@@ -11,7 +11,7 @@
             <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search code, head of household, phone, shelter">
         </div>
         <div class="col-md-3">
-            <select name="block_id" class="form-select">
+            <select aria-label="Block" name="block_id" class="form-select">
                 <option value="">All blocks</option>
                 @foreach($blocks as $block)
                     <option value="{{ $block->id }}" @selected(request('block_id') == $block->id)>{{ $block->display_name }}</option>
@@ -19,7 +19,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="">Any status</option>
                 @foreach($statuses as $status)
                     <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>

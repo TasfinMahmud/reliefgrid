@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class ReportingService
 {
-    /** @var array<string,bool> */
-    private array $tables = [];
+    /** @var array<string,bool>|null the tables that exist, read once per report */
+    private ?array $tables = null;
 
     // ------------------------------------------------------------------
     // Periods
@@ -59,85 +59,124 @@ class ReportingService
      */
     public function indicators(Carbon $from, Carbon $to, ?int $blockId = null): Collection
     {
-        $sections = collect();
-        foreach ([
-            'households' => [$this, 'householdIndicators'],
-            'assistance' => [$this, 'assistanceIndicators'],
-            'vouchers' => [$this, 'voucherIndicators'],
-            'supply' => [$this, 'supplyIndicators'],
-            'shelter' => [$this, 'shelterIndicators'],
-            'preparedness' => [$this, 'preparednessIndicators'],
-            'accountability' => [$this, 'accountabilityIndicators'],
-            'referrals' => [$this, 'referralIndicators'],
-            'fuel' => [$this, 'fuelIndicators'],
-            'reforestation' => [$this, 'reforestationIndicators'],
-            'privacy' => [$this, 'privacyIndicators'],
-        ] as $key => $builder) {
-            $section = $builder($from, $to, $blockId);
-            if ($section && count($section['indicators'])) {
-                $sections->push(['key' => $key] + $section);
+        return collect(self::SECTIONS)->map(fn (string $key) => $this->section($key, $from, $to, $blockId))->filter()->values();
+    }
+
+    /**
+     * The six figures shown first. Pass the sections when the whole report has been computed anyway;
+     * otherwise only the sections that hold these figures are computed (the dashboard).
+     */
+    public function headline(Carbon $from, Carbon $to, ?int $blockId = null, ?Collection $sections = null): Collection
+    {
+        $wanted = ['households.active', 'households.people', 'assistance.handovers', 'assistance.reached', 'vouchers.redeemed_value', 'shelter.completed', 'accountability.received', 'fuel.active', 'reforestation.planted'];
+        $computed = $sections?->keyBy('key');
+        $found = collect();
+        foreach (collect($wanted)->map(fn (string $k) => strtok($k, '.'))->unique() as $key) {
+            $section = $computed ? $computed->get($key) : $this->section($key, $from, $to, $blockId);
+            foreach ($section['indicators'] ?? [] as $indicator) {
+                if (in_array($indicator['key'], $wanted, true)) {
+                    $found->put($indicator['key'], $indicator + ['section' => $section['title']]);
+                }
+            }
+            if ($found->count() >= 6) {
+                break;
             }
         }
 
-        return $sections;
+        return collect($wanted)->map(fn ($k) => $found->get($k))->filter()->take(6)->values();
     }
 
-    /** The handful of indicators shown first (dashboard card, donor page header). */
-    public function headline(Carbon $from, Carbon $to, ?int $blockId = null): Collection
-    {
-        $wanted = ['households.active', 'households.people', 'assistance.handovers', 'assistance.reached', 'vouchers.redeemed_value', 'shelter.completed', 'accountability.received', 'fuel.active', 'reforestation.planted'];
-        $all = $this->indicators($from, $to, $blockId)->flatMap(fn ($s) => collect($s['indicators'])->map(fn ($i) => $i + ['section' => $s['title']]))->keyBy('key');
+    private const SECTIONS = ['households', 'assistance', 'vouchers', 'supply', 'shelter', 'preparedness', 'accountability', 'referrals', 'fuel', 'reforestation', 'privacy'];
 
-        return collect($wanted)->map(fn ($k) => $all->get($k))->filter()->take(6)->values();
+    /** One section of the report, or null when its feature is not installed or has nothing to show. */
+    private function section(string $key, Carbon $from, Carbon $to, ?int $blockId): ?array
+    {
+        $builder = match ($key) {
+            'households' => $this->householdIndicators(...), 'assistance' => $this->assistanceIndicators(...), 'vouchers' => $this->voucherIndicators(...),
+            'supply' => $this->supplyIndicators(...), 'shelter' => $this->shelterIndicators(...), 'preparedness' => $this->preparednessIndicators(...),
+            'accountability' => $this->accountabilityIndicators(...), 'referrals' => $this->referralIndicators(...), 'fuel' => $this->fuelIndicators(...),
+            'reforestation' => $this->reforestationIndicators(...), 'privacy' => $this->privacyIndicators(...),
+        };
+        $section = $builder($from, $to, $blockId);
+
+        return $section && count($section['indicators']) ? ['key' => $key] + $section : null;
     }
 
     /** Key figures per block for the period. */
     public function byBlock(Carbon $from, Carbon $to): Collection
     {
-        $blocks = Block::orderBy('code')->get();
         $columns = $this->blockColumns();
+        $values = [];
+        foreach ($columns as $key => $column) {
+            $values[$key] = $column['per_block']($from, $to);          // one grouped query per column, whatever the number of blocks
+        }
 
-        return $blocks->map(function (Block $block) use ($from, $to, $columns) {
+        return Block::orderBy('code')->get()->map(function (Block $block) use ($columns, $values) {
             $row = ['block' => $block, 'values' => []];
             foreach ($columns as $key => $column) {
-                $row['values'][$key] = $column['value']($from, $to, $block->id);
+                $value = $values[$key][$block->id] ?? null;
+                $row['values'][$key] = match ($column['format'] ?? 'int') {
+                    'text' => ucfirst((string) ($value ?? '—')),
+                    'money' => (float) $value,
+                    default => (int) $value,
+                };
             }
 
             return $row;
         });
     }
 
-    /** @return array<string, array{label:string, value:callable, format?:string}> */
+    /**
+     * The columns of the block table. `per_block` returns the value of every block that has one, keyed by block id.
+     *
+     * @return array<string, array{label:string, per_block:callable, format?:string}>
+     */
     public function blockColumns(): array
     {
         $columns = [];
         if ($this->has('households')) {
-            $columns['households'] = ['label' => 'Active households', 'value' => fn ($f, $t, $b) => $this->households($b)->where('status', 'active')->count()];
-            $columns['people'] = ['label' => 'People', 'value' => fn ($f, $t, $b) => (int) $this->households($b)->where('status', 'active')->sum('household_size')];
+            $columns['households'] = ['label' => 'Active households', 'per_block' => fn ($f, $t) => $this->perBlock(DB::table('households')->where('status', 'active'), 'households.block_id', 'count(*)')];
+            $columns['people'] = ['label' => 'People', 'per_block' => fn ($f, $t) => $this->perBlock(DB::table('households')->where('status', 'active'), 'households.block_id', 'sum(household_size)')];
         }
         if ($this->has('distribution_issuances')) {
-            $columns['handovers'] = ['label' => 'Handovers', 'value' => fn ($f, $t, $b) => $this->between($this->issuances($b), 'distribution_issuances.issued_at', $f, $t)->count()];
+            $columns['handovers'] = ['label' => 'Handovers', 'per_block' => fn ($f, $t) => $this->perBlock(
+                $this->between(DB::table('distribution_issuances')->join('households', 'households.id', '=', 'distribution_issuances.household_id'), 'distribution_issuances.issued_at', $f, $t), 'households.block_id', 'count(*)')];
         }
         if ($this->has('vouchers')) {
-            $columns['voucher_value'] = ['label' => 'Vouchers redeemed (BDT)', 'format' => 'money', 'value' => fn ($f, $t, $b) => (float) $this->between($this->redemptions($b), 'voucher_redemptions.redeemed_at', $f, $t)->sum('voucher_redemptions.amount')];
+            $columns['voucher_value'] = ['label' => 'Vouchers redeemed (BDT)', 'format' => 'money', 'per_block' => fn ($f, $t) => $this->perBlock(
+                $this->between(DB::table('voucher_redemptions')->join('vouchers', 'vouchers.id', '=', 'voucher_redemptions.voucher_id')->join('households', 'households.id', '=', 'vouchers.household_id'), 'voucher_redemptions.redeemed_at', $f, $t),
+                'households.block_id', 'sum(voucher_redemptions.amount)')];
         }
         if ($this->has('shelter_repair_requests')) {
-            $columns['repairs'] = ['label' => 'Repairs completed', 'value' => fn ($f, $t, $b) => $this->between($this->table('shelter_repair_requests', 'block_id', $b), 'completed_at', $f, $t)->count()];
+            $columns['repairs'] = ['label' => 'Repairs completed', 'per_block' => fn ($f, $t) => $this->perBlock($this->between(DB::table('shelter_repair_requests'), 'completed_at', $f, $t), 'shelter_repair_requests.block_id', 'count(*)')];
         }
         if ($this->has('grievances')) {
-            $columns['grievances'] = ['label' => 'Grievances received', 'value' => fn ($f, $t, $b) => $this->between($this->table('grievances', 'block_id', $b), 'received_at', $f, $t)->count()];
+            $columns['grievances'] = ['label' => 'Grievances received', 'per_block' => fn ($f, $t) => $this->perBlock($this->between(DB::table('grievances'), 'received_at', $f, $t), 'grievances.block_id', 'count(*)')];
         }
         if ($this->has('fuel_enrolments')) {
-            $columns['lpg'] = ['label' => 'LPG households', 'value' => fn ($f, $t, $b) => $this->table('fuel_enrolments', 'block_id', $b)->where('status', 'active')->count()];
+            $columns['lpg'] = ['label' => 'LPG households', 'per_block' => fn ($f, $t) => $this->perBlock(DB::table('fuel_enrolments')->where('status', 'active'), 'fuel_enrolments.block_id', 'count(*)')];
         }
         if ($this->has('planting_records')) {
-            $columns['seedlings'] = ['label' => 'Seedlings planted', 'value' => fn ($f, $t, $b) => (int) $this->between($this->plantings($b), 'planting_records.planted_on', $f, $t)->sum('planting_records.seedlings')];
+            $columns['seedlings'] = ['label' => 'Seedlings planted', 'per_block' => fn ($f, $t) => $this->perBlock(
+                $this->between(DB::table('planting_records')->join('reforestation_plots', 'reforestation_plots.id', '=', 'planting_records.reforestation_plot_id'), 'planting_records.planted_on', $f, $t),
+                'reforestation_plots.block_id', 'sum(planting_records.seedlings)')];
         }
         if ($this->has('block_risk_scores')) {
-            $columns['risk'] = ['label' => 'Risk tier', 'format' => 'text', 'value' => fn ($f, $t, $b) => ucfirst((string) (DB::table('block_risk_scores')->where('block_id', $b)->orderByDesc('id')->value('tier') ?? '—'))];
+            $columns['risk'] = ['label' => 'Risk tier', 'format' => 'text', 'per_block' => fn ($f, $t) => DB::table('block_risk_scores')
+                ->whereIn('id', DB::table('block_risk_scores')->selectRaw('max(id)')->groupBy('block_id'))->pluck('tier', 'block_id')->all()];
         }
 
         return $columns;
+    }
+
+    /**
+     * One aggregate per block in a single query. The column and aggregate are fixed strings from this class, never input.
+     *
+     * @return array<int, int|float|string>
+     */
+    private function perBlock(Builder $query, string $blockColumn, string $aggregate): array
+    {
+        return $query->whereNotNull($blockColumn)->groupBy($blockColumn)->selectRaw("{$blockColumn} as block_id, {$aggregate} as value")->pluck('value', 'block_id')->all();
     }
 
     // ------------------------------------------------------------------
@@ -389,9 +428,9 @@ class ReportingService
         }
         if (class_exists(ReforestationService::class)) {
             $service = app(ReforestationService::class);
-            $survival = $b ? ($service->byBlock()->firstWhere('block.id', $b)['survival'] ?? null) : $service->totals()['survival'];
-            $i[] = $this->ind('reforestation.survival', 'Seedling survival', $survival, 'pct', '%', 'latest survey per plot, weighted by seedlings');
-            $i[] = $this->ind('reforestation.replant', 'Plots to replant', $b ? ($service->byBlock()->firstWhere('block.id', $b)['replant'] ?? 0) : $service->totals()['replant']);
+            $figures = $b ? ($service->byBlock()->firstWhere('block.id', $b) ?? ['survival' => null, 'replant' => 0]) : $service->totals();
+            $i[] = $this->ind('reforestation.survival', 'Seedling survival', $figures['survival'], 'pct', '%', 'latest survey per plot, weighted by seedlings');
+            $i[] = $this->ind('reforestation.replant', 'Plots to replant', $figures['replant']);
         }
 
         return ['title' => 'Reforestation', 'features' => 'Feature 18', 'indicators' => $i];
@@ -415,10 +454,11 @@ class ReportingService
     // ------------------------------------------------------------------
 
     /** Rows for the CSV export: the indicators, then the block table. */
-    public function csvRows(Carbon $from, Carbon $to, ?int $blockId = null): array
+    public function csvRows(Carbon $from, Carbon $to, ?int $blockId = null, bool $forDonors = false): array
     {
         $rows = [['Section', 'Indicator', 'Value', 'Unit', 'Note']];
-        foreach ($this->indicators($from, $to, $blockId) as $section) {
+        $sections = $this->indicators($from, $to, $blockId);
+        foreach ($forDonors ? $this->forDonors($sections) : $sections as $section) {
             foreach ($section['indicators'] as $ind) {
                 $rows[] = [$section['title'], $ind['label'], $ind['value'] ?? '', $ind['unit'] ?? '', $ind['note'] ?? ''];
             }
@@ -427,12 +467,76 @@ class ReportingService
             $columns = $this->blockColumns();
             $rows[] = [];
             $rows[] = array_merge(['Block', 'Name'], array_column($columns, 'label'));
-            foreach ($this->byBlock($from, $to) as $row) {
+            $byBlock = $this->byBlock($from, $to);
+            foreach ($forDonors ? $this->byBlockForDonors($byBlock) : $byBlock as $row) {
                 $rows[] = array_merge([$row['block']->code, $row['block']->name], array_values($row['values']));
             }
         }
 
         return $rows;
+    }
+
+    // ------------------------------------------------------------------
+    // The public (donor) view
+    // ------------------------------------------------------------------
+
+    /**
+     * Sections as an outsider may see them: internal sections are dropped and small counts in the
+     * sensitive ones are replaced by "fewer than N" (config/reporting.php, key donor).
+     *
+     * @param  Collection<int, array<string,mixed>>  $sections
+     */
+    public function forDonors(Collection $sections): Collection
+    {
+        $hidden = (array) config('reporting.donor.hidden_sections', []);
+        $sensitive = (array) config('reporting.donor.sensitive_sections', []);
+
+        return $sections->reject(fn (array $s) => in_array($s['key'], $hidden, true))->map(function (array $s) use ($sensitive) {
+            if (in_array($s['key'], $sensitive, true)) {
+                $s['indicators'] = array_map(self::maskSmall(...), $s['indicators']);
+            }
+
+            return $s;
+        })->values();
+    }
+
+    /** The headline figures for the public view. */
+    public function headlineForDonors(Collection $headline): Collection
+    {
+        $protected = array_merge((array) config('reporting.donor.sensitive_sections', []), (array) config('reporting.donor.hidden_sections', []));
+
+        return $headline->map(fn (array $i) => in_array(strtok($i['key'], '.'), $protected, true) ? self::maskSmall($i) : $i);
+    }
+
+    /** The block table for the public view. */
+    public function byBlockForDonors(Collection $rows): Collection
+    {
+        $columns = (array) config('reporting.donor.sensitive_block_columns', []);
+
+        return $rows->map(function (array $row) use ($columns) {
+            foreach ($columns as $key) {
+                if (array_key_exists($key, $row['values'])) {
+                    $row['values'][$key] = self::maskSmall(['value' => $row['values'][$key], 'format' => 'int'])['value'];
+                }
+            }
+
+            return $row;
+        });
+    }
+
+    /** A whole-number count from 1 up to the minimum becomes "fewer than N"; so does such a count at the start of the note. */
+    private static function maskSmall(array $indicator): array
+    {
+        $min = max(2, (int) config('reporting.donor.min_count', 5));
+        $small = fn ($n) => is_numeric($n) && $n > 0 && $n < $min;
+        if (isset($indicator['note']) && preg_match('/^(\d+)\b/', (string) $indicator['note'], $m) && $small($m[1])) {
+            $indicator['note'] = "fewer than {$min}".substr((string) $indicator['note'], strlen($m[1]));
+        }
+        if (($indicator['format'] ?? 'int') === 'int' && $small($indicator['value'] ?? null)) {
+            $indicator = ['value' => "fewer than {$min}", 'unit' => null] + $indicator;
+        }
+
+        return $indicator;
     }
 
     /** Human-readable value for an indicator. */
@@ -441,6 +545,9 @@ class ReportingService
         $v = $indicator['value'] ?? null;
         if ($v === null) {
             return '—';
+        }
+        if (is_string($v) && ! is_numeric($v)) {
+            return $v;                      // text, including a masked count
         }
 
         return match ($indicator['format'] ?? 'int') {
@@ -463,7 +570,9 @@ class ReportingService
 
     private function has(string $table): bool
     {
-        return $this->tables[$table] ??= Schema::hasTable($table);
+        $this->tables ??= array_fill_keys(array_column(Schema::getTables(), 'name'), true);   // one query for the whole report
+
+        return isset($this->tables[$table]);
     }
 
     private function table(string $table, string $blockColumn, ?int $b): Builder

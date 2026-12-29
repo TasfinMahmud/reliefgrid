@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\IntakeStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ComplaintIntake extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'CI-%05d';
+
     public const CHANNELS = [
         'sms' => 'SMS',
         'hotline' => 'Hotline call',
@@ -129,10 +134,5 @@ class ComplaintIntake extends Model
         $first = preg_split('/(?<=[.!?।])\s+/u', $text, 2)[0] ?? $text;
 
         return mb_strlen($first) > 90 ? mb_substr($first, 0, 87).'…' : $first;
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('CI-%05d', (int) static::max('id') + 1);
     }
 }

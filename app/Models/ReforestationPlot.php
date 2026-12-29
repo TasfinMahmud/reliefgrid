@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\PlotStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,6 +17,10 @@ use Illuminate\Support\Carbon;
  */
 class ReforestationPlot extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'RP-%03d';
+
     protected $fillable = [
         'code', 'block_id', 'name', 'purpose', 'area_ha', 'latitude', 'longitude', 'target_seedlings',
         'partner_id', 'managed_by', 'status', 'notes', 'created_by',
@@ -51,9 +57,26 @@ class ReforestationPlot extends Model
         return $this->hasMany(SurvivalSurvey::class)->orderByDesc('surveyed_on')->orderByDesc('id');
     }
 
+    /** The most recent survey (by date, then id) as a relation, so that lists can load it in one query. */
+    public function newestSurvey(): HasOne
+    {
+        return $this->hasOne(SurvivalSurvey::class)->ofMany(['surveyed_on' => 'max', 'id' => 'max']);
+    }
+
     public function scopeOpen(Builder $query): Builder
     {
         return $query->where('status', '!=', PlotStatus::Closed->value);
+    }
+
+    /**
+     * Load what the figures below need (seedlings planted, first planting, latest survey) together with
+     * the plots, so a list of plots costs three queries instead of several per plot.
+     */
+    public function scopeWithFigures(Builder $query): Builder
+    {
+        return $query->withSum('plantings as planted_total', 'seedlings')
+            ->withMin('plantings as first_planted_on', 'planted_on')
+            ->with('newestSurvey');
     }
 
     /** Feature 8 partner managing the plot, when that feature is installed. */
@@ -73,12 +96,29 @@ class ReforestationPlot extends Model
 
     public function seedlingsPlanted(): int
     {
-        return (int) $this->plantings()->sum('seedlings');
+        if (array_key_exists('planted_total', $this->attributes)) {
+            return (int) $this->attributes['planted_total'];           // loaded by withFigures()
+        }
+
+        return (int) ($this->relationLoaded('plantings') ? $this->plantings->sum('seedlings') : $this->plantings()->sum('seedlings'));
     }
 
     public function latestSurvey(): ?SurvivalSurvey
     {
-        return $this->surveys()->first();
+        if ($this->relationLoaded('newestSurvey')) {
+            return $this->newestSurvey;
+        }
+
+        return $this->relationLoaded('surveys') ? $this->surveys->first() : $this->surveys()->first();   // the relation is ordered newest first
+    }
+
+    public function firstPlantedOn(): ?Carbon
+    {
+        $date = array_key_exists('first_planted_on', $this->attributes)
+            ? $this->attributes['first_planted_on']
+            : ($this->relationLoaded('plantings') ? $this->plantings->min('planted_on') : $this->plantings()->min('planted_on'));
+
+        return $date ? Carbon::parse($date) : null;
     }
 
     /** Survival rate of the latest survey, if any. */
@@ -120,16 +160,11 @@ class ReforestationPlot extends Model
         if ($this->status !== PlotStatus::Planted) {
             return false;
         }
-        $last = $this->latestSurvey()?->surveyed_on ?? $this->plantings()->min('planted_on');
+        $last = $this->latestSurvey()?->surveyed_on ?? $this->firstPlantedOn();
         if (! $last) {
             return false;
         }
 
         return now()->startOfDay()->diffInDays(Carbon::parse($last)->startOfDay(), false) < -(int) config('reforestation.survey_interval_days');
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('RP-%03d', (int) static::max('id') + 1);
     }
 }

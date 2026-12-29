@@ -14,13 +14,16 @@ use App\Models\Block;
 use App\Models\Household;
 use App\Models\ShelterRepairMaterial;
 use App\Models\ShelterRepairRequest;
+use App\Models\ShelterVerificationPhoto;
 use App\Services\ShelterRepairService;
+use App\Support\EvidencePhotos;
 use DomainException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Feature 12 – thin controller: authorise (Policy), validate (Form Request), delegate to the service.
@@ -133,6 +136,15 @@ class ShelterRepairController extends Controller
         }
 
         return $this->back($repair, "Issued {$material->item_name}.");
+    }
+
+    /** A verification photo is evidence about a household: served here after the policy check, not from a public folder. */
+    public function photo(ShelterRepairRequest $repair, ShelterVerificationPhoto $photo): StreamedResponse
+    {
+        $this->authorize('view', $repair);
+        abort_unless($photo->shelter_repair_request_id === $repair->id, 404);
+
+        return EvidencePhotos::response($photo->path, $photo->original_name);
     }
 
     public function addPhoto(VerificationPhotoRequest $request, ShelterRepairRequest $repair): RedirectResponse

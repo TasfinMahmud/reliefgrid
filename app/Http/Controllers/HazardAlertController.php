@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\AlertSeverity;
 use App\Enums\HazardType;
+use App\Http\Requests\Preparedness\CancelHazardAlertRequest;
+use App\Http\Requests\Preparedness\StoreHazardAlertRequest;
 use App\Models\Block;
 use App\Models\HazardAlert;
 use App\Services\PreparednessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -46,19 +47,10 @@ class HazardAlertController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreHazardAlertRequest $request): RedirectResponse
     {
         $this->authorize('create', HazardAlert::class);
-        $data = $request->validate([
-            'hazard_type' => ['required', Rule::enum(HazardType::class)],
-            'severity' => ['required', Rule::enum(AlertSeverity::class)],
-            'title' => ['required', 'string', 'max:150'],
-            'message' => ['required', 'string', 'min:10', 'max:2000'],
-            'instructions' => ['nullable', 'string', 'max:2000'],
-            'expires_at' => ['nullable', 'date', 'after:now'],
-            'block_ids' => ['required', 'array', 'min:1'],
-            'block_ids.*' => ['integer', 'exists:blocks,id'],
-        ], ['block_ids.required' => 'Select at least one block for this alert.']);
+        $data = $request->validated();
 
         $alert = $this->service->issueAlert($data, $request->user());
 
@@ -73,10 +65,10 @@ class HazardAlertController extends Controller
         return view('alerts.show', ['alert' => $alert]);
     }
 
-    public function cancel(Request $request, HazardAlert $alert): RedirectResponse
+    public function cancel(CancelHazardAlertRequest $request, HazardAlert $alert): RedirectResponse
     {
         $this->authorize('cancel', $alert);
-        $data = $request->validate(['cancel_reason' => ['required', 'string', 'max:255']]);
+        $data = $request->validated();
         $this->service->cancelAlert($alert, $request->user(), $data['cancel_reason']);
 
         return redirect()->route('alerts.show', $alert)->with('success', 'Alert cancelled.');

@@ -14,6 +14,11 @@
                 @if($enrolment->status === \App\Enums\FuelEnrolmentStatus::Suspended)
                     <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#reactivateModal">Reactivate</button>
                 @endif
+                @if($enrolment->status === \App\Enums\FuelEnrolmentStatus::Exited)
+                    @can('create', \App\Models\FuelEnrolment::class)
+                        <a href="{{ route('fuel.create', ['household_id' => $enrolment->household_id]) }}" class="btn btn-rg btn-sm">Enrol again</a>
+                    @endcan
+                @endif
                 @if($enrolment->status !== \App\Enums\FuelEnrolmentStatus::Exited)
                     <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#exitModal">Exit programme</button>
                 @endif
@@ -80,7 +85,7 @@
                 <div class="col-md-6"><label class="form-label">Full cylinder serial</label><input name="cylinder_serial_out" class="form-control" maxlength="40"></div>
                 <div class="col-md-6"><label class="form-label">Empty cylinder taken back</label><input name="cylinder_serial_in" class="form-control" maxlength="40" value="{{ $enrolment->current_cylinder_serial }}"></div>
                 <div class="col-12"><label class="form-label">Issued from</label>
-                    <select name="warehouse_id" class="form-select"><option value="">Not from the stock ledger</option>@foreach($stock as $row)<option value="{{ $row['warehouse']->id }}" @disabled($row['balance'] < 1)>{{ $row['warehouse']->code }} ({{ (int) $row['balance'] }} in stock)</option>@endforeach</select></div>
+                    <select aria-label="Warehouse" name="warehouse_id" class="form-select"><option value="">Not from the stock ledger</option>@foreach($stock as $row)<option value="{{ $row['warehouse']->id }}" @disabled($row['balance'] < 1)>{{ $row['warehouse']->code }} ({{ (int) $row['balance'] }} in stock)</option>@endforeach</select></div>
                 @if($early)<div class="col-12"><label class="form-label required">Reason for the early refill</label><input name="reason" class="form-control" maxlength="500" required placeholder="e.g. cylinder leaked and was replaced"></div>@endif
                 <div class="col-12"><label class="form-label">Note</label><input name="note" class="form-control" maxlength="500"></div>
             </div>
@@ -94,7 +99,7 @@
                 <div class="col-md-6"><label class="form-label">Cylinder taken back</label><input name="cylinder_serial_in" class="form-control" maxlength="40" value="{{ $enrolment->current_cylinder_serial }}"></div>
                 <div class="col-md-6"><label class="form-label">New cylinder serial (exchange)</label><input name="cylinder_serial_out" class="form-control" maxlength="40"></div>
                 <div class="col-12"><label class="form-label">Issued from (exchange)</label>
-                    <select name="warehouse_id" class="form-select"><option value="">Not from the stock ledger</option>@foreach($stock as $row)<option value="{{ $row['warehouse']->id }}" @disabled($row['balance'] < 1)>{{ $row['warehouse']->code }} ({{ (int) $row['balance'] }} in stock)</option>@endforeach</select></div>
+                    <select aria-label="Warehouse" name="warehouse_id" class="form-select"><option value="">Not from the stock ledger</option>@foreach($stock as $row)<option value="{{ $row['warehouse']->id }}" @disabled($row['balance'] < 1)>{{ $row['warehouse']->code }} ({{ (int) $row['balance'] }} in stock)</option>@endforeach</select></div>
                 <div class="col-12"><label class="form-label">Note</label><input name="note" class="form-control" maxlength="500" placeholder="e.g. valve leaking"></div>
             </div>
         </x-modal-form>

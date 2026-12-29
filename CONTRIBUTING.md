@@ -30,6 +30,29 @@ Shared files you **may** touch, but only in your own region: a relation method o
 If you think a feature needs a change to a core file (`routes/web.php`, `DashboardController`,
 `DatabaseSeeder`, layouts), discuss it first so it is done once.
 
+## Rules every feature follows
+
+These came out of the final review of all twenty features; each is enforced by a test.
+
+* **Validation** – every action that takes input has a Form Request in `app/Http/Requests/<Feature>`.
+  Its `authorize()` runs the policy check, so a person who may not do something gets "forbidden", not a
+  list of validation errors. Rules that would fail on the wrong type start with `bail`.
+* **Never a server error for bad input** – `HostileInputTest` calls every route with malformed values;
+  a new route is covered automatically.
+* **List pages** – filters, search and page number are single short values; `NormaliseQueryString` drops
+  anything else. Load what a list needs with the list (`with`, `withSum`, a scope such as
+  `ReforestationPlot::withFigures()`), never one query per row.
+* **Record codes** – use `HasRecordCode` and a `CODE_FORMAT`; do not pass a code when creating.
+* **CSV** – return `Csv::download($rows, $filename)`; never `fputcsv` user text directly.
+* **Photos and other files about a person** – store and serve them through `Support\EvidencePhotos`
+  (private disk, controller route with a policy check); never the public disk.
+* **Dates** – a date that follows from another one is checked against it (a refill after the previous
+  refill, a survey after the planting, a response after the complaint).
+* **Templates** – every `<select>` and input has a label, an `id` with a `<label for>`, or an
+  `aria-label`; every image has alternative text; no `{!! !!}`. Colours for text come from the theme
+  variables, which are chosen to keep a contrast of 4.5:1.
+* **Public or unauthenticated routes** carry a rate limiter.
+
 ## Dependencies between features
 
 Features may *use* each other (Feature 12 issues repair materials through the Feature 5 stock ledger, Feature 9

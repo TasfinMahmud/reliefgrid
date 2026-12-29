@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ClaimStatus;
+use App\Http\Requests\Vouchers\ApproveVendorClaimRequest;
+use App\Http\Requests\Vouchers\RejectVendorClaimRequest;
+use App\Http\Requests\Vouchers\SettleVendorClaimRequest;
+use App\Http\Requests\Vouchers\StoreVendorClaimRequest;
 use App\Models\Vendor;
 use App\Models\VendorClaim;
 use App\Services\VoucherService;
@@ -41,16 +45,10 @@ class VendorClaimController extends Controller
         return view('vouchers.claims.create', ['vendors' => $vendors, 'vendorId' => $request->integer('vendor_id') ?: null]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreVendorClaimRequest $request): RedirectResponse
     {
         $this->authorize('create', VendorClaim::class);
-        $data = $request->validate([
-            'vendor_id' => ['required', 'integer', 'exists:vendors,id'],
-            'period_from' => ['nullable', 'date', 'before_or_equal:period_to'],
-            'period_to' => ['required', 'date', 'before_or_equal:today'],
-            'claimed_amount' => ['required', 'numeric', 'min:0.01', 'max:100000000'],
-            'invoice_reference' => ['nullable', 'string', 'max:60'],
-        ]);
+        $data = $request->validated();
         $claim = $this->service->submitClaim($data, $request->user());
 
         return redirect()->route('cash.claims.show', $claim)->with($claim->status === ClaimStatus::Reconciled ? 'success' : 'info',
@@ -67,28 +65,28 @@ class VendorClaimController extends Controller
         return view('vouchers.claims.show', ['claim' => $claim]);
     }
 
-    public function approve(Request $request, VendorClaim $claim): RedirectResponse
+    public function approve(ApproveVendorClaimRequest $request, VendorClaim $claim): RedirectResponse
     {
         $this->authorize('review', $claim);
-        $data = $request->validate(['review_note' => ['required', 'string', 'min:10', 'max:1000']]);
+        $data = $request->validated();
         $this->service->approveClaim($claim, $data['review_note'], $request->user());
 
         return redirect()->route('cash.claims.show', $claim)->with('success', 'Claim approved for the verified amount.');
     }
 
-    public function reject(Request $request, VendorClaim $claim): RedirectResponse
+    public function reject(RejectVendorClaimRequest $request, VendorClaim $claim): RedirectResponse
     {
         $this->authorize('review', $claim);
-        $data = $request->validate(['review_note' => ['required', 'string', 'min:10', 'max:1000']]);
+        $data = $request->validated();
         $this->service->rejectClaim($claim, $data['review_note'], $request->user());
 
         return redirect()->route('cash.claims.show', $claim)->with('success', 'Claim rejected. Its redemptions can be included in a corrected claim.');
     }
 
-    public function settle(Request $request, VendorClaim $claim): RedirectResponse
+    public function settle(SettleVendorClaimRequest $request, VendorClaim $claim): RedirectResponse
     {
         $this->authorize('settle', $claim);
-        $data = $request->validate(['payment_reference' => ['required', 'string', 'max:60']]);
+        $data = $request->validated();
         $this->service->settle($claim, $data['payment_reference'], $request->user());
 
         return redirect()->route('cash.claims.show', $claim)->with('success', "Claim {$claim->code} settled.");

@@ -15,5 +15,6 @@ Route::prefix('damage')->name('damage.')->group(function () {
     Route::get('{assessment}', [DamageAssessmentController::class, 'show'])->name('show');
     Route::put('{assessment}', [DamageAssessmentController::class, 'update'])->name('update');
     Route::post('{assessment}/photos', [DamageAssessmentController::class, 'addPhotos'])->name('photos');
+    Route::get('{assessment}/photos/{photo}', [DamageAssessmentController::class, 'photo'])->name('photos.show');
     Route::post('{assessment}/finalise', [DamageAssessmentController::class, 'finalise'])->name('finalise');
 });

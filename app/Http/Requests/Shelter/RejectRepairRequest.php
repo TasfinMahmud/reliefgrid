@@ -8,7 +8,7 @@ class RejectRepairRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('reject', $this->route('repair'));
     }
 
     public function rules(): array

@@ -153,9 +153,10 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
 | Feature 18 (Lamisa) | Done | `ReforestationTest` (9 tests), `config/reforestation.php` |
 | Feature 19 (Tasfin) | Done | `DataAccessReviewTest` (9 tests), `config/access.php`, `access:review --prune` on the scheduler |
 | Feature 20 (Lamisa) | Done | `ReportingTest` (9 tests), `config/reporting.php`, public donor links |
-| Tests, docs, menu | Done | `php artisan test`: 243 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
+| Tests, docs, menu | Done | `php artisan test`: 257 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
 | Trained models | Done | `ml-service/train.py`, `evaluate.py` and `MODEL_CARD.md` (scikit-learn, statsmodels): triage 78% on a held-back test set against 44% for the keyword rules, duplicates 96% recall against 74%, forecast error 11.3% against 16.6%; `python -m pytest`: 16 passed; one-click `START-ML-SERVICE.cmd`; `php artisan ml:export-rules` |
 | Interface | Done | left sidebar with grouped sections, ocean-blue theme driven by variables, Bootstrap pagination |
+| Review and hardening of all twenty features | Done | malformed input on every route answers without a server error (`HostileInputTest`), no per-row queries (`QualityGuardsTest`), axe-core WCAG A/AA scan of 123 pages clean, 106 Form Request classes, private photo storage, CSV formula protection, access trail kept when an account is closed, collision-free record codes, rate limits on public pages – see *Quality checks* in `README.md` |
 
 Not completed / limitations: no labelled data from a real settlement exists, so the ML models are trained
 and tested on complaints the team wrote, simulated registers, generated series and drawn photos – a working,

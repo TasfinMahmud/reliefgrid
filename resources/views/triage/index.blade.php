@@ -24,20 +24,20 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="open" @selected($status === 'open')>Open (to triage + reviewed)</option>
                 @foreach($statuses as $s)<option value="{{ $s->value }}" @selected($status === $s->value)>{{ $s->label() }}</option>@endforeach
                 <option value="all" @selected($status === 'all')>All</option>
             </select>
         </div>
         <div class="col-md-3">
-            <select name="category" class="form-select">
+            <select aria-label="Category" name="category" class="form-select">
                 <option value="">Any category</option>
                 @foreach($categories as $v => $l)<option value="{{ $v }}" @selected(request('category') === $v)>{{ $l }}</option>@endforeach
             </select>
         </div>
         <div class="col-md-2">
-            <select name="language" class="form-select">
+            <select aria-label="Language" name="language" class="form-select">
                 <option value="">Any language</option>
                 @foreach($languages as $v => $l)<option value="{{ $v }}" @selected(request('language') === $v)>{{ $l }}</option>@endforeach
             </select>

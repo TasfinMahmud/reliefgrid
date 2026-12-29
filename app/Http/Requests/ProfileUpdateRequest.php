@@ -16,6 +16,7 @@ class ProfileUpdateRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:32'],
             'email' => [
+                'bail',
                 'required',
                 'string',
                 'lowercase',

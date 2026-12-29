@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\HouseholdStatus;
 use App\Enums\TokenStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Household extends Model
 {
-    use HasFactory;
+    use HasFactory, HasRecordCode;
+
+    public const CODE_FORMAT = 'HH-%06d';
 
     public const CONSENT_VERSION = 'v1.0-2026';
 
@@ -104,13 +107,5 @@ class Household extends Model
     public function isActive(): bool
     {
         return $this->status === HouseholdStatus::Active;
-    }
-
-    /** Generate the next sequential household code, e.g. HH-000123. */
-    public static function nextCode(): string
-    {
-        $maxId = (int) static::max('id');
-
-        return sprintf('HH-%06d', $maxId + 1);
     }
 }

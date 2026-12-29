@@ -61,7 +61,7 @@
                             <a href="{{ route('sites.show', $site) }}" class="text-decoration-none fw-semibold">{{ $site->code }} · {{ $site->name }}</a>
                             <span class="small">{{ $site->current_occupancy }} / {{ $site->capacity }} <span class="badge {{ $site->statusBadgeClass() }}">{{ $site->statusLabel() }}</span></span>
                         </div>
-                        <div class="progress mt-1" style="height: 6px;" role="progressbar" aria-valuenow="{{ $site->occupancyRate() }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress mt-1" style="height: 6px;" role="progressbar" aria-label="Occupancy of {{ $site->name }}" aria-valuenow="{{ $site->occupancyRate() }}" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar {{ $site->occupancyRate() >= 80 ? 'bg-danger' : 'bg-success' }}" style="width: {{ min($site->occupancyRate(), 100) }}%"></div>
                         </div>
                     </li>

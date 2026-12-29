@@ -45,7 +45,6 @@ class DispatchService
 
         return DB::transaction(function () use ($data, $actor) {
             $dispatch = Dispatch::create([
-                'code' => Dispatch::nextCode(),
                 'warehouse_id' => $data['warehouse_id'],
                 'destination_block_id' => $data['destination_block_id'],
                 'destination_point' => $data['destination_point'],

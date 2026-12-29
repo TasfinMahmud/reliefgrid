@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Preparedness\EvacuationSiteRequest;
+use App\Http\Requests\Preparedness\OccupancyEvacuationSiteRequest;
 use App\Models\Block;
 use App\Models\EvacuationSite;
 use App\Services\PreparednessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -39,7 +40,7 @@ class EvacuationSiteController extends Controller
         return view('sites.form', ['site' => new EvacuationSite(['is_open' => true]), 'blocks' => Block::orderBy('code')->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(EvacuationSiteRequest $request): RedirectResponse
     {
         $this->authorize('create', EvacuationSite::class);
         $site = EvacuationSite::create($this->validated($request));
@@ -62,7 +63,7 @@ class EvacuationSiteController extends Controller
         return view('sites.form', ['site' => $site, 'blocks' => Block::orderBy('code')->get()]);
     }
 
-    public function update(Request $request, EvacuationSite $site): RedirectResponse
+    public function update(EvacuationSiteRequest $request, EvacuationSite $site): RedirectResponse
     {
         $this->authorize('update', $site);
         $data = $this->validated($request, $site);
@@ -74,13 +75,10 @@ class EvacuationSiteController extends Controller
         return redirect()->route('sites.show', $site)->with('success', "Evacuation site {$site->code} updated.");
     }
 
-    public function occupancy(Request $request, EvacuationSite $site): RedirectResponse
+    public function occupancy(OccupancyEvacuationSiteRequest $request, EvacuationSite $site): RedirectResponse
     {
         $this->authorize('updateOccupancy', $site);
-        $data = $request->validate([
-            'occupancy' => ['required', 'integer', 'min:0'],
-            'note' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $this->service->updateOccupancy($site, (int) $data['occupancy'], $request->user(), $data['note'] ?? null);
 
@@ -96,18 +94,8 @@ class EvacuationSiteController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function validated(Request $request, ?EvacuationSite $site = null): array
+    private function validated(EvacuationSiteRequest $request, ?EvacuationSite $site = null): array
     {
-        return $request->validate([
-            'code' => ['required', 'string', 'max:20', Rule::unique('evacuation_sites', 'code')->ignore($site?->id)],
-            'name' => ['required', 'string', 'max:120'],
-            'block_id' => ['required', 'integer', 'exists:blocks,id'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:100000'],
-            'facilities' => ['nullable', 'string', 'max:1000'],
-            'contact_person' => ['nullable', 'string', 'max:120'],
-            'contact_phone' => ['nullable', 'string', 'max:32'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-        ]);
+        return $request->validated();
     }
 }

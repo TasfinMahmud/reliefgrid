@@ -20,6 +20,8 @@ class ConfirmablePasswordController extends Controller
     /** Confirm the user's password. */
     public function store(Request $request): RedirectResponse
     {
+        $request->validate(['password' => ['required', 'string']]);
+
         if (! Auth::guard('web')->validate([
             'email' => $request->user()->email,
             'password' => $request->password,

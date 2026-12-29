@@ -124,7 +124,6 @@ class PreparednessService
     {
         return DB::transaction(function () use ($data, $actor) {
             $incident = Incident::create(array_merge($data, [
-                'code' => Incident::nextCode(),
                 'status' => IncidentStatus::Reported,
                 'reported_by' => $actor->id,
             ]));

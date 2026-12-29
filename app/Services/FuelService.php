@@ -61,14 +61,17 @@ class FuelService
         if (! $household->isActive()) {
             throw ValidationException::withMessages(['household_code' => 'Only active households can be enrolled.']);
         }
-        if (FuelEnrolment::where('household_id', $household->id)->exists()) {
+        $previous = FuelEnrolment::where('household_id', $household->id)->first();
+        if ($previous && $previous->status !== FuelEnrolmentStatus::Exited) {
             throw ValidationException::withMessages(['household_code' => 'This household is already enrolled.']);
         }
         $at = isset($data['enrolled_at']) ? Carbon::parse($data['enrolled_at']) : now();
+        if ($previous) {
+            return $this->reEnrol($previous, $household, $data, $actor, $at);
+        }
 
         return DB::transaction(function () use ($household, $data, $actor, $at) {
             $enrolment = FuelEnrolment::create([
-                'code' => FuelEnrolment::nextCode(),
                 'household_id' => $household->id,
                 'block_id' => $household->block_id,
                 'cylinder_size_kg' => (int) config('fuel.cylinder_size_kg'),
@@ -88,18 +91,59 @@ class FuelService
         });
     }
 
+    /**
+     * A household that left the programme comes back: the same enrolment is opened again (one enrolment
+     * per household), a new starter kit is handed over and the refill clock starts from that day. What
+     * happened before stays in the handover history and in the notes.
+     *
+     * @param  array<string,mixed>  $data
+     */
+    private function reEnrol(FuelEnrolment $enrolment, Household $household, array $data, User $actor, Carbon $at): FuelEnrolment
+    {
+        if ($enrolment->exited_at && $at->lt($enrolment->exited_at)) {
+            throw ValidationException::withMessages(['enrolled_at' => 'The household left the programme on '.$enrolment->exited_at->format('d M Y').'; it cannot be enrolled again before that day.']);
+        }
+
+        return DB::transaction(function () use ($enrolment, $household, $data, $actor, $at) {
+            $history = sprintf('Re-enrolled on %s (left on %s: %s).', $at->format('d M Y'), $enrolment->exited_at?->format('d M Y') ?? 'an unknown date', $enrolment->exit_reason ?: 'no reason recorded');
+            $enrolment->fill([
+                'block_id' => $household->block_id,
+                'refill_interval_days' => $this->intervalFor((int) $household->household_size),
+                'stove_serial' => $data['stove_serial'] ?? $enrolment->stove_serial,
+                'current_cylinder_serial' => $data['cylinder_serial'] ?? null,
+                'status' => FuelEnrolmentStatus::Active,
+                'enrolled_at' => $at, 'enrolled_by' => $actor->id,
+                'last_refill_at' => null, 'early_refill_count' => 0,
+                'last_safety_check_at' => $at, 'safety_check_result' => 'ok', 'safety_notes' => null,
+                'exit_reason' => null, 'exited_at' => null,
+                'notes' => mb_substr(trim(($enrolment->notes ? $enrolment->notes."\n" : '').$history.(! empty($data['notes']) ? "\n".$data['notes'] : '')), -1000),
+            ])->save();
+            $this->record($enrolment, 'starter_kit', $actor, $at, ['cylinder_serial_out' => $data['cylinder_serial'] ?? null, 'note' => 'Starter kit on re-enrolment: '.implode(', ', config('fuel.starter_kit'))], $data['warehouse_id'] ?? null);
+
+            return $enrolment;
+        });
+    }
+
     /** @param array<string,mixed> $data  cylinder_serial_out, cylinder_serial_in, warehouse_id, reason, note, distributed_at */
     public function refill(FuelEnrolment $enrolment, array $data, User $actor): FuelDistribution
     {
-        $this->assertActive($enrolment);
         $at = isset($data['distributed_at']) ? Carbon::parse($data['distributed_at']) : now();
-        $days = $enrolment->daysSinceLastFill($at);
-        $early = $this->isEarly($enrolment, $at);
-        if ($early && empty($data['reason'])) {
-            throw ValidationException::withMessages(['reason' => sprintf('This refill comes after %d days; the interval is %d. Give the reason for the early refill.', $days, $enrolment->refill_interval_days)]);
-        }
 
-        return DB::transaction(function () use ($enrolment, $data, $actor, $at, $days, $early) {
+        return DB::transaction(function () use ($enrolment, $data, $actor, $at) {
+            // Take the row for ourselves and read it again: of two refills sent at the same moment the second
+            // waits here, then sees the first one and is treated as the early refill it is.
+            FuelEnrolment::whereKey($enrolment->getKey())->lockForUpdate()->first();
+            $enrolment->refresh();
+            $this->assertActive($enrolment);
+            $last = $enrolment->lastFillAt();
+            if ($last && $at->lt($last)) {
+                throw ValidationException::withMessages(['distributed_at' => 'A refill cannot be dated before the previous handover on '.$last->format('d M Y H:i').'.']);
+            }
+            $days = $enrolment->daysSinceLastFill($at);
+            $early = $this->isEarly($enrolment, $at);
+            if ($early && empty($data['reason'])) {
+                throw ValidationException::withMessages(['reason' => sprintf('This refill comes after %d days; the interval is %d. Give the reason for the early refill.', $days, $enrolment->refill_interval_days)]);
+            }
             $distribution = $this->record($enrolment, 'refill', $actor, $at, [
                 'cylinder_serial_out' => $data['cylinder_serial_out'] ?? null, 'cylinder_serial_in' => $data['cylinder_serial_in'] ?? $enrolment->current_cylinder_serial,
                 'days_since_last' => $days, 'early' => $early, 'reason' => $early ? $data['reason'] : null, 'note' => $data['note'] ?? null,

@@ -46,6 +46,7 @@
                 </div>
             </div>
 
+            <div class="table-responsive">
             <table class="table table-bordered table-sm">
                 <thead class="table-light"><tr><th>#</th><th>Item</th><th>Batch</th><th>Expiry</th><th class="text-end">Quantity</th><th style="width: 18%">Received (count)</th></tr></thead>
                 <tbody>
@@ -61,6 +62,7 @@
                 @endforeach
                 </tbody>
             </table>
+            </div>
             <div class="small text-muted mb-5">Estimated load ≈ {{ $fmt($dispatch->estimatedLoadKg()) }} kg @if($dispatch->pieceCount()) + {{ $fmt($dispatch->pieceCount()) }} pieces @endif</div>
 
             <div class="row text-center small mt-5">

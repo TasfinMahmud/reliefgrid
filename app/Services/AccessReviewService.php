@@ -135,7 +135,7 @@ class AccessReviewService
             ];
             $flag = DataAccessFlag::firstOrNew(['user_id' => (int) $userId, 'rule' => $rule, 'window_start' => $start]);
             if (! $flag->exists) {
-                $flag->fill(['code' => DataAccessFlag::nextCode(), 'window_end' => $windowEnd($start), 'status' => AccessFlagStatus::Open, 'detected_at' => now()]);
+                $flag->fill(['window_end' => $windowEnd($start), 'status' => AccessFlagStatus::Open, 'detected_at' => now()]);
                 $created++;
             }
             $flag->fill(['records' => $records, 'details' => $details])->save();

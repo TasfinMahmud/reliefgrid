@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccessFlagStatus;
+use App\Http\Requests\Access\AccessLogFiltersRequest;
+use App\Http\Requests\Access\DecideDataAccessRequest;
 use App\Models\DataAccessFlag;
 use App\Models\DataAccessLog;
 use App\Models\User;
 use App\Services\AccessReviewService;
+use App\Support\Csv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -38,7 +40,7 @@ class DataAccessController extends Controller
         ]);
     }
 
-    public function log(Request $request): View
+    public function log(AccessLogFiltersRequest $request): View
     {
         $this->authorize('viewAny', DataAccessFlag::class);
         $logs = $this->filteredLog($request)->with('user')->orderByDesc('accessed_at')->paginate(50)->withQueryString();
@@ -52,19 +54,19 @@ class DataAccessController extends Controller
     }
 
     /** CSV of the filtered log. This export is itself logged and flagged (route access.log.export). */
-    public function export(Request $request): StreamedResponse
+    public function export(AccessLogFiltersRequest $request): StreamedResponse
     {
         $this->authorize('export', DataAccessFlag::class);
         $logs = $this->filteredLog($request)->with('user')->orderBy('accessed_at')->limit(20000)->get();
 
-        return response()->streamDownload(function () use ($logs) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['Accessed at', 'User', 'Role', 'Action', 'Record', 'Sensitive', 'IP']);
+        $rows = (function () use ($logs) {
+            yield ['Accessed at', 'User', 'Role', 'Action', 'Record', 'Sensitive', 'IP'];
             foreach ($logs as $log) {
-                fputcsv($out, [$log->accessed_at->toDateTimeString(), $log->user->name, $log->user->roleLabel(), $log->action, $log->subject(), $log->sensitive ? 'yes' : 'no', $log->ip]);
+                yield [$log->accessed_at->toDateTimeString(), $log->user->name, $log->user->roleLabel(), $log->action, $log->subject(), $log->sensitive ? 'yes' : 'no', $log->ip];
             }
-            fclose($out);
-        }, 'reliefgrid-access-log-'.now()->format('Ymd-Hi').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        })();
+
+        return Csv::download($rows, 'reliefgrid-access-log-'.now()->format('Ymd-Hi').'.csv');
     }
 
     public function show(DataAccessFlag $flag): View
@@ -79,13 +81,10 @@ class DataAccessController extends Controller
         ]);
     }
 
-    public function decide(Request $request, DataAccessFlag $flag): RedirectResponse
+    public function decide(DecideDataAccessRequest $request, DataAccessFlag $flag): RedirectResponse
     {
         $this->authorize('review', $flag);
-        $data = $request->validate([
-            'status' => ['required', Rule::in(['justified', 'escalated', 'dismissed'])],
-            'note' => ['nullable', 'string', 'max:500', 'required_if:status,justified,escalated'],
-        ]);
+        $data = $request->validated();
         $this->access->decide($flag, AccessFlagStatus::from($data['status']), $data['note'] ?? null, $request->user());
 
         return redirect()->route('access.show', $flag)->with('success', "Flag {$flag->code} marked ".$data['status'].'.');
@@ -111,7 +110,7 @@ class DataAccessController extends Controller
         ]);
     }
 
-    private function filteredLog(Request $request)
+    private function filteredLog(AccessLogFiltersRequest $request)
     {
         return DataAccessLog::query()
             ->when($request->filled('user'), fn ($q) => $q->where('user_id', $request->integer('user')))

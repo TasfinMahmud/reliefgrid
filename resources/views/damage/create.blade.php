@@ -46,7 +46,7 @@
 
             <h2 class="h6 text-uppercase text-muted">2 · Photos of the damage</h2>
             <div class="mb-4">
-                <input type="file" name="photos[]" class="form-control" accept="image/*" multiple required capture="environment">
+                <input type="file" name="photos[]" aria-label="Photos of the damage" class="form-control" accept="image/*" multiple required capture="environment">
                 <div class="form-text">1 to {{ config('damage.max_photos') }} photos (roof, walls, inside, surroundings). Photos taken with the phone camera carry their GPS position.</div>
                 <x-input-error for="photos" /><x-input-error for="photos.0" />
             </div>

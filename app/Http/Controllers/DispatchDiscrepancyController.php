@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DiscrepancyStatus;
+use App\Http\Requests\Dispatch\ResolveDispatchDiscrepancyRequest;
 use App\Models\DispatchDiscrepancy;
 use App\Services\DispatchService;
 use Illuminate\Http\RedirectResponse;
@@ -26,10 +27,10 @@ class DispatchDiscrepancyController extends Controller
         return view('dispatches.discrepancies', ['discrepancies' => $discrepancies, 'status' => $status]);
     }
 
-    public function resolve(Request $request, DispatchDiscrepancy $discrepancy, DispatchService $service): RedirectResponse
+    public function resolve(ResolveDispatchDiscrepancyRequest $request, DispatchDiscrepancy $discrepancy, DispatchService $service): RedirectResponse
     {
         $this->authorize('resolve', $discrepancy);
-        $data = $request->validate(['resolution_note' => ['required', 'string', 'min:10', 'max:1000']]);
+        $data = $request->validated();
         $service->resolveDiscrepancy($discrepancy, $data['resolution_note'], $request->user());
 
         return back()->with('success', 'Discrepancy resolved.');

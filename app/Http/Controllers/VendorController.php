@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Vouchers\VendorRequest;
 use App\Models\Block;
 use App\Models\Vendor;
 use App\Services\VoucherService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -36,7 +35,7 @@ class VendorController extends Controller
         return view('vouchers.vendors.form', ['vendor' => new Vendor(['is_active' => true]), 'blocks' => Block::orderBy('code')->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(VendorRequest $request): RedirectResponse
     {
         $this->authorize('create', Vendor::class);
         $vendor = Vendor::create($this->validated($request));
@@ -51,7 +50,7 @@ class VendorController extends Controller
         return view('vouchers.vendors.form', ['vendor' => $vendor, 'blocks' => Block::orderBy('code')->get()]);
     }
 
-    public function update(Request $request, Vendor $vendor): RedirectResponse
+    public function update(VendorRequest $request, Vendor $vendor): RedirectResponse
     {
         $this->authorize('update', $vendor);
         $vendor->update($this->validated($request, $vendor));
@@ -59,16 +58,9 @@ class VendorController extends Controller
         return redirect()->route('cash.vendors.index')->with('success', "Vendor {$vendor->code} updated.");
     }
 
-    private function validated(Request $request, ?Vendor $vendor = null): array
+    private function validated(VendorRequest $request, ?Vendor $vendor = null): array
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('vendors', 'code')->ignore($vendor?->id)],
-            'name' => ['required', 'string', 'max:120'],
-            'owner_name' => ['nullable', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+ \-]{6,30}$/'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ], ['phone.regex' => 'Enter a valid phone number (digits, spaces, + or -).']);
+        $data = $request->validated();
         $data['code'] = strtoupper($data['code']);
         $data['is_active'] = $request->boolean('is_active');
 

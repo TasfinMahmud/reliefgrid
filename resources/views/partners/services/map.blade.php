@@ -11,7 +11,7 @@
         <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle mb-0 text-center">
                 <thead class="table-light">
-                    <tr><th class="text-start">Block</th>@foreach($categories as $c)<th class="small">{{ $c->label() }}{!! $c->isCore() ? ' <span class="text-danger" title="core service">*</span>' : '' !!}</th>@endforeach<th>Gaps</th></tr>
+                    <tr><th class="text-start">Block</th>@foreach($categories as $c)<th class="small">{{ $c->label() }}@if($c->isCore()) <span class="text-danger" title="core service">*</span>@endif</th>@endforeach<th>Gaps</th></tr>
                 </thead>
                 <tbody>
                 @foreach($rows as $row)

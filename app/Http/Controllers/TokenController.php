@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Household\LookupTokenRequest;
+use App\Http\Requests\Household\ReissueTokenRequest;
+use App\Http\Requests\Household\RevokeTokenRequest;
 use App\Models\Household;
 use App\Models\Token;
 use App\Services\HouseholdService;
@@ -26,23 +29,20 @@ class TokenController extends Controller
     }
 
     /** Replace a lost/damaged token. The old one is kept in history. */
-    public function reissue(Request $request, Household $household): RedirectResponse
+    public function reissue(ReissueTokenRequest $request, Household $household): RedirectResponse
     {
         $this->authorize('reissueToken', $household);
-        $data = $request->validate([
-            'reason' => ['required', 'string', 'max:255'],
-            'outcome' => ['required', 'in:lost,revoked'],
-        ]);
+        $data = $request->validated();
 
         $token = $this->service->reissueToken($household, $data['reason'], $request->user(), $data['outcome'] === 'lost');
 
         return redirect()->route('tokens.card', $token)->with('success', "Replacement token {$token->shortUid()} issued.");
     }
 
-    public function revoke(Request $request, Token $token): RedirectResponse
+    public function revoke(RevokeTokenRequest $request, Token $token): RedirectResponse
     {
         $this->authorize('revokeToken', $token->household);
-        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+        $data = $request->validated();
 
         $this->service->revokeToken($token, $data['reason'], $request->user());
 
@@ -59,9 +59,9 @@ class TokenController extends Controller
     }
 
     /** Look a token up by its UID (used by the search box; scanning arrives with Feature 3). */
-    public function lookup(Request $request): RedirectResponse
+    public function lookup(LookupTokenRequest $request): RedirectResponse
     {
-        $uid = trim((string) $request->input('token_uid'));
+        $uid = trim($request->validated()['token_uid']);
         $token = Token::where('token_uid', $uid)->first();
         if (! $token) {
             return back()->withErrors(['token_uid' => 'No token with that identifier exists.']);

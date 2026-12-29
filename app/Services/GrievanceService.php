@@ -47,7 +47,6 @@ class GrievanceService
 
         return DB::transaction(function () use ($data, $urgency, $receivedAt, $actor) {
             $grievance = Grievance::create([
-                'code' => Grievance::nextCode(),
                 'channel' => $data['channel'],
                 'language' => $data['language'] ?? 'bn',
                 'category' => $data['category'],

@@ -124,7 +124,7 @@
                     <div class="form-label">Issues seen</div>
                     <div class="d-flex flex-wrap gap-3">
                         @foreach($issues as $k => $label)
-                            <div class="form-check"><input class="form-check-input" type="checkbox" name="issues[]" value="{{ $k }}" id="issue_{{ $k }}" @checked(in_array($k, old('issues', []), true))><label class="form-check-label" for="issue_{{ $k }}">{{ $label }}</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" name="issues[]" value="{{ $k }}" id="issue_{{ $k }}" @checked(in_array($k, (array) old('issues', []), true))><label class="form-check-label" for="issue_{{ $k }}">{{ $label }}</label></div>
                         @endforeach
                     </div>
                 </div>

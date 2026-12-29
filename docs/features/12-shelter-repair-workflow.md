@@ -56,3 +56,5 @@ submitted -> assessed -> approved -> materials_issued -> completed
 Submission and validation · role enforcement per step · terminal rejection · over-issue refused and automatic move
 to *Materials issued* · closure blocked without photo, allowed with one · non-geo-tagged photo refused · EXIF GPS
 extraction (`tests/fixtures/gps.jpg`) · state-machine and coordinate unit tests · list/detail pages render.
+
+**Final review.** Verification photos are stored on the private disk and served by `repairs.photos.show` after the policy check; they are no longer reachable through a public `/storage` link.

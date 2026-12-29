@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Enums\ReviewFlagStatus;
 use App\Enums\ReviewFlagType;
+use App\Http\Requests\Review\CheckReviewFlagRequest;
+use App\Http\Requests\Review\ConfirmReviewFlagRequest;
+use App\Http\Requests\Review\DismissReviewFlagRequest;
+use App\Http\Requests\Review\ResolveReviewFlagRequest;
 use App\Models\Block;
 use App\Models\Household;
 use App\Models\ReviewFlag;
 use App\Services\DuplicateDetectionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -59,32 +62,29 @@ class ReviewFlagController extends Controller
         ]);
     }
 
-    public function confirm(Request $request, ReviewFlag $flag): RedirectResponse
+    public function confirm(ConfirmReviewFlagRequest $request, ReviewFlag $flag): RedirectResponse
     {
         $this->authorize('review', $flag);
-        $data = $request->validate([
-            'keep' => ['required', 'integer', Rule::in([$flag->household_id, $flag->related_household_id])],
-            'note' => ['nullable', 'string', 'max:1000'],
-        ], ['keep.in' => 'Choose which of the two households to keep.']);
+        $data = $request->validated();
 
         $flag = $this->service->confirmDuplicate($flag, Household::findOrFail($data['keep']), $request->user(), $data['note'] ?? null);
 
         return redirect()->route('review.show', $flag)->with('success', 'Duplicate confirmed: '.$flag->resolution.'.');
     }
 
-    public function dismiss(Request $request, ReviewFlag $flag): RedirectResponse
+    public function dismiss(DismissReviewFlagRequest $request, ReviewFlag $flag): RedirectResponse
     {
         $this->authorize('review', $flag);
-        $data = $request->validate(['note' => ['required', 'string', 'min:5', 'max:1000']]);
+        $data = $request->validated();
         $this->service->dismiss($flag, $request->user(), $data['note']);
 
         return redirect()->route('review.index')->with('success', 'Flag dismissed.');
     }
 
-    public function resolve(Request $request, ReviewFlag $flag): RedirectResponse
+    public function resolve(ResolveReviewFlagRequest $request, ReviewFlag $flag): RedirectResponse
     {
         $this->authorize('review', $flag);
-        $data = $request->validate(['note' => ['required', 'string', 'min:5', 'max:1000']]);
+        $data = $request->validated();
         $this->service->resolveAnomaly($flag, $request->user(), $data['note']);
 
         return redirect()->route('review.index')->with('success', 'Anomaly resolved.');
@@ -101,17 +101,10 @@ class ReviewFlagController extends Controller
     }
 
     /** Look-alike check before registering a household. */
-    public function check(Request $request): View
+    public function check(CheckReviewFlagRequest $request): View
     {
         $this->authorize('check', ReviewFlag::class);
-        $data = $request->validate([
-            'head_name' => ['nullable', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'shelter_number' => ['nullable', 'string', 'max:30'],
-            'head_age' => ['nullable', 'integer', 'min:1', 'max:120'],
-            'household_size' => ['nullable', 'integer', 'min:1', 'max:60'],
-        ]);
+        $data = $request->validated();
         $searched = collect($data)->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
 
         return view('review.check', [

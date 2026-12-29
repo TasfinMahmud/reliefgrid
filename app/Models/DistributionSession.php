@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DistributionSessionStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class DistributionSession extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'DS-%05d';
+
     protected $fillable = [
         'code', 'distribution_point_id', 'assistance_cycle_id', 'warehouse_id', 'session_date', 'status',
         'opened_by', 'opened_at', 'closed_by', 'closed_at', 'closing_notes',
@@ -75,10 +80,5 @@ class DistributionSession extends Model
     public function isOpen(): bool
     {
         return $this->status === DistributionSessionStatus::Open;
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('DS-%05d', ((int) static::max('id')) + 1);
     }
 }

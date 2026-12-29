@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\IntakeStatus;
+use App\Http\Requests\Triage\ConvertComplaintIntakeRequest;
+use App\Http\Requests\Triage\DismissComplaintIntakeRequest;
+use App\Http\Requests\Triage\ReviewComplaintIntakeRequest;
+use App\Http\Requests\Triage\StoreComplaintIntakeRequest;
 use App\Models\Block;
 use App\Models\ComplaintIntake;
 use App\Models\Household;
@@ -10,7 +14,6 @@ use App\Services\ComplaintTriageService;
 use App\Services\GrievanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -59,17 +62,10 @@ class ComplaintIntakeController extends Controller
         return view('triage.create', ['channels' => ComplaintIntake::CHANNELS]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreComplaintIntakeRequest $request): RedirectResponse
     {
         $this->authorize('create', ComplaintIntake::class);
-        $data = $request->validate([
-            'mode' => ['required', Rule::in(['single', 'batch'])],
-            'channel' => ['required', Rule::in(array_keys(ComplaintIntake::CHANNELS))],
-            'sender' => ['nullable', 'string', 'max:60'],
-            'raw_text' => ['required_if:mode,single', 'nullable', 'string', 'min:5', 'max:5000'],
-            'received_at' => ['nullable', 'date', 'before_or_equal:now'],
-            'batch' => ['required_if:mode,batch', 'nullable', 'string', 'max:50000'],
-        ], ['raw_text.required_if' => 'Type what the complainant said.', 'batch.required_if' => 'Paste at least one complaint, one per line.']);
+        $data = $request->validated();
 
         if ($data['mode'] === 'batch') {
             $items = $this->triage->parseBatch($data['batch'] ?? '', $data['channel']);
@@ -101,24 +97,19 @@ class ComplaintIntakeController extends Controller
         ]);
     }
 
-    public function review(Request $request, ComplaintIntake $intake): RedirectResponse
+    public function review(ReviewComplaintIntakeRequest $request, ComplaintIntake $intake): RedirectResponse
     {
         $this->authorize('triage', $intake);
-        $data = $this->decision($request);
+        $data = $request->validated();
         $this->triage->review($intake, $data['category'], $data['urgency'], $request->user(), $data['note'] ?? null);
 
         return redirect()->route('triage.show', $intake)->with('success', 'Triage saved: '.$intake->categoryLabel().', '.ucfirst($data['urgency']).' urgency.');
     }
 
-    public function convert(Request $request, ComplaintIntake $intake): RedirectResponse
+    public function convert(ConvertComplaintIntakeRequest $request, ComplaintIntake $intake): RedirectResponse
     {
         $this->authorize('triage', $intake);
-        $data = $this->decision($request) + $request->validate([
-            'subject' => ['nullable', 'string', 'min:5', 'max:150'],
-            'household_code' => ['nullable', 'string', 'max:20'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'complainant_name' => ['nullable', 'string', 'max:120'],
-        ]);
+        $data = $request->validated();
         if (! empty($data['household_code'])) {
             $household = Household::where('code', strtoupper(trim($data['household_code'])))->first();
             if (! $household) {
@@ -132,22 +123,12 @@ class ComplaintIntakeController extends Controller
         return redirect()->route('grievances.show', $grievance)->with('success', "Grievance {$grievance->code} opened from complaint {$intake->code}. Response due by {$grievance->due_at->format('d M Y H:i')}.");
     }
 
-    public function dismiss(Request $request, ComplaintIntake $intake): RedirectResponse
+    public function dismiss(DismissComplaintIntakeRequest $request, ComplaintIntake $intake): RedirectResponse
     {
         $this->authorize('triage', $intake);
-        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:1000']]);
+        $data = $request->validated();
         $this->triage->dismiss($intake, $data['reason'], $request->user());
 
         return redirect()->route('triage.index')->with('success', "Complaint {$intake->code} dismissed.");
-    }
-
-    /** @return array<string,mixed> */
-    private function decision(Request $request): array
-    {
-        return $request->validate([
-            'category' => ['required', Rule::in(array_keys(config('triage.categories')))],
-            'urgency' => ['required', Rule::in(array_keys(ComplaintIntake::URGENCIES))],
-            'note' => ['nullable', 'string', 'max:1000'],
-        ]);
     }
 }

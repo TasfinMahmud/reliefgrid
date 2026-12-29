@@ -9,6 +9,7 @@ use App\Models\ShelterRepairMaterial;
 use App\Models\ShelterRepairRequest;
 use App\Models\ShelterVerificationPhoto;
 use App\Models\User;
+use App\Support\EvidencePhotos;
 use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -179,7 +180,7 @@ class ShelterRepairService
         }
 
         return DB::transaction(function () use ($request, $file, $actor, $geo, $source, $accuracy, $caption) {
-            $path = $file->store('repair-photos/'.($request->code ?? $request->id), 'public');
+            $path = EvidencePhotos::store($file, 'repair-photos/'.($request->code ?? $request->id));
 
             $photo = $request->photos()->create([
                 'path' => $path,

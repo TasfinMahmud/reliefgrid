@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class DemandForecastRun extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'FC-%05d';
+
     protected $fillable = ['code', 'horizon_days', 'method', 'generated_by', 'generated_at', 'summary', 'notes'];
 
     protected function casts(): array
@@ -35,10 +40,5 @@ class DemandForecastRun extends Model
     public function shortfalls(): HasMany
     {
         return $this->lines()->where('shortfall', '>', 0);
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('FC-%05d', (int) static::max('id') + 1);
     }
 }

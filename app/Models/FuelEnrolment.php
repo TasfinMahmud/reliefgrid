@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FuelEnrolmentStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,10 @@ use Illuminate\Support\Carbon;
  */
 class FuelEnrolment extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'FE-%05d';
+
     protected $fillable = [
         'code', 'household_id', 'block_id', 'cylinder_size_kg', 'refill_interval_days', 'stove_serial', 'current_cylinder_serial', 'status',
         'enrolled_at', 'enrolled_by', 'last_refill_at', 'refill_count', 'early_refill_count', 'last_safety_check_at', 'safety_check_result',
@@ -104,10 +109,5 @@ class FuelEnrolment extends Model
         $last = $this->last_safety_check_at ?? $this->enrolled_at;
 
         return $this->isActive() && $last->copy()->addDays((int) config('fuel.safety_check_days'))->lte($now ?? now());
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('FE-%05d', (int) static::max('id') + 1);
     }
 }

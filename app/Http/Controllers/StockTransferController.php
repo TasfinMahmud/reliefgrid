@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TransferStatus;
+use App\Http\Requests\Stock\ApproveStockTransferRequest;
+use App\Http\Requests\Stock\RejectStockTransferRequest;
 use App\Http\Requests\Stock\TransferRequest;
 use App\Models\StockBatch;
 use App\Models\StockTransfer;
@@ -62,20 +64,20 @@ class StockTransferController extends Controller
         return view('stock.transfers.show', ['transfer' => $transfer, 'available' => $this->stock->batchBalance($transfer->batch)]);
     }
 
-    public function approve(Request $request, StockTransfer $transfer): RedirectResponse
+    public function approve(ApproveStockTransferRequest $request, StockTransfer $transfer): RedirectResponse
     {
         $this->authorize('review', $transfer);
-        $data = $request->validate(['review_note' => ['nullable', 'string', 'max:255']]);
+        $data = $request->validated();
 
         $this->stock->approveTransfer($transfer, $request->user(), $data['review_note'] ?? null);
 
         return redirect()->route('transfers.show', $transfer)->with('success', 'Transfer approved; ledger entries written at both warehouses.');
     }
 
-    public function reject(Request $request, StockTransfer $transfer): RedirectResponse
+    public function reject(RejectStockTransferRequest $request, StockTransfer $transfer): RedirectResponse
     {
         $this->authorize('review', $transfer);
-        $data = $request->validate(['review_note' => ['required', 'string', 'max:255']]);
+        $data = $request->validated();
 
         $this->stock->rejectTransfer($transfer, $request->user(), $data['review_note']);
 

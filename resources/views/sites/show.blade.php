@@ -27,7 +27,7 @@
                         <div><div class="stat-label">Occupancy</div><div class="stat-value">{{ number_format($site->current_occupancy) }} <span class="fs-6 text-muted">/ {{ number_format($site->capacity) }}</span></div></div>
                         <div class="text-end"><div class="stat-label">Available</div><div class="fs-4 fw-semibold">{{ number_format($site->availableCapacity()) }}</div></div>
                     </div>
-                    <div class="progress mt-2" style="height: 10px;" role="progressbar" aria-valuenow="{{ $site->occupancyRate() }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress mt-2" style="height: 10px;" role="progressbar" aria-label="Occupancy of {{ $site->name }}" aria-valuenow="{{ $site->occupancyRate() }}" aria-valuemin="0" aria-valuemax="100">
                         <div class="progress-bar {{ $site->occupancyRate() >= 100 ? 'bg-danger' : ($site->occupancyRate() >= 80 ? 'bg-warning' : 'bg-success') }}" style="width: {{ min($site->occupancyRate(), 100) }}%"></div>
                     </div>
                     <div class="small text-muted mt-1">{{ $site->occupancyRate() }}% full</div>

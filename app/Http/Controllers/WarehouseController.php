@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Stock\WarehouseRequest;
 use App\Models\Block;
 use App\Models\Warehouse;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -41,7 +40,7 @@ class WarehouseController extends Controller
         return view('warehouses.form', ['warehouse' => new Warehouse(['is_active' => true]), 'blocks' => Block::orderBy('code')->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(WarehouseRequest $request): RedirectResponse
     {
         $this->authorize('create', Warehouse::class);
         $warehouse = Warehouse::create($this->validated($request));
@@ -68,7 +67,7 @@ class WarehouseController extends Controller
         return view('warehouses.form', ['warehouse' => $warehouse, 'blocks' => Block::orderBy('code')->get()]);
     }
 
-    public function update(Request $request, Warehouse $warehouse): RedirectResponse
+    public function update(WarehouseRequest $request, Warehouse $warehouse): RedirectResponse
     {
         $this->authorize('update', $warehouse);
         $warehouse->update($this->validated($request, $warehouse));
@@ -87,16 +86,9 @@ class WarehouseController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function validated(Request $request, ?Warehouse $warehouse = null): array
+    private function validated(WarehouseRequest $request, ?Warehouse $warehouse = null): array
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:20', Rule::unique('warehouses', 'code')->ignore($warehouse?->id)],
-            'name' => ['required', 'string', 'max:120'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
 
         return $data;

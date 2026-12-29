@@ -15,7 +15,7 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="">Any status</option>
                 @foreach($statuses as $s)
                     <option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>
@@ -23,7 +23,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <select name="warehouse_id" class="form-select">
+            <select aria-label="Warehouse" name="warehouse_id" class="form-select">
                 <option value="">All warehouses</option>
                 @foreach($warehouses as $w)
                     <option value="{{ $w->id }}" @selected(request('warehouse_id') == $w->id)>{{ $w->code }}</option>

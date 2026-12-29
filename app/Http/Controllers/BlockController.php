@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Setup\BlockRequest;
 use App\Models\Block;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BlockController extends Controller
@@ -26,7 +25,7 @@ class BlockController extends Controller
         return view('blocks.form', ['block' => new Block]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(BlockRequest $request): RedirectResponse
     {
         $this->authorize('create', Block::class);
         $block = Block::create($this->validated($request));
@@ -41,7 +40,7 @@ class BlockController extends Controller
         return view('blocks.form', ['block' => $block]);
     }
 
-    public function update(Request $request, Block $block): RedirectResponse
+    public function update(BlockRequest $request, Block $block): RedirectResponse
     {
         $this->authorize('update', $block);
         $block->update($this->validated($request, $block));
@@ -50,17 +49,8 @@ class BlockController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function validated(Request $request, ?Block $block = null): array
+    private function validated(BlockRequest $request, ?Block $block = null): array
     {
-        return $request->validate([
-            'code' => ['required', 'string', 'max:20', Rule::unique('blocks', 'code')->ignore($block?->id)],
-            'name' => ['required', 'string', 'max:100'],
-            'camp' => ['nullable', 'string', 'max:100'],
-            'sector' => ['nullable', 'string', 'max:50'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'estimated_population' => ['nullable', 'integer', 'min:0', 'max:10000000'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+        return $request->validated();
     }
 }

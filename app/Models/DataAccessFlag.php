@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccessFlagStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DataAccessFlag extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'AF-%04d';
+
     protected $fillable = ['code', 'user_id', 'rule', 'window_start', 'window_end', 'records', 'details', 'status', 'detected_at', 'reviewed_by', 'reviewed_at', 'review_note'];
 
     protected function casts(): array
@@ -65,10 +70,5 @@ class DataAccessFlag extends Model
             ->when($this->rule === 'sensitive_volume', fn ($q) => $q->where('sensitive', true)->where('export', false))
             ->when($this->rule === 'export', fn ($q) => $q->where('export', true))
             ->orderBy('accessed_at');
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('AF-%04d', (int) static::max('id') + 1);
     }
 }

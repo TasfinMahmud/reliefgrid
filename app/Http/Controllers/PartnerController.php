@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Partners\PartnerRequest;
 use App\Models\Partner;
 use App\Services\PartnerDirectoryService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -32,7 +31,7 @@ class PartnerController extends Controller
         return view('partners.partners.form', ['partner' => new Partner(['is_active' => true, 'type' => 'ngo']), 'types' => Partner::TYPES]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(PartnerRequest $request): RedirectResponse
     {
         $this->authorize('create', Partner::class);
         $partner = $this->directory->createPartner($this->validated($request));
@@ -54,7 +53,7 @@ class PartnerController extends Controller
         return view('partners.partners.form', ['partner' => $partner, 'types' => Partner::TYPES]);
     }
 
-    public function update(Request $request, Partner $partner): RedirectResponse
+    public function update(PartnerRequest $request, Partner $partner): RedirectResponse
     {
         $this->authorize('update', $partner);
         $this->directory->updatePartner($partner, $this->validated($request));
@@ -63,17 +62,9 @@ class PartnerController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function validated(Request $request): array
+    private function validated(PartnerRequest $request): array
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:120'],
-            'type' => ['required', Rule::in(array_keys(Partner::TYPES))],
-            'focal_name' => ['nullable', 'string', 'max:120'],
-            'focal_phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s]{6,30}$/'],
-            'focal_email' => ['nullable', 'email', 'max:120'],
-            'is_active' => ['nullable', 'boolean'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
         return $data;

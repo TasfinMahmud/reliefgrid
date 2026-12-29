@@ -3,13 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Enums\FuelEnrolmentStatus;
+use App\Http\Requests\Fuel\ExchangeFuelEnrolmentRequest;
+use App\Http\Requests\Fuel\ExitFuelEnrolmentRequest;
+use App\Http\Requests\Fuel\ReactivateFuelEnrolmentRequest;
+use App\Http\Requests\Fuel\RefillFuelEnrolmentRequest;
+use App\Http\Requests\Fuel\SafetyFuelEnrolmentRequest;
+use App\Http\Requests\Fuel\StoreFuelEnrolmentRequest;
 use App\Models\Block;
 use App\Models\FuelEnrolment;
 use App\Models\Household;
 use App\Services\FuelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -61,24 +66,18 @@ class FuelEnrolmentController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreFuelEnrolmentRequest $request): RedirectResponse
     {
         $this->authorize('create', FuelEnrolment::class);
-        $data = $request->validate([
-            'household_code' => ['required', 'string', 'max:20'],
-            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
-            'cylinder_serial' => ['nullable', 'string', 'max:40'],
-            'stove_serial' => ['nullable', 'string', 'max:40'],
-            'enrolled_at' => ['nullable', 'date', 'before_or_equal:now'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $household = Household::where('code', strtoupper(trim($data['household_code'])))->first();
         if (! $household) {
             return back()->withInput()->withErrors(['household_code' => 'No household with this code.']);
         }
         $enrolment = $this->fuel->enrol($household, $data, $request->user());
+        $verb = $enrolment->wasRecentlyCreated ? 'enrolled' : 'enrolled again';
 
-        return redirect()->route('fuel.show', $enrolment)->with('success', "{$household->code} enrolled ({$enrolment->code}): starter kit handed over, next refill due {$enrolment->nextRefillDue()->format('d M Y')}.");
+        return redirect()->route('fuel.show', $enrolment)->with('success', "{$household->code} {$verb} ({$enrolment->code}): starter kit handed over, next refill due {$enrolment->nextRefillDue()->format('d M Y')}.");
     }
 
     public function show(FuelEnrolment $enrolment): View
@@ -89,59 +88,46 @@ class FuelEnrolmentController extends Controller
         return view('fuel.show', ['enrolment' => $enrolment, 'stock' => $this->fuel->stockByWarehouse(), 'early' => $this->fuel->isEarly($enrolment, now())]);
     }
 
-    public function refill(Request $request, FuelEnrolment $enrolment): RedirectResponse
+    public function refill(RefillFuelEnrolmentRequest $request, FuelEnrolment $enrolment): RedirectResponse
     {
         $this->authorize('handover', $enrolment);
-        $data = $request->validate([
-            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
-            'cylinder_serial_out' => ['nullable', 'string', 'max:40'],
-            'cylinder_serial_in' => ['nullable', 'string', 'max:40'],
-            'reason' => ['nullable', 'string', 'max:500'],
-            'note' => ['nullable', 'string', 'max:500'],
-            'distributed_at' => ['nullable', 'date', 'before_or_equal:now'],
-        ]);
+        $data = $request->validated();
         $distribution = $this->fuel->refill($enrolment, $data, $request->user());
 
         return redirect()->route('fuel.show', $enrolment)->with('success', 'Refill recorded'.($distribution->early ? ' (early – reason kept for review)' : '').". Next refill due {$enrolment->fresh()->nextRefillDue()->format('d M Y')}.");
     }
 
-    public function exchange(Request $request, FuelEnrolment $enrolment): RedirectResponse
+    public function exchange(ExchangeFuelEnrolmentRequest $request, FuelEnrolment $enrolment): RedirectResponse
     {
         $this->authorize('handover', $enrolment);
-        $data = $request->validate([
-            'type' => ['required', Rule::in(['exchange', 'return'])],
-            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
-            'cylinder_serial_out' => ['nullable', 'string', 'max:40'],
-            'cylinder_serial_in' => ['nullable', 'string', 'max:40'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
         $this->fuel->exchange($enrolment, $data['type'], $data, $request->user());
 
         return redirect()->route('fuel.show', $enrolment)->with('success', $data['type'] === 'exchange' ? 'Faulty cylinder exchanged.' : 'Cylinder returned.');
     }
 
-    public function safety(Request $request, FuelEnrolment $enrolment): RedirectResponse
+    public function safety(SafetyFuelEnrolmentRequest $request, FuelEnrolment $enrolment): RedirectResponse
     {
         $this->authorize('handover', $enrolment);
-        $data = $request->validate(['result' => ['required', Rule::in(['ok', 'issues'])], 'notes' => ['nullable', 'string', 'max:500', 'required_if:result,issues']]);
+        $data = $request->validated();
         $this->fuel->safetyCheck($enrolment, $data['result'], $data['notes'] ?? null, $request->user());
 
         return redirect()->route('fuel.show', $enrolment)->with('success', $data['result'] === 'ok' ? 'Safety check passed.' : 'Issues recorded – refills suspended until the stove or hose is fixed.');
     }
 
-    public function reactivate(Request $request, FuelEnrolment $enrolment): RedirectResponse
+    public function reactivate(ReactivateFuelEnrolmentRequest $request, FuelEnrolment $enrolment): RedirectResponse
     {
         $this->authorize('manage', $enrolment);
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validated();
         $this->fuel->reactivate($enrolment, $request->user(), $data['note'] ?? null);
 
         return redirect()->route('fuel.show', $enrolment)->with('success', 'Enrolment reactivated.');
     }
 
-    public function exit(Request $request, FuelEnrolment $enrolment): RedirectResponse
+    public function exit(ExitFuelEnrolmentRequest $request, FuelEnrolment $enrolment): RedirectResponse
     {
         $this->authorize('manage', $enrolment);
-        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $data = $request->validated();
         $this->fuel->exit($enrolment, $data['reason'], $request->user());
 
         return redirect()->route('fuel.show', $enrolment)->with('success', 'Household left the programme.');

@@ -3,6 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DispatchStatus;
+use App\Http\Requests\Dispatch\AddLineDispatchRequest;
+use App\Http\Requests\Dispatch\AssignVehicleDispatchRequest;
+use App\Http\Requests\Dispatch\CancelDispatchRequest;
+use App\Http\Requests\Dispatch\DepartDispatchRequest;
+use App\Http\Requests\Dispatch\ReceiveDispatchRequest;
+use App\Http\Requests\Dispatch\StoreDispatchRequest;
+use App\Http\Requests\Dispatch\TrackDispatchRequest;
 use App\Models\Block;
 use App\Models\Dispatch;
 use App\Models\DispatchLine;
@@ -15,7 +22,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -56,17 +62,10 @@ class DispatchController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreDispatchRequest $request): RedirectResponse
     {
         $this->authorize('create', Dispatch::class);
-        $data = $request->validate([
-            'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
-            'destination_block_id' => ['required', 'integer', 'exists:blocks,id'],
-            'destination_point' => ['required', 'string', 'max:120'],
-            'planned_for' => ['required', 'date', 'after_or_equal:today'],
-            'vehicle_id' => ['nullable', 'integer', 'exists:vehicles,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ], ['planned_for.after_or_equal' => 'A dispatch cannot be planned in the past.']);
+        $data = $request->validated();
 
         $dispatch = $this->service->plan($data, $request->user());
 
@@ -95,13 +94,10 @@ class DispatchController extends Controller
         return view('dispatches.manifest', ['dispatch' => $dispatch]);
     }
 
-    public function addLine(Request $request, Dispatch $dispatch): RedirectResponse
+    public function addLine(AddLineDispatchRequest $request, Dispatch $dispatch): RedirectResponse
     {
         $this->authorize('update', $dispatch);
-        $data = $request->validate([
-            'stock_batch_id' => ['required', 'integer', 'exists:stock_batches,id'],
-            'quantity' => ['required', 'numeric', 'min:0.01', 'max:10000000'],
-        ]);
+        $data = $request->validated();
         $batch = StockBatch::with('item')->findOrFail($data['stock_batch_id']);
         $this->service->addLine($dispatch, $batch, (float) $data['quantity'], $request->user());
 
@@ -116,48 +112,37 @@ class DispatchController extends Controller
         return redirect()->route('dispatches.show', $dispatch)->with('success', 'Line removed.');
     }
 
-    public function assignVehicle(Request $request, Dispatch $dispatch): RedirectResponse
+    public function assignVehicle(AssignVehicleDispatchRequest $request, Dispatch $dispatch): RedirectResponse
     {
         $this->authorize('update', $dispatch);
-        $data = $request->validate(['vehicle_id' => ['required', 'integer', 'exists:vehicles,id']]);
+        $data = $request->validated();
         $this->service->assignVehicle($dispatch, Vehicle::findOrFail($data['vehicle_id']), $request->user());
 
         return redirect()->route('dispatches.show', $dispatch)->with('success', 'Vehicle assigned.');
     }
 
-    public function depart(Request $request, Dispatch $dispatch): RedirectResponse
+    public function depart(DepartDispatchRequest $request, Dispatch $dispatch): RedirectResponse
     {
         $this->authorize('depart', $dispatch);
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validated();
         $this->service->depart($dispatch, $request->user(), $data['note'] ?? null);
 
         return redirect()->route('dispatches.show', $dispatch)->with('success', "Dispatch {$dispatch->code} is on its way. Stock has been issued from {$dispatch->warehouse->code}.");
     }
 
-    public function track(Request $request, Dispatch $dispatch): RedirectResponse
+    public function track(TrackDispatchRequest $request, Dispatch $dispatch): RedirectResponse
     {
         $this->authorize('track', $dispatch);
-        $data = $request->validate([
-            'status' => ['required', Rule::in([DispatchStatus::InTransit->value, DispatchStatus::Arrived->value])],
-            'location' => ['nullable', 'string', 'max:120'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
         $this->service->track($dispatch, DispatchStatus::from($data['status']), $request->user(), $data['note'] ?? null, $data['location'] ?? null);
 
         return redirect()->route('dispatches.show', $dispatch)->with('success', 'Tracking updated.');
     }
 
-    public function receive(Request $request, Dispatch $dispatch): RedirectResponse
+    public function receive(ReceiveDispatchRequest $request, Dispatch $dispatch): RedirectResponse
     {
         $this->authorize('receive', $dispatch);
-        $data = $request->validate([
-            'received_by_name' => ['required', 'string', 'max:120'],
-            'received' => ['required', 'array'],
-            'received.*' => ['required', 'numeric', 'min:0', 'max:10000000'],
-            'condition' => ['nullable', 'array'],
-            'condition.*' => ['nullable', 'string', 'max:255'],
-            'receipt_notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $this->service->confirmReceipt($dispatch, $data['received'], $data['received_by_name'], $request->user(), $data['receipt_notes'] ?? null, $data['condition'] ?? []);
         $open = $dispatch->discrepancies()->count();
 
@@ -165,10 +150,10 @@ class DispatchController extends Controller
             $open ? "Receipt confirmed. {$open} discrepancy record(s) created for review." : 'Receipt confirmed – all quantities match.');
     }
 
-    public function cancel(Request $request, Dispatch $dispatch): RedirectResponse
+    public function cancel(CancelDispatchRequest $request, Dispatch $dispatch): RedirectResponse
     {
         $this->authorize('update', $dispatch);
-        $data = $request->validate(['cancel_reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $data = $request->validated();
         $this->service->cancel($dispatch, $data['cancel_reason'], $request->user());
 
         return redirect()->route('dispatches.show', $dispatch)->with('success', "Dispatch {$dispatch->code} cancelled.");

@@ -65,7 +65,7 @@
                     <div class="card-header fw-semibold">{{ $grievance->assigned_to ? 'Reassign' : 'Assign to an officer' }}</div>
                     <form method="POST" action="{{ route('grievances.assign', $grievance) }}" class="card-body">
                         @csrf
-                        <select name="assigned_to" class="form-select form-select-sm mb-2" required>
+                        <select aria-label="Assigned to" name="assigned_to" class="form-select form-select-sm mb-2" required>
                             <option value="">Choose…</option>
                             @foreach($officers as $o)
                                 <option value="{{ $o->id }}" @selected($grievance->assigned_to === $o->id)>{{ $o->name }} ({{ $o->roleLabel() }})</option>

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Forecast\GenerateDemandForecastRequest;
 use App\Models\DemandForecastRun;
 use App\Models\DistributionPoint;
 use App\Services\DemandForecastService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -57,13 +57,10 @@ class DemandForecastController extends Controller
         ]);
     }
 
-    public function generate(Request $request): RedirectResponse
+    public function generate(GenerateDemandForecastRequest $request): RedirectResponse
     {
         $this->authorize('generate', DemandForecastRun::class);
-        $data = $request->validate([
-            'horizon_days' => ['required', 'integer', Rule::in(config('forecast.horizons'))],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
         $run = $this->service->generate((int) $data['horizon_days'], $request->user(), null, $data['notes'] ?? null);
         $summary = $run->summary;
 

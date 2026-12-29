@@ -3,15 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DamageGrade;
+use App\Http\Requests\Damage\AddPhotosDamageAssessmentRequest;
+use App\Http\Requests\Damage\StoreDamageAssessmentRequest;
+use App\Http\Requests\Damage\UpdateDamageAssessmentRequest;
 use App\Models\Block;
 use App\Models\DamageAssessment;
+use App\Models\DamagePhoto;
 use App\Models\Household;
 use App\Models\ShelterRepairRequest;
 use App\Services\DamageGradingService;
+use App\Support\EvidencePhotos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Feature 13 – damage assessments: list by grade and block, record with photos, finalise.
@@ -54,16 +59,10 @@ class DamageAssessmentController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreDamageAssessmentRequest $request): RedirectResponse
     {
         $this->authorize('create', DamageAssessment::class);
-        $data = $request->validate($this->rules() + [
-            'household_code' => ['nullable', 'string', 'max:20'],
-            'shelter_repair_request_id' => ['nullable', 'integer', 'exists:shelter_repair_requests,id'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'photos' => ['required', 'array', 'min:1', 'max:'.config('damage.max_photos')],
-            'photos.*' => ['image', 'max:'.config('damage.photo_max_kb')],
-        ], ['photos.required' => 'Add at least one photo of the damage.']);
+        $data = $request->validated();
         if (! empty($data['household_code'])) {
             $household = Household::where('code', strtoupper(trim($data['household_code'])))->first();
             if (! $household) {
@@ -84,21 +83,30 @@ class DamageAssessmentController extends Controller
         return view('damage.show', $this->formData() + ['assessment' => $assessment]);
     }
 
-    public function update(Request $request, DamageAssessment $assessment): RedirectResponse
+    public function update(UpdateDamageAssessmentRequest $request, DamageAssessment $assessment): RedirectResponse
     {
         $this->authorize('update', $assessment);
-        $this->grading->update($assessment, $request->validate($this->rules()), $request->user());
+        $this->grading->update($assessment, $request->validated(), $request->user());
 
         return redirect()->route('damage.show', $assessment)->with('success', "Re-graded: {$assessment->grade->label()} ({$assessment->score}/100).");
     }
 
-    public function addPhotos(Request $request, DamageAssessment $assessment): RedirectResponse
+    public function addPhotos(AddPhotosDamageAssessmentRequest $request, DamageAssessment $assessment): RedirectResponse
     {
         $this->authorize('update', $assessment);
-        $request->validate(['photos' => ['required', 'array', 'min:1'], 'photos.*' => ['image', 'max:'.config('damage.photo_max_kb')]]);
+        $request->validated();
         $this->grading->addPhotos($assessment, $request->file('photos', []), $request->user());
 
         return redirect()->route('damage.show', $assessment)->with('success', 'Photo(s) added.');
+    }
+
+    /** A photo is evidence about a household: it is served here, after the policy check, and not from a public folder. */
+    public function photo(DamageAssessment $assessment, DamagePhoto $photo): StreamedResponse
+    {
+        $this->authorize('view', $assessment);
+        abort_unless($photo->damage_assessment_id === $assessment->id, 404);
+
+        return EvidencePhotos::response($photo->path, $photo->original_name);
     }
 
     public function finalise(Request $request, DamageAssessment $assessment): RedirectResponse
@@ -111,24 +119,6 @@ class DamageAssessmentController extends Controller
         }
 
         return redirect()->route('damage.show', $assessment)->with('success', $message);
-    }
-
-    /** @return array<string, array> */
-    private function rules(): array
-    {
-        return [
-            'cause' => ['required', Rule::in(array_keys(DamageAssessment::CAUSES))],
-            'damaged_on' => ['nullable', 'date', 'before_or_equal:today'],
-            'shelter_number' => ['nullable', 'string', 'max:30'],
-            'roof_damage_pct' => ['required', 'integer', 'min:0', 'max:100'],
-            'wall_damage_pct' => ['required', 'integer', 'min:0', 'max:100'],
-            'floor' => ['required', Rule::in(array_keys(DamageAssessment::FLOOR))],
-            'structure' => ['required', Rule::in(array_keys(DamageAssessment::STRUCTURE))],
-            'water' => ['required', Rule::in(array_keys(DamageAssessment::WATER))],
-            'exposure' => ['required', Rule::in(array_keys(DamageAssessment::EXPOSURE))],
-            'occupied' => ['nullable', 'boolean'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ];
     }
 
     /** @return array<string,mixed> */

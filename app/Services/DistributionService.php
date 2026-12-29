@@ -77,7 +77,6 @@ class DistributionService
         }
 
         return DistributionSession::create([
-            'code' => DistributionSession::nextCode(),
             'distribution_point_id' => $point->id,
             'assistance_cycle_id' => $cycle->id,
             'warehouse_id' => $warehouse->id,

@@ -28,7 +28,7 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="">Any status</option>
                 @foreach($statuses as $s)
                     <option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>
@@ -36,7 +36,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <select name="category" class="form-select">
+            <select aria-label="Category" name="category" class="form-select">
                 <option value="">Any category</option>
                 @foreach($categories as $v => $l)
                     <option value="{{ $v }}" @selected(request('category') === $v)>{{ $l }}</option>
@@ -44,7 +44,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <select name="urgency" class="form-select">
+            <select aria-label="Urgency" name="urgency" class="form-select">
                 <option value="">Any urgency</option>
                 @foreach($urgencies as $u)
                     <option value="{{ $u->value }}" @selected(request('urgency') === $u->value)>{{ $u->label() }}</option>

@@ -131,7 +131,7 @@
                                                         <input type="number" step="0.01" min="0.01" max="{{ $material->remaining() }}" name="quantity"
                                                                value="{{ $material->remaining() }}" class="form-control form-control-sm" style="width:90px" required>
                                                         @if($stockBatches->isNotEmpty())
-                                                            <select name="stock_batch_id" class="form-select form-select-sm" required>
+                                                            <select aria-label="Stock batch" name="stock_batch_id" class="form-select form-select-sm" required>
                                                                 <option value="">Stock batch…</option>
                                                                 @foreach($stockBatches as $batch)
                                                                     <option value="{{ $batch->id }}">#{{ $batch->id }}@if(method_exists($batch, 'balance')) · bal {{ $batch->balance() }}@endif</option>

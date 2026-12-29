@@ -29,3 +29,5 @@ Admin (both); all staff can view stock, ledger and reports.
 quantity, duplicate batch); roles; issue over balance; expired batch; append-only guard; transfer approval
 writes both entries; transfer quantity limits; rejected transfer; derived balances and reconciliation; expiry
 report.
+
+**Final review.** A withdrawal (issue, dispatch loading, handover, transfer approval) reads the batch balance while holding the batch row, so two people issuing at the same moment cannot both take the last units.

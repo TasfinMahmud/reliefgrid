@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\VoucherProgrammeStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class VoucherProgramme extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'VP-%05d';
+
     protected $fillable = [
         'code', 'name', 'assistance_cycle_id', 'currency', 'base_value', 'per_member_value', 'max_value',
         'valid_from', 'valid_until', 'status', 'created_by', 'issued_by', 'issued_at', 'closed_by', 'closed_at', 'notes',
@@ -83,10 +88,5 @@ class VoucherProgramme extends Model
     public function money(float|string|null $amount): string
     {
         return $this->currency.' '.number_format((float) $amount, 2);
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('VP-%05d', ((int) static::max('id')) + 1);
     }
 }

@@ -24,13 +24,13 @@
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3"><input name="q" class="form-control" value="{{ request('q') }}" placeholder="Service or partner name"></div>
         <div class="col-md-3">
-            <select name="category" class="form-select">
+            <select aria-label="Category" name="category" class="form-select">
                 <option value="">Any category</option>
                 @foreach($categories as $v => $l)<option value="{{ $v }}" @selected(request('category') === $v)>{{ $l }}</option>@endforeach
             </select>
         </div>
         <div class="col-md-3">
-            <select name="block" class="form-select">
+            <select aria-label="Block" name="block" class="form-select">
                 <option value="">Any block</option>
                 @foreach($blocks as $b)<option value="{{ $b->id }}" @selected(request('block') == $b->id)>{{ $b->display_name }}</option>@endforeach
             </select>

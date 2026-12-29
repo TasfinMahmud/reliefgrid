@@ -225,7 +225,6 @@ class ComplaintTriageService
                 $text = trim((string) $data['raw_text']);
                 $receivedAt = isset($data['received_at']) ? Carbon::parse($data['received_at']) : now();
                 $intake = ComplaintIntake::create([
-                    'code' => ComplaintIntake::nextCode(),
                     'channel' => $data['channel'],
                     'sender' => $data['sender'] ?? null,
                     'raw_text' => $text,

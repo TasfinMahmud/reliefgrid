@@ -75,14 +75,19 @@ class StockService
         if ($batch->isExpired()) {
             throw ValidationException::withMessages(['stock_batch_id' => 'This batch has expired and cannot be issued.']);
         }
-        $balance = $this->batchBalance($batch);
-        if ($quantity > $balance) {
-            throw ValidationException::withMessages([
-                'quantity' => sprintf('Only %s %s available in batch %s.', number_format($balance, 2), $batch->item->unit, $batch->batch_number),
-            ]);
-        }
 
-        return DB::transaction(fn () => $this->record($batch, MovementType::Issue, -$quantity, $actor, $reference, $note ?? 'Stock issued'));
+        return DB::transaction(function () use ($batch, $quantity, $actor, $reference, $note) {
+            // One withdrawal per batch at a time: the balance is read while the batch row is held, so two
+            // people issuing at the same moment cannot both take the last units.
+            $balance = $this->lockedBalance($batch);
+            if ($quantity > $balance) {
+                throw ValidationException::withMessages([
+                    'quantity' => sprintf('Only %s %s available in batch %s.', number_format($balance, 2), $batch->item->unit, $batch->batch_number),
+                ]);
+            }
+
+            return $this->record($batch, MovementType::Issue, -$quantity, $actor, $reference, $note ?? 'Stock issued');
+        });
     }
 
     /**
@@ -136,11 +141,11 @@ class StockService
 
         $source = $transfer->batch;
         $qty = (float) $transfer->quantity;
-        if ($qty > $this->batchBalance($source)) {
-            throw ValidationException::withMessages(['quantity' => 'The source batch no longer holds enough stock for this transfer.']);
-        }
 
         return DB::transaction(function () use ($transfer, $approver, $note, $source, $qty) {
+            if ($qty > $this->lockedBalance($source)) {
+                throw ValidationException::withMessages(['quantity' => 'The source batch no longer holds enough stock for this transfer.']);
+            }
             $destination = StockBatch::firstOrCreate(
                 [
                     'warehouse_id' => $transfer->to_warehouse_id,
@@ -318,6 +323,14 @@ class StockService
             'balance' => round((float) ($sums[$b->id] ?? 0), 2),
             'expired' => $b->isExpired(),
         ])->filter(fn ($row) => $row['balance'] > 0)->values();
+    }
+
+    /** The batch balance, read while holding the batch row for the rest of the transaction. Call inside DB::transaction(). */
+    private function lockedBalance(StockBatch $batch): float
+    {
+        StockBatch::whereKey($batch->getKey())->lockForUpdate()->first();
+
+        return $this->batchBalance($batch);
     }
 
     private function record(StockBatch $batch, MovementType $type, float $signedQuantity, User $actor, ?Model $reference, ?string $note): StockMovement

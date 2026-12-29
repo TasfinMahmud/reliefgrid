@@ -24,6 +24,7 @@ class ShelterRepairTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake('local');
         $this->seed();
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ReferralStatus;
 use App\Enums\ReferralUrgency;
 use App\Enums\ServiceCategory;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Referral extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'REF-%05d';
+
     protected $fillable = [
         'code', 'partner_service_id', 'household_id', 'block_id', 'grievance_id', 'person_name', 'person_age', 'person_sex', 'contact',
         'urgency', 'reason', 'consent_given', 'consent_recorded_at', 'status', 'referred_by', 'referred_at', 'feedback_due_at',
@@ -115,10 +120,5 @@ class Referral extends Model
     public function isConfidential(): bool
     {
         return $this->service?->category === ServiceCategory::Protection;
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('REF-%05d', (int) static::max('id') + 1);
     }
 }

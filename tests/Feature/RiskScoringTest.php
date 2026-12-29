@@ -50,7 +50,7 @@ class RiskScoringTest extends TestCase
     private function incident(Block $block, string $hazard, int $monthsAgo = 2): void
     {
         Incident::create([
-            'code' => Incident::nextCode(), 'block_id' => $block->id, 'hazard_type' => $hazard, 'title' => ucfirst($hazard),
+            'block_id' => $block->id, 'hazard_type' => $hazard, 'title' => ucfirst($hazard),
             'description' => 'Recorded for the risk test', 'occurred_at' => now()->subMonths($monthsAgo), 'status' => 'closed', 'reported_by' => $this->field->id,
         ]);
     }

@@ -9,7 +9,7 @@
             <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search name or email">
         </div>
         <div class="col-md-3">
-            <select name="role" class="form-select">
+            <select aria-label="Role" name="role" class="form-select">
                 <option value="">All roles</option>
                 @foreach($roles as $value => $label)
                     <option value="{{ $value }}" @selected(request('role') === $value)>{{ $label }}</option>

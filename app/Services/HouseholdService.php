@@ -29,7 +29,6 @@ class HouseholdService
     {
         return DB::transaction(function () use ($data, $actor, $issueToken) {
             $household = new Household($data);
-            $household->code = Household::nextCode();
             $household->status = HouseholdStatus::Active;
             $household->registered_by = $actor->id;
 

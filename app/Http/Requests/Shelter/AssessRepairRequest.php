@@ -10,7 +10,7 @@ class AssessRepairRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // role + state checked by ShelterRepairRequestPolicy@assess in the controller
+        return $this->user()->can('assess', $this->route('repair')); // role + state checked by ShelterRepairRequestPolicy@assess in the controller
     }
 
     public function rules(): array

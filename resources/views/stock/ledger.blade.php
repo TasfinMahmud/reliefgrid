@@ -8,7 +8,7 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="warehouse_id" class="form-select">
+            <select aria-label="Warehouse" name="warehouse_id" class="form-select">
                 <option value="">All warehouses</option>
                 @foreach($warehouses as $w)
                     <option value="{{ $w->id }}" @selected(request('warehouse_id') == $w->id)>{{ $w->display_name }}</option>
@@ -16,7 +16,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <select name="item_id" class="form-select">
+            <select aria-label="Item" name="item_id" class="form-select">
                 <option value="">All items</option>
                 @foreach($items as $i)
                     <option value="{{ $i->id }}" @selected(request('item_id') == $i->id)>{{ $i->name }}</option>
@@ -24,7 +24,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <select name="type" class="form-select">
+            <select aria-label="Type" name="type" class="form-select">
                 <option value="">All types</option>
                 @foreach($types as $t)
                     <option value="{{ $t->value }}" @selected(request('type') === $t->value)>{{ $t->label() }}</option>

@@ -5,6 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\ReferralStatus;
 use App\Enums\ReferralUrgency;
 use App\Enums\ServiceCategory;
+use App\Http\Requests\Referrals\CloseReferralRequest;
+use App\Http\Requests\Referrals\CompleteReferralRequest;
+use App\Http\Requests\Referrals\DecideReferralRequest;
+use App\Http\Requests\Referrals\NoteReferralRequest;
+use App\Http\Requests\Referrals\StartReferralRequest;
+use App\Http\Requests\Referrals\StoreReferralRequest;
 use App\Models\Block;
 use App\Models\Grievance;
 use App\Models\Household;
@@ -14,7 +20,6 @@ use App\Services\PartnerDirectoryService;
 use App\Services\ReferralService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -73,23 +78,10 @@ class ReferralController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreReferralRequest $request): RedirectResponse
     {
         $this->authorize('create', Referral::class);
-        $data = $request->validate([
-            'partner_service_id' => ['required', 'integer', 'exists:partner_services,id'],
-            'household_code' => ['nullable', 'string', 'max:20'],
-            'block_id' => ['nullable', 'integer', 'exists:blocks,id'],
-            'grievance_id' => ['nullable', 'integer'],
-            'person_name' => ['required', 'string', 'min:2', 'max:120'],
-            'person_age' => ['nullable', 'integer', 'min:0', 'max:120'],
-            'person_sex' => ['nullable', Rule::in(['female', 'male', 'other'])],
-            'contact' => ['nullable', 'string', 'max:60'],
-            'urgency' => ['required', Rule::enum(ReferralUrgency::class)],
-            'reason' => ['required', 'string', 'min:10', 'max:3000'],
-            'consent_given' => ['accepted'],
-            'referred_at' => ['nullable', 'date', 'before_or_equal:now'],
-        ], ['consent_given.accepted' => 'The person must agree to their details being shared with the partner.']);
+        $data = $request->validated();
 
         if (! empty($data['household_code'])) {
             $household = Household::where('code', strtoupper(trim($data['household_code'])))->first();
@@ -111,46 +103,46 @@ class ReferralController extends Controller
         return view('referrals.show', ['referral' => $referral, 'grievance' => $referral->grievance(), 'capacity' => $this->service->capacity($referral->service, $referral->referred_at)]);
     }
 
-    public function decide(Request $request, Referral $referral): RedirectResponse
+    public function decide(DecideReferralRequest $request, Referral $referral): RedirectResponse
     {
         $this->authorize('act', $referral);
-        $data = $request->validate(['decision' => ['required', Rule::in(['accepted', 'declined'])], 'feedback' => ['nullable', 'string', 'max:2000']]);
+        $data = $request->validated();
         $this->service->decide($referral, $data['decision'] === 'accepted', $data['feedback'] ?? null, $request->user());
 
         return redirect()->route('referrals.show', $referral)->with('success', 'Partner reply recorded: '.$data['decision'].'.');
     }
 
-    public function start(Request $request, Referral $referral): RedirectResponse
+    public function start(StartReferralRequest $request, Referral $referral): RedirectResponse
     {
         $this->authorize('act', $referral);
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:2000']]);
+        $data = $request->validated();
         $this->service->start($referral, $data['note'] ?? null, $request->user());
 
         return redirect()->route('referrals.show', $referral)->with('success', 'Service started.');
     }
 
-    public function complete(Request $request, Referral $referral): RedirectResponse
+    public function complete(CompleteReferralRequest $request, Referral $referral): RedirectResponse
     {
         $this->authorize('act', $referral);
-        $data = $request->validate(['outcome' => ['required', 'string', 'min:5', 'max:3000']]);
+        $data = $request->validated();
         $this->service->complete($referral, $data['outcome'], $request->user());
 
         return redirect()->route('referrals.show', $referral)->with('success', 'Referral completed.');
     }
 
-    public function close(Request $request, Referral $referral): RedirectResponse
+    public function close(CloseReferralRequest $request, Referral $referral): RedirectResponse
     {
         $this->authorize('close', $referral);
-        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:3000']]);
+        $data = $request->validated();
         $this->service->close($referral, $data['reason'], $request->user());
 
         return redirect()->route('referrals.show', $referral)->with('success', 'Referral closed.');
     }
 
-    public function note(Request $request, Referral $referral): RedirectResponse
+    public function note(NoteReferralRequest $request, Referral $referral): RedirectResponse
     {
         $this->authorize('act', $referral);
-        $data = $request->validate(['note' => ['required', 'string', 'min:3', 'max:2000']]);
+        $data = $request->validated();
         $this->service->note($referral, $data['note'], $request->user());
 
         return redirect()->route('referrals.show', $referral)->with('success', 'Note added.');

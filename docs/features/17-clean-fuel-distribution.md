@@ -48,3 +48,5 @@ too; Coordinator/Admin reactivate suspended enrolments and record exits; everyon
 reference; enrolment validation (unknown, inactive, duplicate, empty stock); on-time and early refills;
 overdue / due-soon / review lists, monitoring page and dashboard; safety check suspension and reactivation;
 exchange, return and exit; coverage by block; permissions.
+
+**Final review.** A refill cannot be dated before the previous handover; two refills sent at the same moment are handled one after the other (row lock), so the second is recognised as early. A household that left the programme can be enrolled again: the same enrolment is reopened, a new starter kit is recorded and the earlier exit is kept in the notes and the handover history.

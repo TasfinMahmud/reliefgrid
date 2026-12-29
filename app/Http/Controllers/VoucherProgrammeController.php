@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Vouchers\StoreVoucherProgrammeRequest;
 use App\Models\AssistanceCycle;
 use App\Models\Block;
 use App\Models\Voucher;
@@ -39,19 +40,10 @@ class VoucherProgrammeController extends Controller
         return view('vouchers.programmes.create', ['cycles' => AssistanceCycle::active()->orderByDesc('starts_on')->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreVoucherProgrammeRequest $request): RedirectResponse
     {
         $this->authorize('create', VoucherProgramme::class);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'assistance_cycle_id' => ['required', 'integer', 'exists:assistance_cycles,id'],
-            'base_value' => ['required', 'numeric', 'min:0', 'max:100000'],
-            'per_member_value' => ['required', 'numeric', 'min:0', 'max:100000'],
-            'max_value' => ['nullable', 'numeric', 'min:1', 'max:1000000'],
-            'valid_from' => ['required', 'date'],
-            'valid_until' => ['required', 'date', 'after_or_equal:valid_from', 'after_or_equal:today'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $programme = $this->service->createProgramme($data, $request->user());
 
         return redirect()->route('cash.programmes.show', $programme)->with('success', "Programme {$programme->code} created as a draft. Check the preview, then issue the vouchers.");

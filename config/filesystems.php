@@ -28,6 +28,12 @@ return [
     |
     */
 
+    /*
+    | Disk for photos that are evidence about a household (repair verification and damage photos).
+    | It must be a private disk: the pictures are only served by a controller after a policy check.
+    */
+    'evidence_disk' => env('EVIDENCE_DISK', 'local'),
+
     'disks' => [
 
         'local' => [

@@ -8,7 +8,7 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="">Any status</option>
                 @foreach($statuses as $s)
                     <option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>
@@ -16,7 +16,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <select name="block_id" class="form-select">
+            <select aria-label="Block" name="block_id" class="form-select">
                 <option value="">All blocks</option>
                 @foreach($blocks as $b)
                     <option value="{{ $b->id }}" @selected(request('block_id') == $b->id)>{{ $b->display_name }}</option>
@@ -24,7 +24,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <select name="hazard_type" class="form-select">
+            <select aria-label="Hazard type" name="hazard_type" class="form-select">
                 <option value="">Any hazard</option>
                 @foreach($hazardTypes as $v => $l)
                     <option value="{{ $v }}" @selected(request('hazard_type') === $v)>{{ $l }}</option>

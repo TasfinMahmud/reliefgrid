@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\ServiceCategory;
 use App\Enums\ServiceStatus;
+use App\Http\Requests\Partners\PartnerServiceRequest;
+use App\Http\Requests\Partners\StatusPartnerServiceRequest;
 use App\Models\Block;
 use App\Models\Partner;
 use App\Models\PartnerService;
@@ -11,7 +13,6 @@ use App\Models\Referral;
 use App\Services\PartnerDirectoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -67,7 +68,7 @@ class PartnerServiceController extends Controller
         return view('partners.services.form', $this->formData($partner, new PartnerService(['status' => ServiceStatus::Active, 'category' => ServiceCategory::Health])));
     }
 
-    public function store(Request $request, Partner $partner): RedirectResponse
+    public function store(PartnerServiceRequest $request, Partner $partner): RedirectResponse
     {
         $this->authorize('create', PartnerService::class);
         $service = $this->directory->createService($partner, $this->validated($request), $request->user());
@@ -82,7 +83,7 @@ class PartnerServiceController extends Controller
         return view('partners.services.form', $this->formData($service->partner, $service));
     }
 
-    public function update(Request $request, PartnerService $service): RedirectResponse
+    public function update(PartnerServiceRequest $request, PartnerService $service): RedirectResponse
     {
         $this->authorize('update', $service);
         $this->directory->updateService($service, $this->validated($request), $request->user());
@@ -90,32 +91,19 @@ class PartnerServiceController extends Controller
         return redirect()->route('partners.services.show', $service)->with('success', 'Service updated.');
     }
 
-    public function status(Request $request, PartnerService $service): RedirectResponse
+    public function status(StatusPartnerServiceRequest $request, PartnerService $service): RedirectResponse
     {
         $this->authorize('update', $service);
-        $data = $request->validate(['status' => ['required', Rule::enum(ServiceStatus::class)]]);
+        $data = $request->validated();
         $this->directory->setStatus($service, ServiceStatus::from($data['status']), $request->user());
 
         return back()->with('success', "Service marked {$service->status->label()}.");
     }
 
     /** @return array<string,mixed> */
-    private function validated(Request $request): array
+    private function validated(PartnerServiceRequest $request): array
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:150'],
-            'category' => ['required', Rule::enum(ServiceCategory::class)],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'location' => ['nullable', 'string', 'max:200'],
-            'opening_hours' => ['nullable', 'string', 'max:120'],
-            'daily_capacity' => ['nullable', 'integer', 'min:1', 'max:5000'],
-            'referral_required' => ['nullable', 'boolean'],
-            'status' => ['required', Rule::enum(ServiceStatus::class)],
-            'valid_from' => ['nullable', 'date'],
-            'valid_to' => ['nullable', 'date', 'after_or_equal:valid_from'],
-            'block_ids' => ['required', 'array', 'min:1'],
-            'block_ids.*' => ['integer', 'exists:blocks,id'],
-        ], ['block_ids.required' => 'Choose at least one block the service covers.']);
+        $data = $request->validated();
         $data['referral_required'] = $request->boolean('referral_required');
 
         return $data;

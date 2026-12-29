@@ -60,3 +60,5 @@ drawn the same way by the seeder. With graded field photos only the training dat
 with photos and household lookup; validation (photo, block, household, percentages); EXIF GPS; re-grading,
 finalising and the repair request severity/event; finalise guards and closed requests; photo limit and
 permissions; per-block overview, filters and dashboard; ML adjustment and local fallback.
+
+**Final review.** Damage photos are stored on the private disk and served by `damage.photos.show` after the policy check (the original file, with its GPS data, never leaves the signed-in area). Input goes through `StoreDamageAssessmentRequest` / `UpdateDamageAssessmentRequest`, which share the checklist rules.

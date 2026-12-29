@@ -38,6 +38,7 @@ class DamageGradingTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake('local');
         $this->assessor = User::factory()->shelterAssessor()->create();
         $this->field = User::factory()->fieldOfficer()->create();
         $this->warehouse = User::factory()->warehouseOfficer()->create();
@@ -97,7 +98,7 @@ class DamageGradingTest extends TestCase
         $this->assertSame('draft', $assessment->status);
         $this->assertSame('checklist', $assessment->method);
         $this->assertCount(2, $assessment->photos);
-        Storage::disk('public')->assertExists($assessment->photos->first()->path);
+        Storage::disk('local')->assertExists($assessment->photos->first()->path);
         $this->assertSame('none', $assessment->photos->first()->geo_source);
         $this->assertNotNull($assessment->photos->first()->features['brightness'] ?? null);
         $this->assertStringContainsString('Partial rebuild', $assessment->recommendation()['action']);

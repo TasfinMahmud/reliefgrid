@@ -22,7 +22,7 @@
                         <td class="text-end">{{ number_format($site->capacity) }}</td>
                         <td class="text-end">{{ number_format($site->current_occupancy) }} <span class="text-muted small">({{ $site->occupancyRate() }}%)</span></td>
                         <td>
-                            <div class="progress" style="height: 8px;" role="progressbar" aria-valuenow="{{ $site->occupancyRate() }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress" style="height: 8px;" role="progressbar" aria-label="Occupancy of {{ $site->name }}" aria-valuenow="{{ $site->occupancyRate() }}" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar {{ $site->occupancyRate() >= 100 ? 'bg-danger' : ($site->occupancyRate() >= 80 ? 'bg-warning' : 'bg-success') }}" style="width: {{ min($site->occupancyRate(), 100) }}%"></div>
                             </div>
                         </td>

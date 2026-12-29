@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ClaimStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class VendorClaim extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'CLM-%05d';
+
     protected $fillable = [
         'code', 'vendor_id', 'period_from', 'period_to', 'claimed_amount', 'verified_amount', 'difference',
         'redemption_count', 'invoice_reference', 'status', 'submitted_by', 'submitted_at', 'reviewed_by', 'reviewed_at',
@@ -65,10 +70,5 @@ class VendorClaim extends Model
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereIn('status', [ClaimStatus::Reconciled->value, ClaimStatus::Discrepancy->value, ClaimStatus::Approved->value]);
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('CLM-%05d', ((int) static::max('id')) + 1);
     }
 }

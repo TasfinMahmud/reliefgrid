@@ -90,7 +90,7 @@ class Feature06ForecastSeeder extends Seeder
                 }
                 $day = now()->subWeeks($weeksAgo)->subDays(2)->setTime(9, 0);
                 $session = DistributionSession::create([
-                    'code' => DistributionSession::nextCode(), 'distribution_point_id' => $point->id, 'assistance_cycle_id' => $october->id,
+                    'distribution_point_id' => $point->id, 'assistance_cycle_id' => $october->id,
                     'warehouse_id' => $point->warehouse_id, 'session_date' => $day->toDateString(), 'status' => 'closed',
                     'opened_by' => $field->id, 'opened_at' => $day, 'closed_by' => $field->id, 'closed_at' => $day->copy()->addHours(6),
                     'closing_notes' => 'Weekly collection (October cycle).',

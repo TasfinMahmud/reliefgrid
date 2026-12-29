@@ -28,7 +28,7 @@ class PartnerDirectoryService
     /** @param array<string,mixed> $data */
     public function createPartner(array $data): Partner
     {
-        return Partner::create($data + ['code' => Partner::nextCode(), 'is_active' => $data['is_active'] ?? true]);
+        return Partner::create($data + ['is_active' => $data['is_active'] ?? true]);
     }
 
     /** @param array<string,mixed> $data */
@@ -50,7 +50,7 @@ class PartnerDirectoryService
 
         return DB::transaction(function () use ($partner, $data, $actor) {
             $service = PartnerService::create(collect($data)->except('block_ids')->all() + [
-                'code' => PartnerService::nextCode(), 'partner_id' => $partner->id, 'status' => $data['status'] ?? ServiceStatus::Active, 'updated_by' => $actor->id,
+                'partner_id' => $partner->id, 'status' => $data['status'] ?? ServiceStatus::Active, 'updated_by' => $actor->id,
             ]);
             $service->blocks()->sync($data['block_ids'] ?? []);
 

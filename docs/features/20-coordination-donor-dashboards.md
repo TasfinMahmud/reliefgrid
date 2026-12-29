@@ -46,3 +46,5 @@ create and revoke donor links; a donor needs no account — the link is the key.
 filtering; sections present only for installed features and the headline; block table and CSV export;
 dashboard, custom period, print view and widget; donor link permissions, public access, views, revocation
 and expiry; donor page privacy; seeder idempotence.
+
+**Final review.** The block table is computed with one grouped query per column and each section once per request, so the report costs about 80 queries whatever the number of blocks and plots. Donor pages are rate-limited per visitor (30 a minute), leave out the internal "Data protection" section and show counts from 1 to 4 for complaints, protection cases and referrals as "fewer than 5" (`config/reporting.php`, key `donor`).

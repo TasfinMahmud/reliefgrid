@@ -17,4 +17,5 @@ Route::post('repairs/{repair}/approve', [ShelterRepairController::class, 'approv
 Route::post('repairs/{repair}/reject', [ShelterRepairController::class, 'reject'])->name('repairs.reject');
 Route::post('repairs/{repair}/materials/{material}/issue', [ShelterRepairController::class, 'issueMaterial'])->name('repairs.materials.issue');
 Route::post('repairs/{repair}/photos', [ShelterRepairController::class, 'addPhoto'])->name('repairs.photos.store');
+Route::get('repairs/{repair}/photos/{photo}', [ShelterRepairController::class, 'photo'])->name('repairs.photos.show');
 Route::post('repairs/{repair}/complete', [ShelterRepairController::class, 'complete'])->name('repairs.complete');

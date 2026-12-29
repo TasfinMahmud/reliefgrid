@@ -10,13 +10,13 @@ use App\Models\Household;
 use App\Models\ShelterRepairEvent;
 use App\Models\ShelterRepairRequest;
 use App\Models\User;
+use App\Support\EvidencePhotos;
 use App\Support\MlService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -160,7 +160,6 @@ class DamageGradingService
 
         return DB::transaction(function () use ($data, $files, $actor, $household, $repair, $blockId, $checklist) {
             $assessment = DamageAssessment::create([
-                'code' => DamageAssessment::nextCode(),
                 'household_id' => $household?->id ?? $repair?->household_id,
                 'block_id' => $blockId,
                 'shelter_repair_request_id' => $repair?->id,
@@ -278,7 +277,7 @@ class DamageGradingService
         $exif = class_exists(ShelterRepairService::class) ? app(ShelterRepairService::class) : null;
         foreach ($files as $file) {
             $geo = $exif?->extractExifGps($file->getRealPath());
-            $path = $file->store('damage-photos/'.$assessment->code, 'public');
+            $path = EvidencePhotos::store($file, 'damage-photos/'.$assessment->code);
             $assessment->photos()->create([
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
@@ -295,7 +294,7 @@ class DamageGradingService
     /** Recompute score, grade and drivers (checklist, plus the photo model when a service is configured). */
     private function regrade(DamageAssessment $assessment): void
     {
-        $paths = $assessment->photos()->get()->map(fn (DamagePhoto $p) => Storage::disk('public')->path($p->path))->all();
+        $paths = $assessment->photos()->get()->map(fn (DamagePhoto $p) => EvidencePhotos::path($p->path))->filter()->values()->all();
         $model = $this->photoModel($paths, $assessment->checklist);
         $result = $this->grade($assessment->checklist, $model['adjustment'] ?? 0, $model['note'] ?? null);
         $assessment->fill([

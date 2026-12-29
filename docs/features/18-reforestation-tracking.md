@@ -53,3 +53,5 @@ survival rate, replant flag and unknown-issue filtering; establishment timing an
 without planting and survey-overdue rule; weighted block summary with vegetation cover; registration,
 planting and survey through the pages with validation; permissions, close and reopen; dashboard widget;
 seeder idempotence and demo states.
+
+**Final review.** Lists load planted totals and the latest survey with the plots (`ReforestationPlot::withFigures()`), so the page costs the same number of queries for 7 or 700 plots. A survey cannot be dated before the first planting, a closed plot takes no survey, and rule violations come back as ordinary validation messages.

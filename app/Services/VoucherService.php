@@ -53,7 +53,6 @@ class VoucherService
         }
 
         return VoucherProgramme::create($data + [
-            'code' => VoucherProgramme::nextCode(),
             'currency' => 'BDT',
             'status' => VoucherProgrammeStatus::Draft,
             'created_by' => $actor->id,
@@ -257,7 +256,6 @@ class VoucherService
             $difference = round($claimed - $verified, 2);
 
             $claim = VendorClaim::create([
-                'code' => VendorClaim::nextCode(),
                 'vendor_id' => $vendor->id,
                 'period_from' => $data['period_from'] ?? null,
                 'period_to' => $data['period_to'],

@@ -52,7 +52,7 @@ Sprint goals and attainment are tracked in [`docs/SPRINTS.md`](docs/SPRINTS.md).
 | Frontend | Blade templates, Bootstrap 5.3, Alpine.js, Vite; `qrcode` (client-side QR rendering) |
 | Database | PostgreSQL 16/17 (SQLite supported for quick local demos and used in-memory for the automated tests) |
 | Auth | Laravel Breeze (bcrypt password hashing, session authentication, rate-limited login) |
-| Testing | PHPUnit 11 feature tests (243 tests; each feature adds its own); pytest for the ML service (16 tests) |
+| Testing | PHPUnit 11 feature tests (257 tests; each feature adds its own, plus cross-feature guards); pytest for the ML service (16 tests) |
 | AI features | Transparent rule/keyword models in PHP (duplicate scoring, Holt forecasting, bilingual triage, damage grading), and an optional Python FastAPI service (`ml-service/`, scikit-learn and statsmodels) with trained models that the same features call when `ML_SERVICE_URL` is set |
 
 ## Running the project on Windows
@@ -107,7 +107,6 @@ DB_PASSWORD=your-postgres-password
 
 ```powershell
 php artisan migrate --seed
-php artisan storage:link
 ```
 
 `migrate --seed` creates all tables and loads a demo dataset (6 blocks, 24 households with tokens, an active
@@ -115,7 +114,8 @@ and a draft assistance cycle, warehouses with stock, distribution sessions, disp
 grievances, block risk scores, review flags, a demand forecast, partner services, referrals, a day of
 complaints to triage, graded shelter damage with photos, LPG enrolments, reforestation plots, a week of
 access-log rows and two donor links – each feature adds its own demo data). To reset everything later:
-`php artisan migrate:fresh --seed`. `storage:link` makes uploaded verification and damage photos visible.
+`php artisan migrate:fresh --seed`. Uploaded repair and damage photos are kept on the private disk
+(`storage/app/private`) and shown only to signed-in staff, so no `storage:link` is needed.
 
 ### 5. Run it
 
@@ -180,8 +180,8 @@ cover the link fake its answers. The service has its own tests (`python -m pytes
 * **Views** (`resources/views`) are Blade templates with Bootstrap 5 markup. They only present data and
   collect input; they contain no business logic beyond `@can` checks for showing/hiding actions.
 * **Controllers** (`app/Http/Controllers`) coordinate requests: they authorise through **Policies**
-  (`app/Policies`), validate through **Form Requests** (`app/Http/Requests`), call a service or model, and
-  return a view or redirect. Route definitions are in `routes/web.php` (application) and `routes/auth.php`
+  (`app/Policies`), validate through **Form Requests** (`app/Http/Requests/<Feature>`, one class per action,
+  which also checks the policy before any rule runs), call a service or model, and return a view or redirect. Route definitions are in `routes/web.php` (application) and `routes/auth.php`
   (Breeze authentication).
 
 See [`docs/MVC_MAPPING.md`](docs/MVC_MAPPING.md) for a table of every model, view and controller per feature.
@@ -276,6 +276,23 @@ How these were measured, and their limits, is in [`ml-service/MODEL_CARD.md`](ml
 [`ml-service/README.md`](ml-service/README.md). `php artisan ml:export-rules` keeps the service's copy of the
 point tables and keyword lists in step with `config/*.php`.
 
+## Quality checks (all twenty features)
+
+The whole application was put through the same checks before the final submission, and each is now a test
+or a rule in `CONTRIBUTING.md`:
+
+| Check | Result |
+|-------|--------|
+| Malformed input on every route (`HostileInputTest`: arrays for text, text for numbers and dates, out-of-range numbers, control characters) | no server error on any of the routes, signed in or not |
+| Database queries per page (130 pages measured with the demo data) | no page repeats a query per row; a list or report costs the same number of queries whatever the number of plots and blocks (`QualityGuardsTest`) |
+| Accessibility (axe-core, WCAG 2 A and AA, 123 pages) and phone width (390 px) | no violation, no sideways overflow |
+| Input validation | every write action has its own Form Request class that authorises first (106 classes) |
+| Exports | every CSV goes through `App\Support\Csv`, which neutralises spreadsheet formulas |
+| Personal photos | repair and damage photos are on the private disk and served by a controller after the policy check |
+| Audit trail | the data-access log cannot be deleted with an account; accounts are closed, not removed; a failure to log is reported |
+| Record codes | derived from the row's own id inside the insert (`HasRecordCode`), so two simultaneous saves cannot collide |
+| Public pages | donor links, registration and password reset are rate-limited; donor pages hide counts below 5 for complaints and referrals |
+
 ## Notes and known limitations (Sprint 4)
 
 * The offline counter has been tested in Chrome/Edge with the network switched off; it has not yet been
@@ -297,9 +314,15 @@ point tables and keyword lists in step with `config/*.php`.
 * Damage grading (Feature 13) reads EXIF position and picture statistics with GD; the ML service's photo
   model only adjusts the checklist score, bounded to ±15 points and shown as its own driver.
 * The access log (Feature 19) covers the record pages listed in `config/access.php`; list pages and search
-  results are not logged. Log rows are kept 180 days.
+  results are not logged. Log rows are kept 180 days. "Close account" on the profile page switches the
+  account off; the person's row, their records and their access trail stay.
 * Donor links (Feature 20) are public to anyone holding the URL until they expire or are revoked; they show
-  aggregated figures only.
+  aggregated figures only, counts below 5 for complaints, protection cases and referrals appear as "fewer
+  than 5", and the pages allow 30 requests a minute per visitor (`config/reporting.php`).
+* Photos uploaded before this version sit in `storage/app/public`; each is moved to the private disk the
+  first time it is opened. After `migrate:fresh --seed` the old `storage/app/public/*-photos` folders can be
+  deleted.
+* Static analysis (PHPStan/Larastan) and a line-coverage figure are not part of the project.
 * `composer.json` pins `config.platform.php` to 8.3.0 so dependency resolution stays compatible with PHP 8.3
   environments; the application itself runs on PHP 8.2–8.5.
 * Email is logged to `storage/logs/laravel.log` (`MAIL_MAILER=log`); password-reset links appear there in

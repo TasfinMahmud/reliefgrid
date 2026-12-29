@@ -89,7 +89,7 @@ class DemandForecastTest extends TestCase
     private function handover(DistributionPoint $point, Item $item, float $qty, int $weeksAgo, array $households, ?Entitlement $entitlement = null): void
     {
         $day = now()->subWeeks($weeksAgo)->addDays(2); // inside the week bucket that ended $weeksAgo weeks ago
-        $session = DistributionSession::create(['code' => DistributionSession::nextCode(), 'distribution_point_id' => $point->id, 'assistance_cycle_id' => $this->cycle->id,
+        $session = DistributionSession::create(['distribution_point_id' => $point->id, 'assistance_cycle_id' => $this->cycle->id,
             'warehouse_id' => $point->warehouse_id, 'session_date' => $day->toDateString(), 'status' => 'closed', 'opened_by' => $this->field->id, 'opened_at' => $day, 'closed_by' => $this->field->id, 'closed_at' => $day]);
         $batch = StockBatch::where('item_id', $item->id)->first() ?? $this->batch($item, 1000);
         foreach ($households as $h) {

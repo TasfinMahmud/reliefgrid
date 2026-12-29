@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Setup\ItemRequest;
 use App\Models\Item;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ItemController extends Controller
@@ -24,7 +23,7 @@ class ItemController extends Controller
         return view('items.form', ['item' => new Item(['is_active' => true])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ItemRequest $request): RedirectResponse
     {
         $this->authorize('create', Item::class);
         $item = Item::create($this->validated($request));
@@ -39,7 +38,7 @@ class ItemController extends Controller
         return view('items.form', ['item' => $item]);
     }
 
-    public function update(Request $request, Item $item): RedirectResponse
+    public function update(ItemRequest $request, Item $item): RedirectResponse
     {
         $this->authorize('update', $item);
         $item->update($this->validated($request, $item));
@@ -48,16 +47,9 @@ class ItemController extends Controller
     }
 
     /** @return array<string,mixed> */
-    private function validated(Request $request, ?Item $item = null): array
+    private function validated(ItemRequest $request, ?Item $item = null): array
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:30', Rule::unique('items', 'code')->ignore($item?->id)],
-            'name' => ['required', 'string', 'max:120'],
-            'category' => ['required', Rule::in(array_keys(Item::CATEGORIES))],
-            'unit' => ['required', 'string', 'max:20'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
 
         return $data;

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DispatchStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Dispatch extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'DSP-%05d';
+
     protected $fillable = [
         'code', 'warehouse_id', 'destination_block_id', 'destination_point', 'planned_for', 'vehicle_id', 'status', 'notes',
         'created_by', 'dispatched_by', 'dispatched_at', 'arrived_at', 'received_by', 'received_by_name', 'delivered_at',
@@ -98,10 +103,5 @@ class Dispatch extends Model
     public function pieceCount(): float
     {
         return round((float) $this->lines->reject(fn (DispatchLine $l) => in_array(strtolower($l->item->unit), ['kg', 'litre', 'liter', 'l'], true))->sum('quantity'), 2);
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('DSP-%05d', ((int) static::max('id')) + 1);
     }
 }

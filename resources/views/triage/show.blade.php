@@ -88,9 +88,9 @@
         <x-modal-form id="reviewModal" title="Confirm or correct the triage" :action="route('triage.review', $intake)" submit="Save">
             <div class="row g-2">
                 <div class="col-md-7"><label class="form-label required">Category</label>
-                    <select name="category" class="form-select" required>@foreach($categories as $v => $l)<option value="{{ $v }}" @selected($cat === $v)>{{ $l }}</option>@endforeach</select></div>
+                    <select aria-label="Category" name="category" class="form-select" required>@foreach($categories as $v => $l)<option value="{{ $v }}" @selected($cat === $v)>{{ $l }}</option>@endforeach</select></div>
                 <div class="col-md-5"><label class="form-label required">Urgency</label>
-                    <select name="urgency" class="form-select" required>@foreach($urgencies as $v => $l)<option value="{{ $v }}" @selected($urg === $v)>{{ $l }}</option>@endforeach</select></div>
+                    <select aria-label="Urgency" name="urgency" class="form-select" required>@foreach($urgencies as $v => $l)<option value="{{ $v }}" @selected($urg === $v)>{{ $l }}</option>@endforeach</select></div>
                 <div class="col-12"><label class="form-label">Note</label><input name="note" class="form-control" maxlength="1000" placeholder="optional"></div>
             </div>
         </x-modal-form>
@@ -98,13 +98,13 @@
             <x-modal-form id="convertModal" title="Open a grievance from this complaint" :action="route('triage.convert', $intake)" submit="Open grievance">
                 <div class="row g-2">
                     <div class="col-md-7"><label class="form-label required">Category</label>
-                        <select name="category" class="form-select" required>@foreach($categories as $v => $l)<option value="{{ $v }}" @selected($cat === $v)>{{ $l }}</option>@endforeach</select></div>
+                        <select aria-label="Category" name="category" class="form-select" required>@foreach($categories as $v => $l)<option value="{{ $v }}" @selected($cat === $v)>{{ $l }}</option>@endforeach</select></div>
                     <div class="col-md-5"><label class="form-label required">Urgency</label>
-                        <select name="urgency" class="form-select" required>@foreach($urgencies as $v => $l)<option value="{{ $v }}" @selected($urg === $v)>{{ $l }}</option>@endforeach</select></div>
+                        <select aria-label="Urgency" name="urgency" class="form-select" required>@foreach($urgencies as $v => $l)<option value="{{ $v }}" @selected($urg === $v)>{{ $l }}</option>@endforeach</select></div>
                     <div class="col-12"><label class="form-label">Subject</label><input name="subject" class="form-control" value="{{ old('subject', $intake->subject()) }}" minlength="5" maxlength="150"></div>
                     <div class="col-md-6"><label class="form-label">Household code</label><input name="household_code" class="form-control" value="{{ old('household_code') }}" maxlength="20" placeholder="HH-000012 (optional)"><x-input-error for="household_code" /></div>
                     <div class="col-md-6"><label class="form-label">Block</label>
-                        <select name="block_id" class="form-select"><option value="">—</option>@foreach($blocks as $b)<option value="{{ $b->id }}" @selected((string) old('block_id', $intake->suggested_block_id) === (string) $b->id)>{{ $b->display_name }}</option>@endforeach</select></div>
+                        <select aria-label="Block" name="block_id" class="form-select"><option value="">—</option>@foreach($blocks as $b)<option value="{{ $b->id }}" @selected((string) old('block_id', $intake->suggested_block_id) === (string) $b->id)>{{ $b->display_name }}</option>@endforeach</select></div>
                     <div class="col-12"><label class="form-label">Complainant name</label><input name="complainant_name" class="form-control" value="{{ old('complainant_name') }}" maxlength="120" placeholder="leave empty for an anonymous case"></div>
                     <div class="col-12"><label class="form-label">Note</label><input name="note" class="form-control" maxlength="1000" placeholder="optional"></div>
                 </div>

@@ -23,7 +23,7 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="pending" @selected($status === 'pending')>Needs review</option>
                 @foreach($statuses as $s)
                     @if($s->value !== 'pending')<option value="{{ $s->value }}" @selected($status === $s->value)>{{ $s->label() }}</option>@endif
@@ -32,7 +32,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <select name="type" class="form-select">
+            <select aria-label="Type" name="type" class="form-select">
                 <option value="">Duplicates and anomalies</option>
                 @foreach($types as $t)
                     <option value="{{ $t->value }}" @selected(request('type') === $t->value)>{{ $t->label() }}</option>

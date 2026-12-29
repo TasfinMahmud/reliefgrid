@@ -12,6 +12,7 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Features\Feature18ReforestationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -103,7 +104,7 @@ class ReforestationTest extends TestCase
         try {
             $this->service()->recordSurvey($plot, ['sampled' => 10, 'alive' => 5], $this->field);
             $this->fail('A survey without a planting should be refused.');
-        } catch (\RuntimeException $e) {
+        } catch (ValidationException $e) {
             $this->assertStringContainsString('planting', $e->getMessage());
         }
 

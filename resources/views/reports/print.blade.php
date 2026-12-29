@@ -80,7 +80,7 @@
 
     <p class="small text-muted border-top pt-3">
         Aggregated programme figures from ReliefGrid; no household, person or case is identified in this report.
-        @if($share) This link ({{ $share->label }}) is valid until {{ $share->expires_at->format('d M Y') }} and shows live figures for the fixed period above. @endif
+        @if($share) This link ({{ $share->label }}) is valid until {{ $share->expires_at->format('d M Y') }} and shows live figures for the fixed period above. Counts of complaints, protection cases and referrals below {{ config('reporting.donor.min_count') }} are shown as “fewer than {{ config('reporting.donor.min_count') }}” so that no figure can point at a person. @endif
         Values marked “in the period” count events between the two dates; the others are the position when the report was generated.
     </p>
 </main>

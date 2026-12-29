@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Dispatch\VehicleRequest;
 use App\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -29,7 +28,7 @@ class VehicleController extends Controller
         return view('dispatches.vehicles.form', ['vehicle' => new Vehicle(['is_active' => true, 'type' => 'truck'])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(VehicleRequest $request): RedirectResponse
     {
         $this->authorize('create', Vehicle::class);
         $vehicle = Vehicle::create($this->validated($request));
@@ -44,7 +43,7 @@ class VehicleController extends Controller
         return view('dispatches.vehicles.form', ['vehicle' => $vehicle]);
     }
 
-    public function update(Request $request, Vehicle $vehicle): RedirectResponse
+    public function update(VehicleRequest $request, Vehicle $vehicle): RedirectResponse
     {
         $this->authorize('update', $vehicle);
         $vehicle->update($this->validated($request, $vehicle));
@@ -52,16 +51,9 @@ class VehicleController extends Controller
         return redirect()->route('vehicles.index')->with('success', "Vehicle {$vehicle->registration_number} updated.");
     }
 
-    private function validated(Request $request, ?Vehicle $vehicle = null): array
+    private function validated(VehicleRequest $request, ?Vehicle $vehicle = null): array
     {
-        $data = $request->validate([
-            'registration_number' => ['required', 'string', 'max:30', Rule::unique('vehicles', 'registration_number')->ignore($vehicle?->id)],
-            'type' => ['required', Rule::in(array_keys(Vehicle::TYPES))],
-            'capacity_kg' => ['nullable', 'numeric', 'min:1', 'max:100000'],
-            'driver_name' => ['nullable', 'string', 'max:120'],
-            'driver_phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+ \-]{6,30}$/'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ], ['driver_phone.regex' => 'Enter a valid phone number (digits, spaces, + or -).']);
+        $data = $request->validated();
         $data['registration_number'] = strtoupper(trim($data['registration_number']));
         $data['is_active'] = $request->boolean('is_active');
 

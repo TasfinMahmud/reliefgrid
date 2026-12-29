@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RiskTier;
+use App\Http\Requests\Risk\ProfileRiskRequest;
+use App\Http\Requests\Risk\RainfallFormRiskRequest;
+use App\Http\Requests\Risk\RainfallRiskRequest;
 use App\Models\Block;
 use App\Models\BlockRiskProfile;
 use App\Models\BlockRiskScore;
@@ -10,7 +13,6 @@ use App\Models\RainfallReading;
 use App\Services\RiskScoringService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -47,25 +49,19 @@ class RiskController extends Controller
         ]);
     }
 
-    public function profile(Request $request, Block $block): RedirectResponse
+    public function profile(ProfileRiskRequest $request, Block $block): RedirectResponse
     {
         $this->authorize('record', BlockRiskScore::class);
-        $data = $request->validate([
-            'slope_degrees' => ['required', 'numeric', 'min:0', 'max:80'],
-            'height_above_stream_m' => ['nullable', 'numeric', 'min:0', 'max:500'],
-            'distance_to_stream_m' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'drainage' => ['required', Rule::in(array_keys(BlockRiskProfile::DRAINAGE))],
-            'vegetation_cover' => ['required', Rule::in(array_keys(BlockRiskProfile::VEGETATION))],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $score = $this->service->updateProfile($block, $data, $request->user());
 
         return redirect()->route('risk.blocks.show', $block)->with('success', "Terrain saved. {$block->code} is now {$score->tier->label()} risk.");
     }
 
-    public function rainfallForm(Request $request): View
+    public function rainfallForm(RainfallFormRiskRequest $request): View
     {
         $this->authorize('record', BlockRiskScore::class);
+        $request->validated();
         $date = $request->date('date') ?? now();
 
         return view('risk.rainfall', [
@@ -75,15 +71,10 @@ class RiskController extends Controller
         ]);
     }
 
-    public function rainfall(Request $request): RedirectResponse
+    public function rainfall(RainfallRiskRequest $request): RedirectResponse
     {
         $this->authorize('record', BlockRiskScore::class);
-        $data = $request->validate([
-            'reading_date' => ['required', 'date', 'before_or_equal:today', 'after:-1 year'],
-            'source' => ['required', Rule::in(['gauge', 'manual'])],
-            'rainfall' => ['required', 'array'],
-            'rainfall.*' => ['nullable', 'numeric', 'min:0', 'max:1000'],
-        ], ['reading_date.before_or_equal' => 'Rainfall cannot be recorded for a future date.']);
+        $data = $request->validated();
 
         $saved = $this->service->recordRainfall($data['reading_date'], $data['rainfall'], $request->user(), $data['source']);
         if ($saved === 0) {

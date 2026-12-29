@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ServiceCategory;
 use App\Enums\ServiceStatus;
+use App\Models\Concerns\HasRecordCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PartnerService extends Model
 {
+    use HasRecordCode;
+
+    public const CODE_FORMAT = 'SVC-%05d';
+
     protected $fillable = [
         'code', 'partner_id', 'name', 'category', 'description', 'location', 'opening_hours', 'daily_capacity',
         'referral_required', 'status', 'valid_from', 'valid_to', 'updated_by',
@@ -81,10 +86,5 @@ class PartnerService extends Model
     public function getDisplayNameAttribute(): string
     {
         return "{$this->code} · {$this->name}";
-    }
-
-    public static function nextCode(): string
-    {
-        return sprintf('SVC-%05d', (int) static::max('id') + 1);
     }
 }

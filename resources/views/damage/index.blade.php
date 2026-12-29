@@ -40,9 +40,9 @@
     @endif
 
     <form method="GET" class="row g-2 mb-3">
-        <div class="col-md-3"><select name="grade" class="form-select"><option value="">Any grade</option>@foreach($grades as $g)<option value="{{ $g->value }}" @selected(request('grade') === $g->value)>{{ $g->label() }}</option>@endforeach</select></div>
-        <div class="col-md-3"><select name="block" class="form-select"><option value="">Any block</option>@foreach($blocks as $b)<option value="{{ $b->id }}" @selected(request('block') == $b->id)>{{ $b->display_name }}</option>@endforeach</select></div>
-        <div class="col-md-3"><select name="status" class="form-select"><option value="">Draft and final</option><option value="draft" @selected(request('status') === 'draft')>Draft</option><option value="final" @selected(request('status') === 'final')>Final</option></select></div>
+        <div class="col-md-3"><select aria-label="Grade" name="grade" class="form-select"><option value="">Any grade</option>@foreach($grades as $g)<option value="{{ $g->value }}" @selected(request('grade') === $g->value)>{{ $g->label() }}</option>@endforeach</select></div>
+        <div class="col-md-3"><select aria-label="Block" name="block" class="form-select"><option value="">Any block</option>@foreach($blocks as $b)<option value="{{ $b->id }}" @selected(request('block') == $b->id)>{{ $b->display_name }}</option>@endforeach</select></div>
+        <div class="col-md-3"><select aria-label="Status" name="status" class="form-select"><option value="">Draft and final</option><option value="draft" @selected(request('status') === 'draft')>Draft</option><option value="final" @selected(request('status') === 'final')>Final</option></select></div>
         <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filter</button></div>
     </form>
 
@@ -59,7 +59,7 @@
                         <td><x-badge :status="$a->grade" /></td>
                         <td class="text-end">{{ $a->score }}</td>
                         <td>
-                            @foreach($a->photos->take(3) as $photo)<a href="{{ $photo->url() }}" target="_blank" rel="noopener"><img src="{{ $photo->url() }}" alt="" class="rounded border" style="width:36px;height:28px;object-fit:cover"></a>@endforeach
+                            @foreach($a->photos->take(3) as $photo)<a href="{{ $photo->url() }}" target="_blank" rel="noopener"><img src="{{ $photo->url() }}" alt="Photo {{ $loop->iteration }} of {{ $a->code }}" class="rounded border" style="width:36px;height:28px;object-fit:cover"></a>@endforeach
                             @if($a->photos->count() > 3)<span class="small text-muted">+{{ $a->photos->count() - 3 }}</span>@endif
                         </td>
                         <td class="small" style="max-width: 260px">{{ $a->recommendation()['action'] }}</td>

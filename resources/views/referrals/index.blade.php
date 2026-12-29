@@ -21,19 +21,19 @@
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select">
+            <select aria-label="Status" name="status" class="form-select">
                 <option value="">Any status</option>
                 @foreach($statuses as $s)<option value="{{ $s->value }}" @selected(request('status') === $s->value)>{{ $s->label() }}</option>@endforeach
             </select>
         </div>
         <div class="col-md-3">
-            <select name="category" class="form-select">
+            <select aria-label="Category" name="category" class="form-select">
                 <option value="">Any category</option>
                 @foreach($categories as $v => $l)<option value="{{ $v }}" @selected(request('category') === $v)>{{ $l }}</option>@endforeach
             </select>
         </div>
         <div class="col-md-3">
-            <select name="service" class="form-select">
+            <select aria-label="Service" name="service" class="form-select">
                 <option value="">Any service</option>
                 @foreach($services as $s)<option value="{{ $s->id }}" @selected(request('service') == $s->id)>{{ $s->name }}</option>@endforeach
             </select>
