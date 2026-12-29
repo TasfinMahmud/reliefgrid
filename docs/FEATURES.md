@@ -1,7 +1,21 @@
 # ReliefGrid — Feature definitions, acceptance criteria and test scenarios
 
-Numbering follows the approved 20-feature list in the project proposal. Only the Sprint 1 features are
-detailed here; the remaining features keep their numbers and will be documented when implemented.
+Numbering follows the approved 20-feature list in the project proposal. Features 1 and 2 are detailed on
+this page; every other implemented feature has its own page in [`features/`](features/). The remaining
+features keep their numbers and will be documented when implemented.
+
+| # | Feature | Sprint | Owner | Document |
+|---|---------|--------|-------|----------|
+| 1 | Household registration and token issuance | 1 | Tasfin | below |
+| 2 | Assistance cycle and entitlement planning | 1 | Tasfin | below |
+| 3 | Distribution session and queue management | 2 | Tasfin | [`features/03-…`](features/03-distribution-session-and-queue-management.md) |
+| 5 | Warehouse and stock management | 1 | Raihan | [`features/05-…`](features/05-warehouse-and-stock-management.md) |
+| 7 | Last-mile dispatch and delivery confirmation | 2 | Raihan | [`features/07-…`](features/07-last-mile-dispatch-and-delivery-confirmation.md) |
+| 11 | Grievance resolution and accountability loop | 2 | Tuba | [`features/11-…`](features/11-grievance-resolution-and-accountability-loop.md) |
+| 12 | Shelter repair workflow | 1 | Tuba | [`features/12-…`](features/12-shelter-repair-workflow.md) |
+| 14 | Preparedness and incident response | 1 | Lamisa | [`features/14-…`](features/14-preparedness-and-incident-response.md) |
+| 15 | Risk scoring by block | 2 | Lamisa | [`features/15-…`](features/15-risk-scoring-by-block.md) |
+| 16 | Cash and voucher assistance | 2 | Raihan | [`features/16-…`](features/16-cash-and-voucher-assistance.md) |
 
 Supporting capabilities that are **not** counted as features: login, registration, logout, password reset,
 profile editing, user/role administration, and the Block and Item reference-data screens.
@@ -73,9 +87,27 @@ activation materialises entitlements and locks rules; confirmation required; clo
 
 ---
 
+## Feature 3 — Distribution session and queue management
+
+Documented in [`features/03-distribution-session-and-queue-management.md`](features/03-distribution-session-and-queue-management.md).
+
+---
+
 ## Feature 5 — Warehouse and stock management
 
 Documented in [`features/05-warehouse-and-stock-management.md`](features/05-warehouse-and-stock-management.md).
+
+---
+
+## Feature 7 — Last-mile dispatch and delivery confirmation
+
+Documented in [`features/07-last-mile-dispatch-and-delivery-confirmation.md`](features/07-last-mile-dispatch-and-delivery-confirmation.md).
+
+---
+
+## Feature 11 — Grievance resolution and accountability loop
+
+Documented in [`features/11-grievance-resolution-and-accountability-loop.md`](features/11-grievance-resolution-and-accountability-loop.md).
 
 ---
 
@@ -88,6 +120,18 @@ Documented in [`features/12-shelter-repair-workflow.md`](features/12-shelter-rep
 ## Feature 14 — Preparedness and incident response
 
 Documented in [`features/14-preparedness-and-incident-response.md`](features/14-preparedness-and-incident-response.md).
+
+---
+
+## Feature 15 — Risk scoring by block
+
+Documented in [`features/15-risk-scoring-by-block.md`](features/15-risk-scoring-by-block.md).
+
+---
+
+## Feature 16 — Cash and voucher assistance
+
+Documented in [`features/16-cash-and-voucher-assistance.md`](features/16-cash-and-voucher-assistance.md).
 
 ---
 

@@ -1,24 +1,30 @@
 # ReliefGrid — Humanitarian Aid Distribution and Settlement Resilience Platform
 
 CSE470 Software Engineering project. ReliefGrid helps humanitarian teams working in displacement
-settlements register households, plan assistance entitlements, manage warehouse stock, run shelter
-repairs and coordinate preparedness and incident response at the level of settlement **blocks**.
+settlements register households, plan and distribute assistance (in kind and through vouchers), manage
+warehouse stock and last-mile deliveries, run shelter repairs, handle grievances, and coordinate
+preparedness, risk scoring and incident response at the level of settlement **blocks**.
 
 The application is built with **Laravel 12 (MVC)**, **Blade + Bootstrap 5** views (bundled with Vite),
 **PostgreSQL**, and **Laravel Breeze** for session-based authentication.
 
-## Sprint 1 scope
+## Scope so far
 
-Sprint 1 delivers the supporting infrastructure (authentication, roles, reference data) and five of the
-twenty approved features:
+Ten of the twenty approved features are implemented, on top of the supporting infrastructure
+(authentication, roles, reference data):
 
-| # | Feature | Status |
-|---|---------|--------|
-| 1 | Household registration and token issuance | ✅ Implemented |
-| 2 | Assistance cycle and entitlement planning | ✅ Implemented |
-| 5 | Warehouse and stock management | ✅ Implemented |
-| 12 | Shelter repair workflow | ✅ Implemented |
-| 14 | Preparedness and incident response | ✅ Implemented |
+| # | Feature | Sprint | Owner | Status |
+|---|---------|--------|-------|--------|
+| 1 | Household registration and token issuance | 1 | Tasfin | ✅ Implemented |
+| 2 | Assistance cycle and entitlement planning | 1 | Tasfin | ✅ Implemented |
+| 5 | Warehouse and stock management | 1 | Raihan | ✅ Implemented |
+| 12 | Shelter repair workflow | 1 | Tuba | ✅ Implemented |
+| 14 | Preparedness and incident response | 1 | Lamisa | ✅ Implemented |
+| 3 | Distribution session and queue management (works offline) | 2 | Tasfin | ✅ Implemented |
+| 7 | Last-mile dispatch and delivery confirmation | 2 | Raihan | ✅ Implemented |
+| 16 | Cash and voucher assistance | 2 | Raihan | ✅ Implemented |
+| 11 | Grievance resolution and accountability loop | 2 | Tuba | ✅ Implemented |
+| 15 | Risk scoring by block | 2 | Lamisa | ✅ Implemented |
 
 Feature descriptions, acceptance criteria and test scenarios are in [`docs/FEATURES.md`](docs/FEATURES.md).
 The MVC mapping of every component is in [`docs/MVC_MAPPING.md`](docs/MVC_MAPPING.md).
@@ -36,7 +42,7 @@ Sprint goals and attainment are tracked in [`docs/SPRINTS.md`](docs/SPRINTS.md).
 | Frontend | Blade templates, Bootstrap 5.3, Alpine.js, Vite; `qrcode` (client-side QR rendering) |
 | Database | PostgreSQL 16/17 (SQLite supported for quick local demos and used in-memory for the automated tests) |
 | Auth | Laravel Breeze (bcrypt password hashing, session authentication, rate-limited login) |
-| Testing | PHPUnit 11 feature tests (52 tests so far; each feature adds its own) |
+| Testing | PHPUnit 11 feature tests (138 tests; each feature adds its own) |
 
 ## Running the project on Windows
 
@@ -94,7 +100,8 @@ php artisan storage:link
 ```
 
 `migrate --seed` creates all tables and loads a demo dataset (6 blocks, 24 households with tokens, an active
-and a draft assistance cycle; each feature adds its own demo data). To reset everything later: `php artisan migrate:fresh --seed`.
+and a draft assistance cycle, warehouses with stock, distribution sessions, dispatches, a voucher programme,
+grievances and block risk scores – each feature adds its own demo data). To reset everything later: `php artisan migrate:fresh --seed`.
 
 ### 5. Run it
 
@@ -107,13 +114,21 @@ Open <http://localhost:8000> and log in with one of the demo accounts (password 
 | Email | Role | What they can do |
 |-------|------|------------------|
 | `admin@reliefgrid.test` | Administrator | Everything, including user and role management |
-| `coordinator@reliefgrid.test` | Coordinator | Activate cycles, approve transfers and repairs, issue alerts, verify incident closure |
-| `field@reliefgrid.test` | Field Officer | Register households, issue/reissue tokens, submit repair requests, report incidents, record evacuation occupancy |
-| `warehouse@reliefgrid.test` | Warehouse Officer | Receive and issue stock, request transfers, issue repair materials |
+| `coordinator@reliefgrid.test` | Coordinator | Activate cycles, approve transfers and repairs, issue alerts, verify incident closure, manage distribution points, voucher programmes and vendors, review and pay vendor claims, assign grievances, resolve delivery discrepancies |
+| `field@reliefgrid.test` | Field Officer | Register households, issue/reissue tokens, run the distribution counter (online or offline), redeem vouchers at vendors, confirm deliveries, handle grievances, record rainfall, submit repair requests, report incidents |
+| `warehouse@reliefgrid.test` | Warehouse Officer | Receive and issue stock, request transfers, issue repair materials, plan and send dispatches, manage vehicles, run the distribution counter |
 | `assessor@reliefgrid.test` | Shelter Assessor | Assess repair requests, upload geo-tagged verification photos, complete repairs |
 
 Self-registration is open (`/register`) and always creates a Field Officer; an administrator promotes
 accounts from *Setup → Users & roles*.
+
+**Grievance escalation (Feature 11)** runs on Laravel's scheduler. Locally, keep it running in a second
+terminal with `php artisan schedule:work` (or press *Run escalation check* on the grievance list).
+
+**Offline distribution (Feature 3).** Open *Distribution → Sessions & counter*, open the counter of an open
+session and wait for "Offline list ready". Then switch the browser offline (DevTools → Network → Offline):
+cards are still verified, handovers are queued on the device and uploaded automatically when you go back
+online. Browsers allow the offline service worker only on `localhost`/`127.0.0.1` or HTTPS.
 
 ### Running the automated tests
 
@@ -128,7 +143,9 @@ PostgreSQL data.
 
 * **Models** (`app/Models`) are Eloquent models that own relationships, casts, scopes and small data
   helpers (e.g. `StockBatch::balance()`, `RepairStatus::canTransitionTo()`). Business rules that span several
-  models live in **service classes** (`app/Services`): `HouseholdService`, `EntitlementPlanner` (one per feature). Enums in `app/Enums` define statuses, roles and
+  models live in **service classes** (`app/Services`, one per feature): `HouseholdService`, `EntitlementPlanner`,
+  `StockService`, `ShelterRepairService`, `PreparednessService`, `DistributionService`, `DispatchService`,
+  `VoucherService`, `GrievanceService`, `RiskScoringService`. Enums in `app/Enums` define statuses, roles and
   the allowed workflow transitions.
 * **Views** (`resources/views`) are Blade templates with Bootstrap 5 markup. They only present data and
   collect input; they contain no business logic beyond `@can` checks for showing/hiding actions.
@@ -182,14 +199,21 @@ docs/               Feature list (+ docs/features/*.md), MVC mapping, sprint rec
 | `laravel-vite-plugin` / `vite` | Asset bundling |
 | `phpunit/phpunit`, `fakerphp/faker` (dev) | Automated tests and factories |
 
+Sprint 2 adds no new packages. The offline counter uses standard browser APIs (Service Worker, IndexedDB,
+and BarcodeDetector for camera scanning where the browser supports it).
+
 No package implements an assessed feature on the team's behalf: entitlement computation, the append-only
-stock ledger, workflow state machines and geo-tag validation are implemented in the application code.
+stock ledger, workflow state machines, geo-tag validation, offline replay, claim reconciliation, grievance
+escalation and risk scoring are implemented in the application code.
 
-## Notes and known limitations (Sprint 1)
+## Notes and known limitations (Sprint 2)
 
-* Features 5, 12 and 14 are being integrated by their owners (see the table above).
-* The PWA/offline distribution mode, ML services (duplicate detection, complaint triage, damage grading) and
-  the remaining features are scheduled for later sprints.
+* The offline counter has been tested in Chrome/Edge with the network switched off; it has not yet been
+  tried on low-end field tablets.
+* Risk scores use rainfall entered by staff (no live weather feed) and a documented rule-based formula
+  (`config/risk.php`); demo rainfall and terrain values are sample data.
+* Grievances are categorised by the person who records them; automatic Bangla/English triage (Feature 10)
+  and the other ML features (4, 6, 13) are planned for Sprint 3 with the Python FastAPI service.
 * `composer.json` pins `config.platform.php` to 8.3.0 so dependency resolution stays compatible with PHP 8.3
   environments; the application itself runs on PHP 8.2–8.5.
 * Email is logged to `storage/logs/laravel.log` (`MAIL_MAILER=log`); password-reset links appear there in

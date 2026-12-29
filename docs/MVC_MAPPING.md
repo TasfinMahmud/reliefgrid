@@ -36,6 +36,54 @@ Laravel implements MVC as follows in ReliefGrid:
 |-------|------|-------------------|
 | `AssistanceCycle`, `EntitlementRule` (formula), `Entitlement`; `Enums\CycleStatus`; **`Services\EntitlementPlanner`** (compute, preview, overlap check, activate/lock, close) | `cycles/{index,form,show,_rule_fields,preview}` | `AssistanceCycleController`, `EntitlementRuleController`; `Assistance\CycleRequest`, `Assistance\EntitlementRuleRequest`; `AssistanceCyclePolicy` |
 
+## Feature 3 — Distribution session and queue management
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `DistributionPoint`, `DistributionSession`, `DistributionIssuance` (+ `DistributionIssuanceLine`), `DistributionException`; `Enums\DistributionSessionStatus`, `Enums\DistributionExceptionType`; **`Services\DistributionService`** (open/close, verify, idempotent issue with FEFO ledger issues, offline sync, exceptions, manifest, summary) | `distribution/points/{index,form}`, `distribution/sessions/{index,create,show,counter}`; client side `public/js/distribution-counter.js` (IndexedDB queue) and `public/distribution-sw.js` (service worker) | `DistributionPointController`, `DistributionSessionController`, `DistributionCounterController` (JSON: manifest, verify, issue, sync, exception); `DistributionSessionPolicy`, `DistributionPointPolicy` |
+
+## Feature 5 — Warehouse and stock management
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `Warehouse`, `StockBatch`, `StockMovement` (append-only ledger), `StockTransfer`; `Enums\MovementType`, `Enums\TransferStatus`; **`Services\StockService`** (receive, issue, transfers, derived balances, reconciliation, expiry) | `warehouses/{index,form,show,reconcile}`, `stock/{receive,issue,ledger,batch,expiry}`, `stock/transfers/{index,create,show}` | `WarehouseController`, `StockController`, `StockTransferController`; `Stock\ReceiveStockRequest`, `Stock\IssueStockRequest`, `Stock\TransferRequest`; `WarehousePolicy`, `StockTransferPolicy` |
+
+## Feature 7 — Last-mile dispatch and delivery confirmation
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `Vehicle`, `Dispatch`, `DispatchLine`, `DispatchEvent`, `DispatchDiscrepancy`; `Enums\DispatchStatus`, `Enums\DiscrepancyStatus`; **`Services\DispatchService`** (plan, free-stock check, vehicle/capacity rules, departure through the stock ledger, tracking, receipt with automatic discrepancies) | `dispatches/{index,create,show,manifest,discrepancies}`, `dispatches/vehicles/{index,form}` | `DispatchController`, `VehicleController`, `DispatchDiscrepancyController`; `DispatchPolicy`, `VehiclePolicy`, `DispatchDiscrepancyPolicy` |
+
+## Feature 11 — Grievance resolution and accountability loop
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `Grievance`, `GrievanceAction` (append-only trail); `Enums\GrievanceStatus`, `Enums\GrievanceUrgency` (deadlines), `Enums\GrievanceCategory`; **`Services\GrievanceService`** (receive, assign, actions, response, close, reopen, automatic escalation) | `grievances/{index,create,show}` | `GrievanceController`; `GrievancePolicy`; console command `EscalateOverdueGrievances` (`grievances:escalate`, scheduled in `routes/console.php`) |
+
+## Feature 12 — Shelter repair workflow
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `ShelterRepairRequest`, `ShelterRepairMaterial`, `ShelterVerificationPhoto`, `ShelterRepairEvent`; `Enums\RepairStatus` (transition table); **`Services\ShelterRepairService`** | `repairs/{index,create,show}` | `ShelterRepairController`; `Shelter\*Request` form requests; `ShelterRepairRequestPolicy` |
+
+## Feature 14 — Preparedness and incident response
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `HazardAlert`, `EvacuationSite`, `EvacuationOccupancyLog`, `Incident`, `IncidentUpdate`; `Enums\HazardType`, `Enums\AlertSeverity`, `Enums\AlertStatus`, `Enums\IncidentStatus`; **`Services\PreparednessService`** | `alerts/{index,create,show}`, `sites/{index,form,show}`, `incidents/{index,create,show}` | `HazardAlertController`, `EvacuationSiteController`, `IncidentController`; `HazardAlertPolicy`, `EvacuationSitePolicy`, `IncidentPolicy` |
+
+## Feature 15 — Risk scoring by block
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `BlockRiskProfile` (terrain), `RainfallReading`, `BlockRiskScore` (history with drivers); `Enums\RiskTier`; **`Services\RiskScoringService`** (inputs, explainable score, tiers, pre-positioning order, repair queue); weights in `config/risk.php` | `risk/{index,show,rainfall,priorities}` | `RiskController`; `BlockRiskScorePolicy`; console command `RecomputeBlockRisk` (`risk:recompute`) |
+
+## Feature 16 — Cash and voucher assistance
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `Vendor`, `VoucherProgramme`, `Voucher`, `VoucherRedemption`, `VendorClaim`; `Enums\VoucherProgrammeStatus`, `Enums\VoucherStatus`, `Enums\ClaimStatus`; **`Services\VoucherService`** (value rule, issuance, verification, partial redemption, claim batching and reconciliation, review, settlement) | `vouchers/{redeem,show}`, `vouchers/programmes/{index,create,show,print}`, `vouchers/claims/{index,create,show}`, `vouchers/vendors/{index,form}` | `VoucherProgrammeController`, `VoucherController`, `VendorClaimController`, `VendorController`; `VoucherProgrammePolicy`, `VoucherPolicy`, `VendorClaimPolicy`, `VendorPolicy` |
+
 ## Request flow example (Feature 2, "Activate cycle")
 
 1. `POST /cycles/{cycle}/activate` → `routes/web.php` → middleware `auth`, `active`.

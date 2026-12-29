@@ -9,7 +9,7 @@ feature.
 | Concern | Location | Example (Feature 1) |
 |---------|----------|---------------------|
 | Routes | `routes/features/<feature>.php` — loaded automatically inside the authenticated group of `routes/web.php` | `routes/features/households.php` |
-| Navigation entry | `resources/views/layouts/nav/<feature>.blade.php` — one `<li>` (or dropdown) included from `layouts/navigation.blade.php` | `layouts/nav/households.blade.php` |
+| Navigation entry | `resources/views/layouts/nav/<feature>.blade.php` — one `<li>` (or dropdown); every partial in that folder is included automatically by `layouts/navigation.blade.php` | `layouts/nav/households.blade.php` |
 | Dashboard | `app/Dashboard/Widgets/<Feature>Widget.php` (cards, quick actions, optional panel) + `resources/views/dashboard/widgets/<feature>.blade.php` — discovered by `App\Dashboard\WidgetRegistry` | `HouseholdWidget` |
 | Demo data | `database/seeders/Features/Feature<NN><Name>Seeder.php` — run by `DatabaseSeeder` in file order; must be idempotent (return early if its data exists) | `Feature01HouseholdSeeder` |
 | Models / enums | `app/Models`, `app/Enums` | `Household`, `HouseholdStatus` |
@@ -17,6 +17,7 @@ feature.
 | HTTP | `app/Http/Controllers`, `app/Http/Requests/<Feature>/`, `app/Policies` | `HouseholdController`, `HouseholdPolicy` |
 | Views | `resources/views/<feature>/` | `resources/views/households/` |
 | Migrations | `database/migrations/2026_11_07_000<NN>x_*.php` | `..._000010_create_households_table.php` |
+| Scheduled jobs | an artisan command in `app/Console/Commands` (discovered automatically) + one line in `routes/console.php` | `grievances:escalate` (Feature 11) |
 | Tests | `tests/Feature/<Feature>Test.php` | `HouseholdRegistrationTest` |
 | Documentation | `docs/features/<NN>-<feature>.md`, linked from `docs/FEATURES.md` | — |
 

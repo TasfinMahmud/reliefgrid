@@ -27,7 +27,7 @@
         </main>
 
         <footer class="text-center text-muted small py-3 border-top bg-white no-print">
-            ReliefGrid · Humanitarian Aid Distribution and Settlement Resilience Platform · CSE470 Sprint 1
+            ReliefGrid · Humanitarian Aid Distribution and Settlement Resilience Platform · CSE470 Sprint 2
         </footer>
     </body>
 </html>
