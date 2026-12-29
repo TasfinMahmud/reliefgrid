@@ -18,7 +18,7 @@
         @foreach([['Awaiting response', $counts['awaiting'], []], ['Overdue', $counts['overdue'], ['overdue' => 1]], ['Escalated', $counts['escalated'], ['escalated' => 1]], ['Assigned to me', $counts['mine'], ['mine' => 1]]] as [$label, $value, $query])
             <div class="col-6 col-lg-3">
                 <a href="{{ route('grievances.index', $query) }}" class="text-decoration-none text-dark">
-                    <div class="card stat-card h-100" @if($label === 'Overdue' && $value) style="border-left-color: #dc3545" @endif><div class="card-body py-3">
+                    <div class="card stat-card h-100" @if($label === 'Overdue' && $value) style="--rg-stat: #dc3545" @endif><div class="card-body py-3">
                         <div class="stat-label">{{ $label }}</div><div class="stat-value">{{ $value }}</div>
                     </div></div>
                 </a>

@@ -61,7 +61,7 @@
     </div>
 
     @can('review', $transfer)
-        <x-modal-form id="approveModal" title="Approve transfer #{{ $transfer->id }}" :action="route('transfers.approve', $transfer)" submit="Approve &amp; execute">
+        <x-modal-form id="approveModal" title="Approve transfer #{{ $transfer->id }}" :action="route('transfers.approve', $transfer)" submit="Approve & execute">
             <p>This will write a <strong>transfer out</strong> of {{ number_format((float) $transfer->quantity, 2) }} {{ $transfer->item->unit }} at {{ $transfer->fromWarehouse->code }} and a matching <strong>transfer in</strong> at {{ $transfer->toWarehouse->code }}.</p>
             <label for="approve_note" class="form-label">Note (optional)</label>
             <input id="approve_note" name="review_note" class="form-control" maxlength="255">

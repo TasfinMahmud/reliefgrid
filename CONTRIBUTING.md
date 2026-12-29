@@ -19,6 +19,7 @@ feature.
 | Migrations | `database/migrations/2026_11_07_000<NN>x_*.php` | `..._000010_create_households_table.php` |
 | Scheduled jobs | an artisan command in `app/Console/Commands` (discovered automatically) + `routes/schedules/<feature>.php` with the `Schedule::command(...)` line — loaded automatically by `routes/console.php` | `routes/schedules/review.php` (Feature 4), `routes/schedules/forecasts.php` (Feature 6) |
 | Tunable rules | `config/<feature>.php` (weights, thresholds, keyword lists) | `config/duplicates.php`, `config/forecast.php`, `config/triage.php` |
+| Colours | never hard-code a brand colour in a view: use Bootstrap classes and the theme variables at the top of `resources/css/app.css` (`--rg-primary`, `--rg-sidebar`, neutrals); green / amber / red stay reserved for status | `.stat-card`, `.btn-rg` |
 | Event listeners | `app/Listeners/<Name>.php` with a typed `handle(Event $event)` — discovered automatically by Laravel, so `AppServiceProvider` is never edited | `LogDataAccess` (Feature 19) |
 | Public pages | the rare route that must work without a login stays in the feature's routes file with `->withoutMiddleware(['auth', 'active'])`, keyed by an expiring token | `reports.donor` (Feature 20) |
 | Tests | `tests/Feature/<Feature>Test.php` | `HouseholdRegistrationTest` |

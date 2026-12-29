@@ -145,7 +145,7 @@
     @endcan
 
     @can('close', $incident)
-        <x-modal-form id="closeModal" title="Verify response and close" :action="route('incidents.close', $incident)" submit="Verify &amp; close" submit-class="btn-success">
+        <x-modal-form id="closeModal" title="Verify response and close" :action="route('incidents.close', $incident)" submit="Verify & close" submit-class="btn-success">
             <label for="verification_notes" class="form-label required">Verification notes (what was checked and by whom)</label>
             <textarea id="verification_notes" name="verification_notes" rows="4" class="form-control" required minlength="10">{{ old('verification_notes') }}</textarea>
         </x-modal-form>

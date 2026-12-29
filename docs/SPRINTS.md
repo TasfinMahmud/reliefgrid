@@ -154,7 +154,7 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
 | Feature 19 (Tasfin) | Done | `DataAccessReviewTest` (9 tests), `config/access.php`, `access:review --prune` on the scheduler |
 | Feature 20 (Lamisa) | Done | `ReportingTest` (9 tests), `config/reporting.php`, public donor links |
 | Tests, docs, menu | Done | `php artisan test`: 234 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
-| Trained models, interface | Done | `ml-service/train.py` and `models/` (scikit-learn, statsmodels), `python -m pytest`: 8 passed; left sidebar with grouped sections, Bootstrap pagination |
+| Trained models, interface | Done | `ml-service/train.py` and `models/` (scikit-learn, statsmodels), `python -m pytest`: 8 passed; left sidebar with grouped sections, ocean-blue theme driven by variables, Bootstrap pagination |
 
 Not completed / limitations: the ML models are trained on generated data plus the seeded complaints because
 no labelled camp data exists – a working, testable pipeline rather than a validated field model; the damage
@@ -170,4 +170,7 @@ without depending on their classes. The request listener of Feature 19 is discov
 sidebar grouped into sections, each feature still shipping its own entry file. The review also found that
 list pages had been rendering Laravel's Tailwind pager (huge arrows) since Sprint 1 –
 `Paginator::useBootstrapFive()` fixed it – and that a Feature 19 test failed only when run at night because
-"now" fell in the off-hours window; the test clock is now fixed.
+"now" fell in the off-hours window; the test clock is now fixed. The brand colour moved from green to
+blue so that green only ever means "good" on badges and bars; all colours now come from one block of
+variables. Scanning every page for `&amp;amp;` found three labels escaped twice (a Blade component
+attribute is escaped again when printed, so it takes a plain `&`).
