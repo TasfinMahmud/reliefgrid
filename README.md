@@ -10,8 +10,8 @@ The application is built with **Laravel 12 (MVC)**, **Blade + Bootstrap 5** view
 
 ## Scope so far
 
-Fifteen of the twenty approved features are implemented, on top of the supporting infrastructure
-(authentication, roles, reference data):
+All twenty approved features are implemented, on top of the supporting infrastructure (authentication,
+roles, reference data):
 
 | # | Feature | Sprint | Owner | Status |
 |---|---------|--------|-------|--------|
@@ -30,6 +30,11 @@ Fifteen of the twenty approved features are implemented, on top of the supportin
 | 8 | Partner service mapping | 3 | Tuba | ✅ Implemented |
 | 9 | Referral management | 3 | Tuba | ✅ Implemented |
 | 10 | Complaint triage (Bangla / English) | 3 | Lamisa | ✅ Implemented |
+| 13 | Damage severity grading from photos | 4 | Tuba | ✅ Implemented |
+| 17 | Clean fuel (LPG) distribution tracking | 4 | Raihan | ✅ Implemented |
+| 18 | Reforestation tracking | 4 | Lamisa | ✅ Implemented |
+| 19 | Data-access review (privacy audit) | 4 | Tasfin | ✅ Implemented |
+| 20 | Coordination and donor dashboards with export | 4 | Lamisa | ✅ Implemented |
 
 Feature descriptions, acceptance criteria and test scenarios are in [`docs/FEATURES.md`](docs/FEATURES.md).
 The MVC mapping of every component is in [`docs/MVC_MAPPING.md`](docs/MVC_MAPPING.md).
@@ -107,8 +112,10 @@ php artisan storage:link
 
 `migrate --seed` creates all tables and loads a demo dataset (6 blocks, 24 households with tokens, an active
 and a draft assistance cycle, warehouses with stock, distribution sessions, dispatches, a voucher programme,
-grievances, block risk scores, review flags, a demand forecast, partner services, referrals and a day of
-complaints to triage – each feature adds its own demo data). To reset everything later: `php artisan migrate:fresh --seed`.
+grievances, block risk scores, review flags, a demand forecast, partner services, referrals, a day of
+complaints to triage, graded shelter damage with photos, LPG enrolments, reforestation plots, a week of
+access-log rows and two donor links – each feature adds its own demo data). To reset everything later:
+`php artisan migrate:fresh --seed`. `storage:link` makes uploaded verification and damage photos visible.
 
 ### 5. Run it
 
@@ -121,16 +128,24 @@ Open <http://localhost:8000> and log in with one of the demo accounts (password 
 | Email | Role | What they can do |
 |-------|------|------------------|
 | `admin@reliefgrid.test` | Administrator | Everything, including user and role management |
-| `coordinator@reliefgrid.test` | Coordinator | Activate cycles, approve transfers and repairs, issue alerts, verify incident closure, manage distribution points, voucher programmes and vendors, review and pay vendor claims, assign grievances, resolve delivery discrepancies, review duplicate / anomaly flags, maintain the partner directory, generate forecasts |
-| `field@reliefgrid.test` | Field Officer | Register households (with the look-alike check), issue/reissue tokens, run the distribution counter (online or offline), redeem vouchers at vendors, confirm deliveries, handle grievances, triage complaints, refer people to partner services, record rainfall, submit repair requests, report incidents |
-| `warehouse@reliefgrid.test` | Warehouse Officer | Receive and issue stock, request transfers, issue repair materials, plan and send dispatches, manage vehicles, run the distribution counter, generate demand forecasts |
-| `assessor@reliefgrid.test` | Shelter Assessor | Assess repair requests, upload geo-tagged verification photos, complete repairs |
+| `coordinator@reliefgrid.test` | Coordinator | Activate cycles, approve transfers and repairs, issue alerts, verify incident closure, manage distribution points, voucher programmes and vendors, review and pay vendor claims, assign grievances, resolve delivery discrepancies, review duplicate / anomaly flags, maintain the partner directory, generate forecasts, suspend / exit LPG enrolments, close reforestation plots, review data-access flags, create donor links |
+| `field@reliefgrid.test` | Field Officer | Register households (with the look-alike check), issue/reissue tokens, run the distribution counter (online or offline), redeem vouchers at vendors, confirm deliveries, handle grievances, triage complaints, refer people to partner services, record rainfall, submit repair requests, grade shelter damage, report incidents, enrol households for LPG and run refills, register plots and record plantings and surveys |
+| `warehouse@reliefgrid.test` | Warehouse Officer | Receive and issue stock, request transfers, issue repair materials, plan and send dispatches, manage vehicles, run the distribution counter, generate demand forecasts, hand over LPG cylinders |
+| `assessor@reliefgrid.test` | Shelter Assessor | Assess repair requests, upload geo-tagged verification photos, grade damage from photos, complete repairs |
 
 Self-registration is open (`/register`) and always creates a Field Officer; an administrator promotes
 accounts from *Setup → Users & roles*.
 
-**Grievance escalation (Feature 11)** runs on Laravel's scheduler. Locally, keep it running in a second
-terminal with `php artisan schedule:work` (or press *Run escalation check* on the grievance list).
+**Scheduled jobs** (grievance escalation, the nightly duplicate scan, forecast refresh, risk recompute and
+the daily data-access review) run on Laravel's scheduler. Locally, keep it running in a second terminal
+with `php artisan schedule:work`; each has a *Run now* button on its page as well.
+
+**Donor links (Feature 20).** *Reports → Create donor link* produces a public URL
+(`/reports/donor/<token>`) that opens the aggregated report without a login until it expires or is revoked;
+the demo seeds one live link, shown on the Reports page.
+
+**Data-access log (Feature 19).** Every page that opens a household, case or referral is logged; *Privacy →
+My data access* shows your own trail and managers review flagged patterns under *Privacy → Access review*.
 
 **Offline distribution (Feature 3).** Open *Distribution → Sessions & counter*, open the counter of an open
 session and wait for "Offline list ready". Then switch the browser offline (DevTools → Network → Offline):
@@ -152,8 +167,10 @@ PostgreSQL data.
   helpers (e.g. `StockBatch::balance()`, `RepairStatus::canTransitionTo()`). Business rules that span several
   models live in **service classes** (`app/Services`, one per feature): `HouseholdService`, `EntitlementPlanner`,
   `StockService`, `ShelterRepairService`, `PreparednessService`, `DistributionService`, `DispatchService`,
-  `VoucherService`, `GrievanceService`, `RiskScoringService`. Enums in `app/Enums` define statuses, roles and
-  the allowed workflow transitions.
+  `VoucherService`, `GrievanceService`, `RiskScoringService`, `DuplicateDetectionService`,
+  `DemandForecastService`, `PartnerDirectoryService`, `ReferralService`, `ComplaintTriageService`,
+  `DamageGradingService`, `FuelService`, `ReforestationService`, `AccessReviewService`, `ReportingService`.
+  Enums in `app/Enums` define statuses, roles and the allowed workflow transitions.
 * **Views** (`resources/views`) are Blade templates with Bootstrap 5 markup. They only present data and
   collect input; they contain no business logic beyond `@can` checks for showing/hiding actions.
 * **Controllers** (`app/Http/Controllers`) coordinate requests: they authorise through **Policies**
@@ -192,8 +209,10 @@ routes/
   features/         One routes file per feature
   schedules/        One scheduler file per feature (loaded by routes/console.php)
   auth.php          Breeze authentication routes
-config/             duplicates.php, forecast.php, triage.php, risk.php – the tunable rules of the AI/scoring features; ml.php – optional ML service
-ml-service/         Optional Python FastAPI service with the same three models (see its README)
+config/             duplicates.php, forecast.php, triage.php, risk.php, damage.php, fuel.php, reforestation.php,
+                    access.php, reporting.php – the tunable rules of each feature; ml.php – optional ML service
+app/Listeners/      LogDataAccess – request listener of Feature 19 (discovered automatically)
+ml-service/         Optional Python FastAPI service with the four models (see its README)
 tests/Feature/      Feature tests per workflow (+ Breeze auth tests)
 docs/               Feature list (+ docs/features/*.md), MVC mapping, sprint records
 ```
@@ -209,30 +228,32 @@ docs/               Feature list (+ docs/features/*.md), MVC mapping, sprint rec
 | `laravel-vite-plugin` / `vite` | Asset bundling |
 | `phpunit/phpunit`, `fakerphp/faker` (dev) | Automated tests and factories |
 
-Sprints 2 and 3 add no new PHP or JavaScript packages. The offline counter uses standard browser APIs
-(Service Worker, IndexedDB, and BarcodeDetector for camera scanning where the browser supports it). The
-optional `ml-service/` uses `fastapi` and `uvicorn` only.
+Sprints 2 to 4 add no new PHP or JavaScript packages. The offline counter uses standard browser APIs
+(Service Worker, IndexedDB, and BarcodeDetector for camera scanning where the browser supports it); damage
+photos are read with PHP's bundled GD extension. The optional `ml-service/` uses `fastapi` and `uvicorn`
+only.
 
 No package implements an assessed feature on the team's behalf: entitlement computation, the append-only
 stock ledger, workflow state machines, geo-tag validation, offline replay, claim reconciliation, grievance
-escalation, risk scoring, duplicate scoring (Jaro–Winkler), demand forecasting (Holt's method) and complaint
-triage are implemented in the application code.
+escalation, risk scoring, duplicate scoring (Jaro–Winkler), demand forecasting (Holt's method), complaint
+triage, damage grading, the LPG refill rules, survival tracking, access-pattern rules and the cross-feature
+reporting are implemented in the application code.
 
-## AI-assisted features (Sprint 3)
+## AI-assisted features (Sprints 3 and 4)
 
-Features 4, 6 and 10 are the "AI" features of the proposal. Each is implemented as a **transparent model in
-PHP** that explains every suggestion (matching signals and points, forecast drivers, keyword evidence) and
-always leaves the decision to a person: a reviewer confirms a duplicate, a warehouse officer reads the
-forecast, a field officer confirms the triage. The rules live in `config/duplicates.php`,
-`config/forecast.php` and `config/triage.php`.
+Features 4, 6, 10 and 13 are the "AI" features of the proposal. Each is implemented as a **transparent model
+in PHP** that explains every suggestion (matching signals and points, forecast drivers, keyword evidence,
+damage drivers) and always leaves the decision to a person: a reviewer confirms a duplicate, a warehouse
+officer reads the forecast, a field officer confirms the triage, an assessor finalises the damage grade. The
+rules live in `config/duplicates.php`, `config/forecast.php`, `config/triage.php` and `config/damage.php`.
 
-The same three features can delegate their scoring to the Python FastAPI service in `ml-service/`
-(`/duplicates`, `/forecast`, `/triage`). Set `ML_SERVICE_URL=http://127.0.0.1:8100` in `.env` and start
-the service (`uvicorn main:app --port 8100` inside `ml-service/`); when it is unreachable the PHP rules take
-over, so screens and tests do not depend on it. The service currently mirrors the rule-based models and is
-the place where a trained model can be dropped in without touching the Laravel application.
+The same four features can delegate their scoring to the Python FastAPI service in `ml-service/`
+(`/duplicates`, `/forecast`, `/triage`, `/damage`). Set `ML_SERVICE_URL=http://127.0.0.1:8100` in `.env`
+and start the service (`uvicorn main:app --port 8100` inside `ml-service/`); when it is unreachable the PHP
+rules take over, so screens and tests do not depend on it. The service currently mirrors the rule-based
+models and is the place where a trained model can be dropped in without touching the Laravel application.
 
-## Notes and known limitations (Sprint 3)
+## Notes and known limitations (Sprint 4)
 
 * The offline counter has been tested in Chrome/Edge with the network switched off; it has not yet been
   tried on low-end field tablets.
@@ -245,7 +266,13 @@ the place where a trained model can be dropped in without touching the Laravel a
   agreement rate).
 * Forecast history imported for the demo (October cycle) has no stock movements behind it; a point that
   distributes every second week shows a sawtooth history that reads as a falling trend.
-* Feature 13 (damage severity from photos) and Features 17–20 remain for Sprint 4.
+* Damage grading (Feature 13) reads picture statistics (colour, edges, exposure) and EXIF position with GD;
+  the photo adjustment is bounded to ±15 points and shown as its own driver. A trained image model can
+  replace the `/damage` endpoint of the ML service.
+* The access log (Feature 19) covers the record pages listed in `config/access.php`; list pages and search
+  results are not logged. Log rows are kept 180 days.
+* Donor links (Feature 20) are public to anyone holding the URL until they expire or are revoked; they show
+  aggregated figures only.
 * `composer.json` pins `config.platform.php` to 8.3.0 so dependency resolution stays compatible with PHP 8.3
   environments; the application itself runs on PHP 8.2–8.5.
 * Email is logged to `storage/logs/laravel.log` (`MAIL_MAILER=log`); password-reset links appear there in

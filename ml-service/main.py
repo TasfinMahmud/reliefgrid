@@ -1,21 +1,25 @@
 """
-ReliefGrid ML service (Sprint 3) – optional companion to the Laravel application.
+ReliefGrid ML service (Sprints 3 and 4) – optional companion to the Laravel application.
 
-Three endpoints mirror the explainable models that live in the PHP code, so the
+Four endpoints mirror the explainable models that live in the PHP code, so the
 application behaves the same with or without this service:
 
   POST /duplicates  – score pairs of household profiles (Feature 4)
   POST /forecast    – Holt's linear smoothing of weekly handover series (Feature 6)
   POST /triage      – language, category and urgency of a complaint text (Feature 10)
+  POST /damage      – picture statistics of shelter photos and a bounded score
+                      adjustment for the checklist grade (Feature 13)
 
 Run:  pip install -r requirements.txt && uvicorn main:app --port 8100
 Then set ML_SERVICE_URL=http://127.0.0.1:8100 in the Laravel .env.
 
-Each model is a plain function (score_pair, holt, triage) so a trained model can
-replace it without changing the request/response contract.
+Each model is a plain function (score_pair, holt, triage, photo_adjustment) so a
+trained model can replace it without changing the request/response contract.
 """
 from __future__ import annotations
 
+import base64
+import io
 import json
 import re
 import unicodedata
@@ -25,7 +29,12 @@ from typing import Any
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="ReliefGrid ML service", version="0.1.0")
+try:  # Pillow is only needed by /damage; the other endpoints work without it.
+    from PIL import Image
+except ImportError:  # pragma: no cover
+    Image = None
+
+app = FastAPI(title="ReliefGrid ML service", version="0.2.0")
 
 RULES = json.loads((Path(__file__).parent / "rules.json").read_text(encoding="utf-8"))
 
@@ -251,6 +260,106 @@ def triage(text: str) -> dict[str, Any]:
 @app.post("/triage")
 def triage_endpoint(req: TriageRequest) -> dict[str, Any]:
     return {"results": [{"key": t.key, **triage(t.text)} for t in req.texts]}
+
+
+# ---------------------------------------------------------------------------
+# Feature 13 – damage photos
+# ---------------------------------------------------------------------------
+
+# What the pictures are checked for. The checklist (what the assessor ticked) stays the base of the
+# grade; the photos may only move it within PHOTO_LIMIT points, and every move is explained.
+PHOTO_LIMIT = 15.0
+SKY_FRACTION_ROOF_OPEN = 0.25     # share of sky-coloured pixels that suggests the roof is open
+EDGE_DENSITY_DEBRIS = 0.25        # mean gradient that suggests rubble / collapsed sheeting
+MUD_FRACTION_FLOOD = 0.30         # share of mud-coloured pixels that suggests flooding / silt
+UNCLEAR_BRIGHTNESS = 0.18         # darker than this (or flatter than UNCLEAR_CONTRAST) = unusable photo
+UNCLEAR_CONTRAST = 0.03
+
+
+class Photo(BaseModel):
+    name: str = ""
+    content: str  # base64-encoded JPEG/PNG bytes
+
+
+class DamageRequest(BaseModel):
+    checklist: dict[str, Any] = Field(default_factory=dict)
+    photos: list[Photo] = Field(default_factory=list)
+
+
+def photo_features(data: bytes) -> dict[str, Any]:
+    """Colour and texture statistics of one photo, on a 96-pixel-wide thumbnail."""
+    if Image is None:
+        return {"error": "Pillow not installed"}
+    try:
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+    except Exception as exc:  # noqa: BLE001 - any unreadable file is reported, not raised
+        return {"error": f"unreadable image: {exc.__class__.__name__}"}
+    width, height = img.size
+    thumb = img.resize((96, max(1, round(96 * height / max(1, width)))))
+    pixels = list(thumb.getdata())
+    n = len(pixels)
+    lum = [(0.299 * r + 0.587 * g + 0.114 * b) / 255 for r, g, b in pixels]
+    mean = sum(lum) / n
+    contrast = (sum((v - mean) ** 2 for v in lum) / n) ** 0.5
+    sky = sum(1 for r, g, b in pixels if b > r + 25 and b > g + 5 and b > 120) / n
+    mud = sum(1 for r, g, b in pixels if r > g > b and r - b > 40 and r < 200) / n
+    dark = sum(1 for v in lum if v < 0.25) / n
+    w = thumb.size[0]
+    edges = [abs(lum[i] - lum[i + 1]) for i in range(n - 1) if (i + 1) % w != 0]
+    edge_density = sum(edges) / max(1, len(edges)) * 4
+    return {
+        "width": width,
+        "height": height,
+        "brightness": round(mean, 3),
+        "contrast": round(contrast, 3),
+        "sky_fraction": round(sky, 3),
+        "mud_fraction": round(mud, 3),
+        "dark_fraction": round(dark, 3),
+        "edge_density": round(min(1.0, edge_density), 3),
+    }
+
+
+def photo_adjustment(checklist: dict[str, Any], features: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compare what the photos show with what the checklist says and return a bounded adjustment."""
+    usable = [f for f in features if "error" not in f and f["brightness"] >= UNCLEAR_BRIGHTNESS and f["contrast"] >= UNCLEAR_CONTRAST]
+    reasons: list[dict[str, Any]] = []
+    if not usable:
+        return {"adjustment": 0.0, "reasons": [{"factor": "Photos", "note": "no usable photo (too dark or flat)", "points": 0}], "usable_photos": 0}
+    avg = {k: sum(f[k] for f in usable) / len(usable) for k in ("sky_fraction", "mud_fraction", "edge_density", "brightness")}
+    roof = float(checklist.get("roof_damage_pct") or 0)
+    water = str(checklist.get("water") or "dry")
+    structure = str(checklist.get("structure") or "stable")
+    points = 0.0
+    if avg["sky_fraction"] > SKY_FRACTION_ROOF_OPEN and roof < 50:
+        p = min(10.0, round((avg["sky_fraction"] - SKY_FRACTION_ROOF_OPEN) * 40, 1))
+        points += p
+        reasons.append({"factor": "Open sky in the photos", "note": f"{avg['sky_fraction']:.0%} sky-coloured while roof damage is {roof:.0f}%", "points": p})
+    if avg["edge_density"] > EDGE_DENSITY_DEBRIS and structure == "stable":
+        p = min(5.0, round((avg["edge_density"] - EDGE_DENSITY_DEBRIS) * 50, 1))
+        points += p
+        reasons.append({"factor": "Debris texture", "note": f"edge density {avg['edge_density']:.2f} with structure marked stable", "points": p})
+    if avg["mud_fraction"] > MUD_FRACTION_FLOOD and water == "dry":
+        points += 5.0
+        reasons.append({"factor": "Mud / silt colours", "note": f"{avg['mud_fraction']:.0%} mud-coloured while water is marked dry", "points": 5.0})
+    if roof >= 90 and structure == "collapsing" and avg["sky_fraction"] < 0.05 and avg["edge_density"] < 0.08:
+        points -= 5.0
+        reasons.append({"factor": "Photos show less than the checklist", "note": "no open sky and little debris texture for a collapsing, roofless shelter", "points": -5.0})
+    adjustment = max(-PHOTO_LIMIT, min(PHOTO_LIMIT, round(points, 1)))
+    if not reasons:
+        reasons.append({"factor": "Photos", "note": "consistent with the checklist", "points": 0})
+    return {"adjustment": adjustment, "reasons": reasons, "usable_photos": len(usable)}
+
+
+@app.post("/damage")
+def damage(req: DamageRequest) -> dict[str, Any]:
+    features = []
+    for photo in req.photos:
+        try:
+            features.append(photo_features(base64.b64decode(photo.content)))
+        except Exception as exc:  # noqa: BLE001
+            features.append({"error": f"undecodable content: {exc.__class__.__name__}"})
+    result = photo_adjustment(req.checklist, features)
+    return {"adjustment": result["adjustment"], "reasons": result["reasons"], "usable_photos": result["usable_photos"], "photos": features}
 
 
 @app.get("/")

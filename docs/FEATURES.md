@@ -1,8 +1,8 @@
 # ReliefGrid — Feature definitions, acceptance criteria and test scenarios
 
 Numbering follows the approved 20-feature list in the project proposal. Features 1 and 2 are detailed on
-this page; every other implemented feature has its own page in [`features/`](features/). The remaining
-features keep their numbers and will be documented when implemented.
+this page; every other feature has its own page in [`features/`](features/). All twenty features are
+implemented (Sprints 1–4).
 
 | # | Feature | Sprint | Owner | Document |
 |---|---------|--------|-------|----------|
@@ -18,9 +18,14 @@ features keep their numbers and will be documented when implemented.
 | 10 | Complaint triage (Bangla / English) | 3 | Lamisa | [`features/10-…`](features/10-complaint-triage.md) |
 | 11 | Grievance resolution and accountability loop | 2 | Tuba | [`features/11-…`](features/11-grievance-resolution-and-accountability-loop.md) |
 | 12 | Shelter repair workflow | 1 | Tuba | [`features/12-…`](features/12-shelter-repair-workflow.md) |
+| 13 | Damage severity grading from photos | 4 | Tuba | [`features/13-…`](features/13-damage-severity-grading.md) |
 | 14 | Preparedness and incident response | 1 | Lamisa | [`features/14-…`](features/14-preparedness-and-incident-response.md) |
 | 15 | Risk scoring by block | 2 | Lamisa | [`features/15-…`](features/15-risk-scoring-by-block.md) |
 | 16 | Cash and voucher assistance | 2 | Raihan | [`features/16-…`](features/16-cash-and-voucher-assistance.md) |
+| 17 | Clean fuel (LPG) distribution tracking | 4 | Raihan | [`features/17-…`](features/17-clean-fuel-distribution.md) |
+| 18 | Reforestation tracking | 4 | Lamisa | [`features/18-…`](features/18-reforestation-tracking.md) |
+| 19 | Data-access review (privacy audit) | 4 | Tasfin | [`features/19-…`](features/19-data-access-review.md) |
+| 20 | Coordination and donor dashboards with export | 4 | Lamisa | [`features/20-…`](features/20-coordination-donor-dashboards.md) |
 
 Supporting capabilities that are **not** counted as features: login, registration, logout, password reset,
 profile editing, user/role administration, and the Block and Item reference-data screens.
@@ -152,6 +157,12 @@ Documented in [`features/12-shelter-repair-workflow.md`](features/12-shelter-rep
 
 ---
 
+## Feature 13 — Damage severity grading from photos
+
+Documented in [`features/13-damage-severity-grading.md`](features/13-damage-severity-grading.md).
+
+---
+
 ## Feature 14 — Preparedness and incident response
 
 Documented in [`features/14-preparedness-and-incident-response.md`](features/14-preparedness-and-incident-response.md).
@@ -167,6 +178,30 @@ Documented in [`features/15-risk-scoring-by-block.md`](features/15-risk-scoring-
 ## Feature 16 — Cash and voucher assistance
 
 Documented in [`features/16-cash-and-voucher-assistance.md`](features/16-cash-and-voucher-assistance.md).
+
+---
+
+## Feature 17 — Clean fuel (LPG) distribution tracking
+
+Documented in [`features/17-clean-fuel-distribution.md`](features/17-clean-fuel-distribution.md).
+
+---
+
+## Feature 18 — Reforestation tracking
+
+Documented in [`features/18-reforestation-tracking.md`](features/18-reforestation-tracking.md).
+
+---
+
+## Feature 19 — Data-access review (privacy audit)
+
+Documented in [`features/19-data-access-review.md`](features/19-data-access-review.md).
+
+---
+
+## Feature 20 — Coordination and donor dashboards with export
+
+Documented in [`features/20-coordination-donor-dashboards.md`](features/20-coordination-donor-dashboards.md).
 
 ---
 

@@ -96,6 +96,12 @@ Laravel implements MVC as follows in ReliefGrid:
 |-------|------|-------------------|
 | `ShelterRepairRequest`, `ShelterRepairMaterial`, `ShelterVerificationPhoto`, `ShelterRepairEvent`; `Enums\RepairStatus` (transition table); **`Services\ShelterRepairService`** | `repairs/{index,create,show}` | `ShelterRepairController`; `Shelter\*Request` form requests; `ShelterRepairRequestPolicy` |
 
+## Feature 13 — Damage severity grading from photos
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `DamageAssessment` (checklist, score, grade, drivers, method, photo adjustment), `DamagePhoto` (EXIF position, picture features); `Enums\DamageGrade`; **`Services\DamageGradingService`** (checklist scoring, photo features, optional ML `/damage` adjustment within bounds, create/update/add photos/regrade/finalise, Feature 12 severity hand-off, per-block overview); points and grades in `config/damage.php` | `damage/{index,create,show}`, `damage/partials/checklist`; links from `repairs/show` | `DamageAssessmentController`; `DamageAssessmentPolicy` |
+
 ## Feature 14 — Preparedness and incident response
 
 | Model | View | Controller / HTTP |
@@ -113,6 +119,30 @@ Laravel implements MVC as follows in ReliefGrid:
 | Model | View | Controller / HTTP |
 |-------|------|-------------------|
 | `Vendor`, `VoucherProgramme`, `Voucher`, `VoucherRedemption`, `VendorClaim`; `Enums\VoucherProgrammeStatus`, `Enums\VoucherStatus`, `Enums\ClaimStatus`; **`Services\VoucherService`** (value rule, issuance, verification, partial redemption, claim batching and reconciliation, review, settlement) | `vouchers/{redeem,show}`, `vouchers/programmes/{index,create,show,print}`, `vouchers/claims/{index,create,show}`, `vouchers/vendors/{index,form}` | `VoucherProgrammeController`, `VoucherController`, `VendorClaimController`, `VendorController`; `VoucherProgrammePolicy`, `VoucherPolicy`, `VendorClaimPolicy`, `VendorPolicy` |
+
+## Feature 17 — Clean fuel (LPG) distribution tracking
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `FuelEnrolment` (interval, refill rhythm, safety check, status), `FuelDistribution` (starter kit, refill, exchange, return); `Enums\FuelEnrolmentStatus`; **`Services\FuelService`** (interval bands, enrol with ledger issue, refill with early-refill rule, exchange/return, safety check, reactivate, exit, overdue/due-soon/review lists, coverage, stock by warehouse); rules in `config/fuel.php` | `fuel/{index,monitoring,create,show}` | `FuelEnrolmentController`; `FuelEnrolmentPolicy` |
+
+## Feature 18 — Reforestation tracking
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `ReforestationPlot` (purpose, area, target, status, survival helpers), `PlantingRecord`, `SurvivalSurvey`; `Enums\PlotStatus`; **`Services\ReforestationService`** (create/update plot, planting, survey with survival rate, replant flag and establishment, close/reopen, needs-attention list, by-block summary with Feature 15 vegetation cover, totals, species); thresholds in `config/reforestation.php` | `reforestation/{index,create,show}` | `ReforestationController`; `ReforestationPlotPolicy` |
+
+## Feature 19 — Data-access review (privacy audit)
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `DataAccessLog` (who opened which record, by code), `DataAccessFlag` (rule, window, records, decision); `Enums\AccessFlagStatus`; **`Services\AccessReviewService`** (request logging, bulk / off-hours / sensitive-volume / export rules, idempotent review, decisions, pruning, summaries); `Listeners\LogDataAccess` on `RequestHandled`; logged routes and thresholds in `config/access.php` | `access/{index,log,show,mine}` | `DataAccessController`; `DataAccessFlagPolicy`; console command `ReviewDataAccess` (`access:review --prune`), scheduled in `routes/schedules/access.php` |
+
+## Feature 20 — Coordination and donor dashboards with export
+
+| Model | View | Controller / HTTP |
+|-------|------|-------------------|
+| `ReportShare` (donor link token, period, block, expiry, views); **`Services\ReportingService`** (period presets, indicator sections read from every installed feature's tables, headline, by-block table, CSV rows, formatting); periods and defaults in `config/reporting.php` | `reports/{index,print}` (print doubles as the public donor page) | `ReportController` (dashboard, print, CSV export, donor links, public donor page and CSV without `auth`); `ReportSharePolicy` |
 
 ## Request flow example (Feature 2, "Activate cycle")
 

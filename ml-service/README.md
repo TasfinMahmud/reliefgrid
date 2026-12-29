@@ -1,6 +1,6 @@
 # ReliefGrid ML service (optional)
 
-A small Python FastAPI service that the Laravel application can call for its three AI-assisted
+A small Python FastAPI service that the Laravel application can call for its four AI-assisted
 features. It is **optional**: every feature has the same model implemented in PHP and uses it when
 the service is not configured or does not answer.
 
@@ -9,6 +9,7 @@ the service is not configured or does not answer.
 | `POST /duplicates` | Feature 4 – Duplicate and anomaly detection | scores pairs of household profiles (phone, Jaro–Winkler name similarity with spelling variants collapsed, shelter, block, age, size) and returns the score with its signals |
 | `POST /forecast` | Feature 6 – Demand forecasting | Holt's linear exponential smoothing of weekly handover series; returns level, trend and the forecast for the horizon |
 | `POST /triage` | Feature 10 – Complaint triage | language (Bangla / English / mixed), category with keyword evidence and confidence, urgency, restriction flag for a complaint text |
+| `POST /damage` | Feature 13 – Damage severity grading | colour and texture statistics of each shelter photo (sky, mud, debris texture, brightness) compared with the assessor's checklist; returns a score adjustment bounded to ±15 points with its reasons, which the Laravel side shows as a driver |
 
 The rules (weights, thresholds, keyword lists) are read from `rules.json`, which is an export of the
 Laravel `config/duplicates.php`, `config/forecast.php` and `config/triage.php` files, so both sides agree.
@@ -35,10 +36,13 @@ ML_SERVICE_URL=http://127.0.0.1:8100
 ```
 
 Open <http://127.0.0.1:8100/docs> for the interactive API documentation. The forecast page, the review queue
-and the triage inbox show which method produced a result ("ML service" or the local rules).
+the triage inbox and the damage assessment show which method produced a result ("ML service" or the local rules).
+
+The `/damage` thresholds (sky, debris and mud fractions, unusable-photo limits) are constants at the top of
+the endpoint in `main.py`; `pillow` is needed only for this endpoint.
 
 ## Replacing a model
 
-Each endpoint is a plain function (`score_pair`, `holt`, `triage`) with a stable request/response shape.
+Each endpoint is a plain function (`score_pair`, `holt`, `triage`, `photo_adjustment`) with a stable request/response shape.
 A trained model (for example a classifier fitted on the reviewers' corrections exported from
 `complaint_intakes`) replaces the function body; the Laravel side does not change.

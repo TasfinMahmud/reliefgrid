@@ -119,8 +119,48 @@ text normaliser keeps `\p{M}`, and keywords match only at the start of a word so
 বাদ (excluded). Eloquent collections override `only()` by primary key, which silently broke a seeder until
 `whereIn('code', …)` was used instead.
 
-### Planned for Sprint 4 (draft)
+## Sprint 4 — 16 Dec 2026 → 24 Dec 2026
 
-* Feature 13 — damage severity from shelter photos (ML service endpoint + review screen on Feature 12).
-* Features 17–20 — clean fuel distribution, reforestation tracking, data-access review and the coordination /
-  donor dashboards with export.
+### Goals (set at sprint start)
+
+1. Feature 13 — Damage severity grading from photos (Tuba): grade a damaged shelter from on-site photos
+   and a checklist into a 0–100 score with explained drivers, a grade from minor to destroyed and a
+   recommended response; optional photo model in the ML service; finalising sets the severity of the
+   linked Feature 12 repair request.
+2. Feature 17 — Clean fuel (LPG) distribution tracking (Raihan): enrol households with a stove and
+   cylinder, refill on an interval set by household size with every cylinder issued from the Feature 5
+   ledger, early refills with a reason, overdue households by block, safety checks, exchanges and exits.
+3. Feature 18 — Reforestation tracking (Lamisa): plots per block with purpose, area and target, planting
+   rounds by species, survival surveys with a replanting threshold and establishment rule, block summary
+   beside the Feature 15 vegetation cover.
+4. Feature 19 — Data-access review (Tasfin): log every page that opens a personal record (by code, never a
+   name), flag bulk browsing, off-hours access, sensitive-record volume and exports for a manager's
+   decision, and show every user their own trail.
+5. Feature 20 — Coordination and donor dashboards with export (Lamisa): programme indicators from every
+   feature for a period and block, print view, CSV export and expiring public donor links with aggregated
+   figures only.
+6. Tests and demo data for every feature; README (20 of 20), feature pages, MVC mapping and this record
+   updated; the menu made compact enough for twenty features.
+
+### Attainment
+
+| Goal | Status | Evidence |
+|------|--------|----------|
+| Feature 13 (Tuba) | Done | `DamageGradingTest` (9 tests), `config/damage.php`, ML service `/damage` |
+| Feature 17 (Raihan) | Done | `CleanFuelTest` (9 tests), `config/fuel.php` |
+| Feature 18 (Lamisa) | Done | `ReforestationTest` (9 tests), `config/reforestation.php` |
+| Feature 19 (Tasfin) | Done | `DataAccessReviewTest` (9 tests), `config/access.php`, `access:review --prune` on the scheduler |
+| Feature 20 (Lamisa) | Done | `ReportingTest` (9 tests), `config/reporting.php`, public donor links |
+| Tests, docs, menu | Done | `php artisan test`: 234 passed; `docs/features/{13,17,18,19,20}-*.md`; all twenty features in `README.md` |
+
+Not completed / limitations: the photo model for Feature 13 is a rule over picture statistics (colour,
+edges, exposure) mirrored by the ML service and bounded to ±15 points; a trained image model can replace
+the endpoint. Access logging covers the pages listed in `config/access.php`; list pages and search results
+are not logged. Donor links are read-only and aggregated, but anyone holding a live link can open it, so
+links should be short-lived and revoked when a report is superseded.
+
+Blockers / lessons: a Blade directive glued to the previous word (`}}@endif@if(`) is not parsed, so
+conditional fragments were split onto their own lines. Feature 20 reads other features' tables directly
+through the query builder, guarded by `Schema::hasTable`, so it works on any subset of the twenty features
+without depending on their classes. The request listener of Feature 19 is discovered automatically from
+`app/Listeners`, which kept `AppServiceProvider` untouched.
