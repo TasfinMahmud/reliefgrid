@@ -1,0 +1,12 @@
+# Not needed inside the demo image (see Dockerfile)
+.git
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/hot
+database/*.sqlite*
+ml-service
+tests
+docs

@@ -276,6 +276,22 @@ How these were measured, and their limits, is in [`ml-service/MODEL_CARD.md`](ml
 [`ml-service/README.md`](ml-service/README.md). `php artisan ml:export-rules` keeps the service's copy of the
 point tables and keyword lists in step with `config/*.php`.
 
+## Public demo (optional)
+
+The repository can run as a public demo in **one container** on a free host that builds from the
+`Dockerfile` (for example Render): the container holds the application, its built CSS and JavaScript and a
+SQLite database, and `docker/start.sh` rebuilds the demo data every time it starts. The demo therefore
+cleans itself – whatever visitors change or upload is gone at the next start – and needs no database
+server and no secret.
+
+1. On the host: new *Web Service* from this GitHub repository, runtime *Docker*, free instance. No setting
+   is required; set `APP_URL` to the public address once you have a domain.
+2. Domain: add it in the host's dashboard and create the DNS records it shows at your registrar.
+
+Anyone can log in with the demo accounts above, so it is for demonstration only – no real data. The ML
+service is not part of the demo (the features use their built-in rules), and the container runs PHP's own
+server (`php artisan serve`), which is fine for a class demo and not meant for production traffic.
+
 ## Quality checks (all twenty features)
 
 The whole application was put through the same checks before the final submission, and each is now a test
@@ -319,9 +335,6 @@ or a rule in `CONTRIBUTING.md`:
 * Donor links (Feature 20) are public to anyone holding the URL until they expire or are revoked; they show
   aggregated figures only, counts below 5 for complaints, protection cases and referrals appear as "fewer
   than 5", and the pages allow 30 requests a minute per visitor (`config/reporting.php`).
-* Photos uploaded before this version sit in `storage/app/public`; each is moved to the private disk the
-  first time it is opened. After `migrate:fresh --seed` the old `storage/app/public/*-photos` folders can be
-  deleted.
 * Static analysis (PHPStan/Larastan) and a line-coverage figure are not part of the project.
 * `composer.json` pins `config.platform.php` to 8.3.0 so dependency resolution stays compatible with PHP 8.3
   environments; the application itself runs on PHP 8.2–8.5.

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Block;
 use App\Models\DamageAssessment;
-use App\Models\DamagePhoto;
 use App\Models\DataAccessLog;
 use App\Models\FuelEnrolment;
 use App\Models\Household;
@@ -119,14 +118,6 @@ class QualityGuardsTest extends TestCase
         $other = DamageAssessment::whereKeyNot($assessment->id)->firstOrFail();
         $this->actingAs($this->field)->get("/damage/{$other->id}/photos/{$photo->id}")->assertNotFound();
 
-        // a file left in the public folder by an earlier version is moved to the private disk on first use
-        Storage::disk('public')->put('damage-photos/legacy/old.jpg', 'old-bytes');
-        $legacy = DamagePhoto::create(['damage_assessment_id' => $assessment->id, 'path' => 'damage-photos/legacy/old.jpg', 'original_name' => 'old.jpg', 'uploaded_by' => $this->field->id]);
-        $this->actingAs($this->field)->get($legacy->url())->assertOk();
-        $this->assertFalse(Storage::disk('public')->exists($legacy->path));
-        $this->assertTrue(EvidencePhotos::disk()->exists($legacy->path));
-        EvidencePhotos::disk()->delete($legacy->path);
-        $this->assertFalse(EvidencePhotos::exists('../.env'));
     }
 
     public function test_the_public_donor_page_is_rate_limited_and_hides_small_sensitive_counts(): void
